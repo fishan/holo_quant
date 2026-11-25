@@ -1,0 +1,144 @@
+# Предрегистрация этапа 4: декодирование данных Боба двумя HoloCube.
+#
+# Файл фиксируется (python -m holo_quant prereg freeze) ДО первого запуска подтверждающего анализа:
+# его sha256 записывается в preregistration.lock.json и в каждый отчёт. Если файл изменён после
+# фиксации, запуск возможен только в режиме --exploratory (отчёт помечается как разведочный).
+# Изменения после фиксации допускаются только как записи в "amendments" с причиной.
+#
+# Разработка и отладка конвейера велись только на отдельных сидах: dev-серии 9001-9302, малые сиды
+# тестов и уменьшенный вариант --quick (сиды ниже + 7 000 000). Серии с сидами ниже до фиксации не
+# генерировались; сохранённые датасеты этапа 1 (E0) ни разу не сопоставлялись с метками Алисы.
+
+version: 1
+title: "Голографическое декодирование выбора Алисы по данным Боба (эксперименты E0-E4)"
+registered: "2026-11-25"
+amendments: []
+
+seeds:
+  main: 20261125          # все новые серии: RngStreams(main).child("E_decoding").child(семейство).child(контраст)
+  split: 20261126         # разбиение окон сохранённых датасетов (E0)
+  replication: 20261127   # повторная серия для любого контраста E1 с отвергнутой нулевой гипотезой
+  statistics: 20261128    # перестановки
+
+data:
+  bell_state: PHI_PLUS
+  engine: causal          # Алиса действует первой, состояние Боба коллапсирует по Людерсу: единственный
+                          # порядок, при котором утечка в принципе могла бы возникнуть в симуляции
+  window_size: 250        # окно Боба = блок сообщения Алисы (дизайн blocks)
+  bob_bases: [X, Y, Z]
+  rotation_theta: 1.0471975511965976   # pi/3 для RX, RY, RZ
+  n_train_per_class: 500  # калибровочная (обучающая) серия
+  n_test_per_class: 1500  # независимая тестовая серия
+
+encoder:
+  preset: hybrid          # 8 блоков, 16384 комплексных измерения
+  dimension: 16384
+  codebook_seed: 1
+  dtype: complex64
+
+holographic:
+  item_normalization: unit
+  decay: 1.0
+  key_seed: 7
+
+decoders:
+  primary: {backend: fhrr, response: correlation}   # основной декодер для подтверждающих выводов
+  baselines: [counts_llr, features_lda, centroid]
+
+statistics:
+  alpha: 0.01                   # FWER внутри каждого семейства (поправка Холма)
+  n_permutations: 10000         # перестановки тестовых меток (двусторонний тест |AUC - 0.5|)
+  equivalence_delta_auc: 0.05   # граница эквивалентности TOST: |AUC - 0.5| < 0.05
+  equivalence_alpha: 0.05
+  n_train_permutations: 20      # контроль всего конвейера: перестановка ОБУЧАЮЩИХ меток
+  power: 0.8                    # для кривых минимального обнаружимого эффекта
+  sensitivity_n_grid: [10, 30, 100, 300, 1000, 3000, 10000]   # окон на класс
+
+families:
+  E0_stored:
+    role: "проверка конвейера на сохранённых данных этапа 1 (LocalEngine: независимость данных Боба от меток гарантирована структурно)"
+    datasets:
+      - run: A_local_ops_s42_26cdee43
+        series: main
+        contrasts: [[I, X], [I, Y], [I, Z], [I, H], [I, RX], [I, RY], [I, RZ]]
+      - run: B_steering_s42_26cdee43
+        series: main
+        contrasts: [[M_Z, M_X], [M_Z, M_Y], [M_X, M_Y]]
+    train_fraction: 0.5
+    cube_backends: [fhrr]
+    cube_responses: [correlation]
+
+  E1_unconditional:
+    role: "ОСНОВНАЯ ГИПОТЕЗА: выбор Алисы не декодируется из безусловных данных Боба"
+    contrasts: [[I, X], [I, Y], [I, Z], [I, H], [I, RX], [I, RY], [I, RZ],
+                [M_Z, M_X], [M_Z, M_Y], [M_X, M_Y], [I, M_Z]]
+    cube_backends: [fhrr, hrr, vectron]
+    cube_responses: [correlation, amplitude, energy, distance]
+    train_permutation_control: [I, X]
+
+  E2_positive_controls:
+    role: "чувствительность: синтетические утечки известной силы (контрасты I / X)"
+    marginal_leak_eps: [0.0025, 0.005, 0.01, 0.02]
+    correlation_leak_q: [0.005, 0.01, 0.02, 0.04]
+    cube_backends: [fhrr, hrr, vectron]
+    cube_responses: [correlation, energy]
+    ablation_presets: [hrr, fft, statistics]     # основной бэкенд, отклик correlation
+    train_permutation_control: {kind: marginal, effect: 0.01}
+
+  E3_noise:
+    role: "шум: условные данные (нужны исходы Алисы) против безусловных"
+    conditional:
+      alice: M_Z
+      noise: depolarizing           # на стороне Боба
+      p: [0.0, 0.5, 0.8, 0.9, 0.95, 1.0]
+    unconditional:
+      contrast: [M_Z, M_X]
+      noise_types: [depolarizing, dephasing, phase_noise, amplitude_damping, detector_flip, loss]
+      level: 0.3
+    cube_backends: [fhrr]
+    cube_responses: [correlation]
+
+  E4_classical:
+    role: "классический контроль: LHV-источник и различение квантового и классического источника"
+    unconditional_lhv: {source: lhv_bloch_vector, contrast: [M_Z, M_X]}
+    source_bob_only: {settings: chsh, classes: [quantum, lhv_bloch_vector]}
+    source_conditional: {settings: chsh, alice_setting: CHSH_A0, alice_outcome: 0, classes: [quantum, lhv_bloch_vector]}
+    cube_backends: [fhrr, hrr, vectron]
+    cube_responses: [correlation]
+
+hypotheses:
+  H1: >
+    Основная (E1). Для каждого из 11 контрастов AUC основного декодера cube[fhrr/correlation],
+    обученного на калибровочной серии и проверенного на независимой тестовой серии, равен 0.5.
+    Тест: двусторонний перестановочный тест, поправка Холма по 11 контрастам, alpha = 0.01.
+    Эквивалентность: TOST (5 %) с границей |AUC - 0.5| < 0.05 для каждого контраста.
+  S1: "Вторичная (E1): все декодеры x все контрасты, Холм по семейству; разведочная."
+  S2: "E3 безусловная часть: AUC = 0.5 при каждом типе шума (Холм по 6 тестам)."
+  S3: "E4: unconditional_lhv и source_bob_only: AUC = 0.5 (Холм по 2 тестам)."
+  S4: "E4 source_conditional: условные данные различают квантовый и LHV-источник (AUC > 0.9)."
+  S5: "E3 условная часть: AUC падает с p по теории оптимального счётного декодера; при p = 1 AUC = 0.5."
+  S6: "E2: минимальный обнаружимый эффект eps_min(N) для основного декодера и базовых."
+
+validity_checks:
+  V1:
+    text: "E0: ни один контраст не отвергнут основным декодером (Холм, alpha)."
+  V2:
+    text: "E2: маргинальная утечка eps = 0.005 обнаружена основным декодером (p_perm < alpha)."
+    marginal_leak_eps: 0.005
+  V3:
+    text: "E2: корреляционная утечка q = 0.02 обнаружена базовым features_lda (контроль работоспособен)."
+    correlation_leak_q: 0.02
+    decoder: features_lda
+  V4:
+    text: "E3: условные данные при p = 0 разделяются основным декодером с AUC >= 0.99."
+    p: 0.0
+    min_auc: 0.99
+  V5:
+    text: "E1: среднее AUC при перестановке обучающих меток в пределах 0.5 +- 3 SE."
+    max_sigma: 3.0
+
+decision_rules:
+  no_signal: "все V выполнены, ни один контраст E1 не отвергнут и все 11 эквивалентны 0.5 (TOST)"
+  signal_detected: "все V выполнены, есть отвергнутый контраст E1, и повторная серия (seeds.replication) отвергает его же на уровне alpha с тем же знаком"
+  unreplicated_signal: "есть отвергнутый контраст E1, но повтор его не подтверждает"
+  inconclusive: "любой другой исход (в том числе невыполненные проверки V)"

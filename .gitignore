@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+
+# Generated experiment data (reproducible from seed + config)
+datasets/raw/
+datasets/encoded/
+datasets/results/
+
+# Local tool state (contains a session token)
+.chronicles/
