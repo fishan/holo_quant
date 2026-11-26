@@ -1,0 +1,327 @@
+{
+ "status": "exploratory diagnostic",
+ "restrict": {
+  "families": [
+   "projective"
+  ],
+  "extra_sources": [],
+  "register_families": []
+ },
+ "rows": [
+  {
+   "seed": 5102,
+   "physics_C1_vs_C2_mf_delta": 0.493025,
+   "positive_mf_delta": {
+    "0.01": 0.720225,
+    "0.02": 0.88475,
+    "0.05": 0.999
+   },
+   "decoy_keys_orthogonal": 0.45255,
+   "decoy_keys_random": 0.3732875,
+   "random_decoy_predicted_shift": -0.01015625,
+   "within_frame_shuffle": 0.5139375,
+   "label_permutation": 0.4490875,
+   "f1_minus_null": {
+    "C3/pair_stream/projective": 0.018211048497426163,
+    "C3/pair_stream/projective/POSITIVE_eps0.02": 0.015713555106743937,
+    "C3/pair_stream/projective/POSITIVE_eps0.05": 0.0558914113921854,
+    "C3/register/projective": -0.0050476190476189675,
+    "C5/pair_stream/projective": 0.009654667433641684,
+    "C5/pair_stream/projective/POSITIVE_eps0.02": 0.012829955169940344,
+    "C5/pair_stream/projective/POSITIVE_eps0.05": 0.10352290550194043,
+    "C5/register/projective": -0.030784992784992804
+   },
+   "bit_error": {
+    "C3/pair_stream/projective": 0.51375,
+    "C3/pair_stream/projective/POSITIVE_eps0.02": 0.42375,
+    "C3/pair_stream/projective/POSITIVE_eps0.05": 0.299375,
+    "C3/register/projective": 0.4825,
+    "C5/pair_stream/projective": 0.486875,
+    "C5/pair_stream/projective/POSITIVE_eps0.02": 0.39375,
+    "C5/pair_stream/projective/POSITIVE_eps0.05": 0.285,
+    "C5/register/projective": 0.525
+   }
+  },
+  {
+   "seed": 5103,
+   "physics_C1_vs_C2_mf_delta": 0.5727375,
+   "positive_mf_delta": {
+    "0.01": 0.80575,
+    "0.02": 0.9425875,
+    "0.05": 1.0
+   },
+   "decoy_keys_orthogonal": 0.4466,
+   "decoy_keys_random": 0.3574375,
+   "random_decoy_predicted_shift": -0.01015625,
+   "within_frame_shuffle": 0.5033875,
+   "label_permutation": 0.5273625,
+   "f1_minus_null": {
+    "C3/pair_stream/projective": -0.030666940816321542,
+    "C3/pair_stream/projective/POSITIVE_eps0.02": 0.0011411636179436968,
+    "C3/pair_stream/projective/POSITIVE_eps0.05": 0.11572914246056648,
+    "C3/register/projective": 0.025031746031746127,
+    "C5/pair_stream/projective": -0.008518131163641973,
+    "C5/pair_stream/projective/POSITIVE_eps0.02": 0.027953622057337202,
+    "C5/pair_stream/projective/POSITIVE_eps0.05": 0.07284277467794786,
+    "C5/register/projective": 0.09111255411255414
+   },
+   "bit_error": {
+    "C3/pair_stream/projective": 0.50875,
+    "C3/pair_stream/projective/POSITIVE_eps0.02": 0.41875,
+    "C3/pair_stream/projective/POSITIVE_eps0.05": 0.2925,
+    "C3/register/projective": 0.515,
+    "C5/pair_stream/projective": 0.50875,
+    "C5/pair_stream/projective/POSITIVE_eps0.02": 0.421875,
+    "C5/pair_stream/projective/POSITIVE_eps0.05": 0.29875,
+    "C5/register/projective": 0.47
+   }
+  },
+  {
+   "seed": 5104,
+   "physics_C1_vs_C2_mf_delta": 0.4825875,
+   "positive_mf_delta": {
+    "0.01": 0.7020875,
+    "0.02": 0.871225,
+    "0.05": 0.9972625
+   },
+   "decoy_keys_orthogonal": 0.479075,
+   "decoy_keys_random": 0.39155,
+   "random_decoy_predicted_shift": -0.01015625,
+   "within_frame_shuffle": 0.5220125,
+   "label_permutation": 0.53165,
+   "f1_minus_null": {
+    "C3/pair_stream/projective": -0.006764687153231919,
+    "C3/pair_stream/projective/POSITIVE_eps0.02": 0.003216864404944786,
+    "C3/pair_stream/projective/POSITIVE_eps0.05": 0.09025163931355873,
+    "C3/register/projective": 0.08647619047619048,
+    "C5/pair_stream/projective": 0.0031694229589975254,
+    "C5/pair_stream/projective/POSITIVE_eps0.02": 0.018531619578429248,
+    "C5/pair_stream/projective/POSITIVE_eps0.05": 0.08377354387958108,
+    "C5/register/projective": -0.011380952380952325
+   },
+   "bit_error": {
+    "C3/pair_stream/projective": 0.499375,
+    "C3/pair_stream/projective/POSITIVE_eps0.02": 0.411875,
+    "C3/pair_stream/projective/POSITIVE_eps0.05": 0.2975,
+    "C3/register/projective": 0.53,
+    "C5/pair_stream/projective": 0.488125,
+    "C5/pair_stream/projective/POSITIVE_eps0.02": 0.40625,
+    "C5/pair_stream/projective/POSITIVE_eps0.05": 0.285,
+    "C5/register/projective": 0.52
+   }
+  },
+  {
+   "seed": 5105,
+   "physics_C1_vs_C2_mf_delta": 0.4718,
+   "positive_mf_delta": {
+    "0.01": 0.7214625,
+    "0.02": 0.9065625,
+    "0.05": 0.99995
+   },
+   "decoy_keys_orthogonal": 0.5261625,
+   "decoy_keys_random": 0.422375,
+   "random_decoy_predicted_shift": -0.01015625,
+   "within_frame_shuffle": 0.4661625,
+   "label_permutation": 0.4924625,
+   "f1_minus_null": {
+    "C3/pair_stream/projective": -0.0020079387416848116,
+    "C3/pair_stream/projective/POSITIVE_eps0.02": 0.004703125907460304,
+    "C3/pair_stream/projective/POSITIVE_eps0.05": 0.07335990677708942,
+    "C3/register/projective": -0.012555555555555653,
+    "C5/pair_stream/projective": 0.05328551797359843,
+    "C5/pair_stream/projective/POSITIVE_eps0.02": 0.03235439191011952,
+    "C5/pair_stream/projective/POSITIVE_eps0.05": 0.10481748634922006,
+    "C5/register/projective": 0.07427705627705627
+   },
+   "bit_error": {
+    "C3/pair_stream/projective": 0.470625,
+    "C3/pair_stream/projective/POSITIVE_eps0.02": 0.391875,
+    "C3/pair_stream/projective/POSITIVE_eps0.05": 0.285,
+    "C3/register/projective": 0.5225,
+    "C5/pair_stream/projective": 0.49,
+    "C5/pair_stream/projective/POSITIVE_eps0.02": 0.4075,
+    "C5/pair_stream/projective/POSITIVE_eps0.05": 0.285625,
+    "C5/register/projective": 0.47
+   }
+  },
+  {
+   "seed": 5106,
+   "physics_C1_vs_C2_mf_delta": 0.43775,
+   "positive_mf_delta": {
+    "0.01": 0.688775,
+    "0.02": 0.8790625,
+    "0.05": 0.999225
+   },
+   "decoy_keys_orthogonal": 0.48585,
+   "decoy_keys_random": 0.4088,
+   "random_decoy_predicted_shift": -0.01015625,
+   "within_frame_shuffle": 0.5331875,
+   "label_permutation": 0.4805375,
+   "f1_minus_null": {
+    "C3/pair_stream/projective": -0.015692711914848112,
+    "C3/pair_stream/projective/POSITIVE_eps0.02": 0.016177489263402567,
+    "C3/pair_stream/projective/POSITIVE_eps0.05": 0.07331101861674605,
+    "C3/register/projective": 0.035571428571428476,
+    "C5/pair_stream/projective": 0.01640115953728144,
+    "C5/pair_stream/projective/POSITIVE_eps0.02": 0.024848316353633326,
+    "C5/pair_stream/projective/POSITIVE_eps0.05": 0.09250665622647042,
+    "C5/register/projective": 0.05434776334776331
+   },
+   "bit_error": {
+    "C3/pair_stream/projective": 0.49875,
+    "C3/pair_stream/projective/POSITIVE_eps0.02": 0.40125,
+    "C3/pair_stream/projective/POSITIVE_eps0.05": 0.280625,
+    "C3/register/projective": 0.54,
+    "C5/pair_stream/projective": 0.501875,
+    "C5/pair_stream/projective/POSITIVE_eps0.02": 0.404375,
+    "C5/pair_stream/projective/POSITIVE_eps0.05": 0.28625,
+    "C5/register/projective": 0.4675
+   }
+  }
+ ],
+ "summary": {
+  "within_frame_shuffle": {
+   "mean": 0.5077375,
+   "sd": 0.025677428074088748,
+   "values": [
+    0.5139375,
+    0.5033875,
+    0.5220125,
+    0.4661625,
+    0.5331875
+   ]
+  },
+  "decoy_keys_orthogonal": {
+   "mean": 0.4780475,
+   "sd": 0.03168617896654627,
+   "values": [
+    0.45255,
+    0.4466,
+    0.479075,
+    0.5261625,
+    0.48585
+   ]
+  },
+  "decoy_keys_random": {
+   "mean": 0.39069000000000004,
+   "sd": 0.026178362666045403,
+   "values": [
+    0.3732875,
+    0.3574375,
+    0.39155,
+    0.422375,
+    0.4088
+   ]
+  },
+  "label_permutation": {
+   "mean": 0.49622,
+   "sd": 0.0343025960205638,
+   "values": [
+    0.4490875,
+    0.5273625,
+    0.53165,
+    0.4924625,
+    0.4805375
+   ]
+  },
+  "physics_C1_vs_C2_mf_delta": {
+   "mean": 0.49158,
+   "sd": 0.0498959171363249,
+   "values": [
+    0.493025,
+    0.5727375,
+    0.4825875,
+    0.4718,
+    0.43775
+   ]
+  },
+  "f1_minus_null/C3/pair_stream/projective": {
+   "mean": -0.007384246025732044,
+   "sd": 0.017996681062619254,
+   "values": [
+    0.018211048497426163,
+    -0.030666940816321542,
+    -0.006764687153231919,
+    -0.0020079387416848116,
+    -0.015692711914848112
+   ]
+  },
+  "f1_minus_null/C3/pair_stream/projective/POSITIVE_eps0.02": {
+   "mean": 0.008190439660099058,
+   "sd": 0.00719340545457625,
+   "values": [
+    0.015713555106743937,
+    0.0011411636179436968,
+    0.003216864404944786,
+    0.004703125907460304,
+    0.016177489263402567
+   ]
+  },
+  "f1_minus_null/C3/pair_stream/projective/POSITIVE_eps0.05": {
+   "mean": 0.08170862371202922,
+   "sd": 0.022567277800232818,
+   "values": [
+    0.0558914113921854,
+    0.11572914246056648,
+    0.09025163931355873,
+    0.07335990677708942,
+    0.07331101861674605
+   ]
+  },
+  "f1_minus_null/C3/register/projective": {
+   "mean": 0.025895238095238093,
+   "sd": 0.03937115064548417,
+   "values": [
+    -0.0050476190476189675,
+    0.025031746031746127,
+    0.08647619047619048,
+    -0.012555555555555653,
+    0.035571428571428476
+   ]
+  },
+  "f1_minus_null/C5/pair_stream/projective": {
+   "mean": 0.014798527347975422,
+   "sd": 0.023394330537581148,
+   "values": [
+    0.009654667433641684,
+    -0.008518131163641973,
+    0.0031694229589975254,
+    0.05328551797359843,
+    0.01640115953728144
+   ]
+  },
+  "f1_minus_null/C5/pair_stream/projective/POSITIVE_eps0.02": {
+   "mean": 0.023303581013891926,
+   "sd": 0.007720018152755167,
+   "values": [
+    0.012829955169940344,
+    0.027953622057337202,
+    0.018531619578429248,
+    0.03235439191011952,
+    0.024848316353633326
+   ]
+  },
+  "f1_minus_null/C5/pair_stream/projective/POSITIVE_eps0.05": {
+   "mean": 0.09149267332703197,
+   "sd": 0.013515814520649896,
+   "values": [
+    0.10352290550194043,
+    0.07284277467794786,
+    0.08377354387958108,
+    0.10481748634922006,
+    0.09250665622647042
+   ]
+  },
+  "f1_minus_null/C5/register/projective": {
+   "mean": 0.03551428571428572,
+   "sd": 0.05371958999260081,
+   "values": [
+    -0.030784992784992804,
+    0.09111255411255414,
+    -0.011380952380952325,
+    0.07427705627705627,
+    0.05434776334776331
+   ]
+  }
+ }
+}
