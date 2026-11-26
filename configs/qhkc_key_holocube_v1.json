@@ -1,0 +1,64 @@
+{
+ "experiment_id": "QHKC-KH-v1",
+ "status": "exploratory (not confirmatory: no preregistration, no lock)",
+ "description": "Key-driven HoloCube decoder (two pre-loaded key holograms, no training) versus the existing key matched filter on identical Bob-only data; standard quantum model (null) and synthetic positive control.",
+ "output_dir_name": "QHKC_key_holocube_v1",
+ "seeds": [5120, 5121, 5122, 5123, 5124],
+ "keys": {"key_seed": 1, "key_length": 256, "algorithm": "qhkc.keys.make_keys: SHA-256(holo_quant/qhkc/binary-key/v1|key_seed|name) -> PCG64, balanced +-1, |<K0,K1>| <= 2/sqrt(L)"},
+ "decoder": {"dimension": 16384, "codebook_seed": 1, "response": "correlation", "codebook_kind": "random", "tie_tolerance": 0.0,
+             "note": "primary key-driven HoloCube: FHRR, D = 16384 (HolographicConfig default of stages 3-4), CubePair resonance 'correlation', cube binding key = HolographicConfig default key_seed 7"},
+ "sweep": {"dimensions": [512, 2048, 16384], "codebook_seeds": [1, 2, 3], "response": "correlation", "codebook_kind": "random"},
+ "diagnostics": [
+   {"name": "KH_inner_random", "dimension": 16384, "codebook_seed": 1, "response": "inner", "codebook_kind": "random"},
+   {"name": "KH_corr_orthogonal", "dimension": 16384, "codebook_seed": 1, "response": "correlation", "codebook_kind": "orthogonal"},
+   {"name": "KH_inner_orthogonal", "dimension": 16384, "codebook_seed": 1, "response": "inner", "codebook_kind": "orthogonal"}
+ ],
+ "baselines": {
+   "primary": "MF = decoders.series_features(...)['mf_delta'] (existing key matched filter, all bases pooled); decision 1 if Delta S > 0 else 0 (tie -> 0, as decoders.decode_frames)",
+   "frames": "decoders.decode_frames (existing conventional per-frame binary decoder)",
+   "secondary_auc_only": ["mf_delta[X]", "mf_delta[Y]", "mf_delta[Z]", "mf_energy"],
+   "excluded": "class-profile HoloCubeDecoder and RidgeLogistic of the previous run: supervised with labelled training series (different information) - not part of this comparison"
+ },
+ "physics": {
+   "n_slots": 4096, "n_per_class": 200, "c0_series": 200,
+   "configs": [
+     {"family": "projective"}, {"family": "rotation"}, {"family": "flip"}, {"family": "weak"},
+     {"family": "dephasing"}, {"family": "amplitude_damping"},
+     {"family": "projective", "source": "partial", "alpha": 0.3},
+     {"family": "projective", "model": "register", "bob_eta": 0.3, "refresh": 0, "n_slots": 2048, "n_per_class": 100}
+   ]
+ },
+ "positive": {"eps": [0.0, 0.01, 0.02, 0.05], "base_config": {"family": "projective"},
+              "mechanism": "controls.plant_signal (unchanged): on active slots, with probability eps, Bob's outcome is replaced by Alice's hidden chip K_s(t mod L); views are blinded (synthetic flag reset) before decoding"},
+ "sequential": {"checkpoint_frames": [1, 2, 4, 8, 16], "eps": [0.0, 0.01, 0.02, 0.05],
+                "frame_scenarios": ["C3", "C5"], "frame_series": 100, "frame_eps": [0.0, 0.02, 0.05]},
+ "key_controls": {"eps": 0.05, "decoy_key_seed": 1001, "random_key_seeds": [3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010, 3011, 3012, 3013, 3014, 3015, 3016, 3017, 3018, 3019, 3020]},
+ "exact": {"n_steps": 6, "families": ["projective", "rotation", "flip", "weak", "dephasing", "amplitude_damping"],
+           "models": [{"model": "pair_stream"}, {"model": "register", "bob_eta": 0.3, "refresh": 0}],
+           "orders": ["alice_first", "bob_first"], "extra": [{"family": "projective", "source": "partial", "alpha": 0.3}]},
+ "statistics": {
+   "n_boot": 2000, "equivalence_delta_auc": 0.01, "chance_delta": 0.1,
+   "families": {
+     "F1_physics_auc": {"alpha": 0.01, "tests": "AUC vs 1/2 (Mann-Whitney), pooled over seeds, 8 physics configs x {MF, KH}"},
+     "F1_physics_decisions": {"alpha": 0.01, "tests": "Fisher exact independence of decision and true symbol, 8 configs x {MF, KH}; chi-square C0/C1/C2 x decision for {MF, KH}"},
+     "F1_physics_marginals": {"alpha": 0.01, "tests": "chi-square of Bob's +1 frequency C1 vs C2 per basis, 8 configs x 3 bases"},
+     "F2_comparison": {"alpha": 0.05, "tests": "KH (primary) vs MF on identical planted data, pooled over seeds: DeLong Delta AUC and exact McNemar, eps in {0.01, 0.02, 0.05}"}
+   },
+   "equivalence": "TOST on Delta AUC (DeLong 90 % interval inside +-0.01) per eps, reported separately (not in a Holm family)"
+ },
+ "predictions_written_before_data": {
+   "physics": "AUC = 1/2 and decisions independent of the symbol for both decoders in every config (no-signalling theorem); exact decoder-output laws identical across C0/C1/C2/chip+/chip- to ~1e-15",
+   "kh_efficiency": "random codebook, response 'correlation': d'_KH / d'_MF ~ e(D) = (1 + nb L / (2 D))^(-1/2) = 0.756 (512), 0.918 (2048), 0.9885 (16384); the runner also computes the codebook-exact value cos(w, v) before simulating any data",
+   "positive_auc_MF": {"0.0": 0.5, "0.01": 0.734, "0.02": 0.894, "0.05": 0.9991},
+   "positive_auc_KH_16384": {"0.0": 0.5, "0.01": 0.732, "0.02": 0.892, "0.05": 0.999},
+   "positive_accuracy_MF": {"0.0": 0.5, "0.01": 0.671, "0.02": 0.812, "0.05": 0.986},
+   "positive_accuracy_KH_16384": {"0.0": 0.5, "0.01": 0.669, "0.02": 0.809, "0.05": 0.986},
+   "delta_auc_KH_minus_MF": "about -0.002 to -0.003 at D = 16384 (inside the +-0.01 equivalence margin); about -0.017 / -0.020 at D = 2048 and eps 0.01 / 0.02; about -0.05 at D = 512",
+   "orthogonal_codebook": "response 'inner': Delta S identical to MF (exact identity); response 'correlation': identical decisions to MF (positive rescaling by 1/|c|)",
+   "swapped_keys": "Delta S changes sign exactly for both decoders: AUC -> 1 - AUC",
+   "orthogonal_decoys": "AUC 1/2 for MF; ~1/2 for KH",
+   "random_keys": "systematic cross-talk on planted data, AUC = Phi(Delta / (sigma sqrt 2)) with Delta from <K, D> (both decoders); 1/2 on physics data",
+   "checkpoints_accuracy_MF": "Phi(eps sqrt(n (1 - rho) / 2)) at n = 256 k: eps 0.05 -> 0.710, 0.783, 0.865, 0.941, 0.986 for k = 1, 2, 4, 8, 16",
+   "frame_ber": "both decoders ~ 0.5 (physics); ~0.41 (eps 0.02), ~0.29 (eps 0.05)"
+ }
+}
