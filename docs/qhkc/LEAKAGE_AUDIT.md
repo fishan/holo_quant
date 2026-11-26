@@ -8,9 +8,10 @@ exploratory-прогоне (блок L) и в тестах.
 
 | Канал | Как перекрыт | Чем проверяется |
 |---|---|---|
-| **Код** | `decoders.py` и `view.py` импортируют только `numpy`, `hashlib`, `typing`, `..config`, `..holographic.pair`, `.view` (и `.keys`, `dataclasses` во `view.py`) | `audit_imports` (AST; ловит `from .model import …`, `import pickle`) |
+| **Код** | `decoders.py`, `key_holocube.py` и `view.py` импортируют только `numpy`, `hashlib`, `typing`, `..config`, `..holographic.pair`, `.view` (и `.keys`, `dataclasses` во `view.py`) | `audit_imports` (AST; ловит `from .model import …`, `from . import controls`, `import pickle`) |
+| **Ключевой HoloCube (KH-v1)** | память — только две голограммы ключей (по одному элементу в кубе), записанные до данных; нет `fit` / `train`; нет параметров-меток (`y`, `label(s)`, `symbol(s)`, `target`, `truth`); выход не зависит от флага `synthetic`, от скрытой записи, от состава и порядка батча; отпечаток памяти не меняется при декодировании | `audit_key_decoder` (в `run_audit` при D = 1024 и в раннере KH-v1 при основном D = 16384); детекторы проверены тестом `test_leakage_detectors_catch_cheating_key_decoders` |
 | **Встроенные функции** | в декодерах нет `open`, `eval`, `exec`, `compile`, `__import__`, `globals`, `locals`, `vars`, `breakpoint`, `input` | `audit_builtins` (AST) |
-| **API** | публичные функции декодеров принимают только `view`, `views`, `protocol`, `symbol`, `eps`, `threshold`, `x`, `y`, `profiles`, `z`, `symbols` и параметры конструкторов | `audit_signatures` (inspect) |
+| **API** | публичные функции декодеров принимают только `view`, `views`, `protocol`, `symbol`, `eps`, `threshold`, `x`, `y`, `profiles`, `z`, `symbols` и параметры конструкторов; в `key_holocube.py` — только объявленная конфигурация и локальные величины Боба (`config`, `codebook`, `counts`, `holograms`, `n_events`, …) | `audit_signatures` (inspect, оба модуля) |
 | **Тип входа** | каждый декодер вызывает `require_view`: всё, кроме `BobView`, даёт `LeakageError` (`SeriesRecord`, `HiddenRecord`, dict) | тест `test_decoders_accept_only_bobs_view` |
 | **Содержимое записи** | `BobView` содержит ровно `slot`, `basis`, `outcome`, `basis_catalog`, `synthetic`; dtype int64 / uint8 / int8; массивы — копии только для чтения | `audit_view` (`dataclasses.fields`) |
 | **Сериализация** | имена массивов Боба без `symbol`, `alice`, `chip`, `program`, `label`, `seed`, `hidden`, `instrument`, `scenario`, `key`; нет object-массивов | `audit_arrays` |

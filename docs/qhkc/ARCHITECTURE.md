@@ -9,11 +9,13 @@
 | `view.py` | `BobView` (запись Боба), `Protocol` (ключи, длина серии, каталог базисов), `require_view`, `LeakageError` | **единственный вход декодеров** |
 | `model.py` | программы сценариев C0–C5 (`AliceProgram`), `PhysicsConfig`, симуляторы `pair_stream` / `register`, разделение `SeriesRecord = (bob, hidden)` | симулятор |
 | `exact.py` | точное перечисление историй, проверка no-signalling, совместный закон | анализ модели |
-| `decoders.py` | локальные декодеры Боба: matched filter, альтернативы, логистический, HoloCube, CUSUM, кадры | Боб |
+| `decoders.py` | локальные декодеры Боба: matched filter, альтернативы, логистический, HoloCube на профиле классов (обучаемый), CUSUM, кадры | Боб |
+| `key_holocube.py` | **KH-v1**: ключевой HoloCube-декодер — кодовая книга φ(β, p), голограммы ключей H_0 / H_1 в двух кубах, запись R, S_k, ΔS; накопление, сброс, кадры ([KEY_HOLOCUBE.md](KEY_HOLOCUBE.md)) | Боб |
 | `controls.py` | позитивный (синтетический), отрицательные, оракул (данные Алисы) | аналитик |
 | `leakage.py` | аудит утечек | аналитик |
 | `stats.py` | AUC, интервалы, TOST, Holm, Wilson, биномиальный тест | аналитик |
 | `experiments.py` | exploratory-раннер: блоки X, L, E1, P/N, S, J, E3, E4; отчёт | аналитик |
+| `key_holocube_experiment.py` | раннер KH-v1 (`configs/qhkc_key_holocube_v1.json`): блоки A, X, N, P, S, K; парное сравнение KH и MF; провенанс | аналитик |
 | `__main__.py` | CLI `python -m holo_quant.qhkc` | — |
 
 ## 2. Поток данных

@@ -90,9 +90,26 @@ shuffle_within_frames(view, protocol, rng) -> BobView
 two_party_scores(record, protocol, bob_basis="Z") -> {T0, T1, delta, n}    # ORACLE: исходы Алисы
 ```
 
+## Ключевой HoloCube — `key_holocube.py` (KH-v1, [KEY_HOLOCUBE.md](KEY_HOLOCUBE.md))
+
+Вход: только `BobView` (каталог базисов = `Protocol.bob_bases`) и `Protocol`.
+
+```python
+KeyHoloCubeConfig(dimension=16384, codebook_seed=1, response="correlation" | "inner",
+                  codebook_kind="random" | "orthogonal", tie_tolerance=0.0)     # неизменяемая
+HolographicCodebook(config, n_bases, frame_length).superpose(counts) -> (..., D);  .atom(beta, p)
+cell_counts(view, protocol) -> (nb, L)                  # c[β, p] = сумма исходов в ячейке
+dec = KeyHoloCubeDecoder(protocol, config=None, codebook=None)   # H_0, H_1 → два куба CubePair, без обучения
+dec.key_holograms, dec.prototypes, dec.key_norms, dec.pair, dec.fingerprint()
+dec.reset(); dec.observe(view); dec.hologram(); dec.result()     # накопление одного испытания
+dec.decode(view) -> {s0, s1, delta, symbol, margin, tie, valid, n}
+dec.decode_many(views); dec.holograms(views) -> (R, n); dec.retrieve(R, n); dec.frames(view)
+```
+
 ## Аудит — `leakage.py`
 
 ```python
+audit_key_decoder(decoder, record, others) -> [problems]           # KH-v1
 audit_view(view); audit_arrays(arrays); audit_imports(sources=None); audit_signatures()
 audit_invariance(record, protocol); audit_clock(protocol, cfg, streams_factory)
 audit_common_randomness(protocol, cfg, streams_factory) -> {differing_outcomes, n, identical}
@@ -105,7 +122,23 @@ run_audit(protocol, cfg, streams_factory) -> {checks, common_randomness, passed}
 auc_summary(scores, labels, delta=0.1) -> {auc, ci95, p_two_sided, n, null_se, chance_equivalent, delta}
 rate_summary(k, n, p0=0.5) -> {k, n, rate, ci95, p_two_sided_vs}
 holm(pvalues)
+decision_summary(symbols, labels) -> {confusion, n, accuracy, bit_error_rate, fpr, fnr, fisher_p_independence}
+roc_points(scores, labels);  separation(scores, labels) -> {mean, sd, d_prime, quantiles}
+delong(scores_list, labels) -> (aucs, cov)
+paired_comparison(scores_a, scores_b, symbols_a, symbols_b, labels, rng, n_boot=2000, delta=0.01)
+    -> {auc, delta_auc, delta_auc_sd, delta_auc_ci95, delong_p, bootstrap_ci95, equivalent, accuracy,
+        delta_accuracy, mcnemar {only_a_correct, only_b_correct, p}, agreement, score_correlation, n}
 ```
+
+Раннер KH-v1 — `key_holocube_experiment.py`:
+
+```
+python -m holo_quant.qhkc.key_holocube_experiment [--config configs/qhkc_key_holocube_v1.json] [--out reports] [--quick] [--overwrite]
+```
+
+Результаты: `reports/QHKC_key_holocube_v1/kh_results.json` (ключи верхнего уровня: `status`, `provenance`,
+`config`, `keys`, `decoders`, `a_priori`, `A_audit`, `X_exact`, `pooled`, `integrity`, `runtime_seconds`) и
+`kh_report.md`. Если каталог не пуст, раннер отказывается писать в него.
 
 ## Раннер и CLI — `experiments.py`, `__main__.py`
 

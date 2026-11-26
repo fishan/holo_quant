@@ -46,6 +46,13 @@ PYTHONPATH=src python -m holo_quant.qhkc --seed 5101 --out reports              
 Диагностики: `scripts/qhkc_replicate_controls.py` (повтор контролей на свежих seeds) и
 `scripts/qhkc_null_calibration.py` (калибровка нуля E1 на 4000 + 4000 сериях).
 
+KH-v1 (ключевой HoloCube против matched filter, [KEY_HOLOCUBE.md](KEY_HOLOCUBE.md)):
+
+```bash
+python -m pytest tests/test_qhkc_key_holocube.py                                 # 26 тестов, ~10 с
+PYTHONPATH=src python -m holo_quant.qhkc.key_holocube_experiment                 # seeds 5120–5124 → reports/QHKC_key_holocube_v1/
+```
+
 ## Документы
 
 | Файл | Содержание |
@@ -57,7 +64,8 @@ PYTHONPATH=src python -m holo_quant.qhkc --seed 5101 --out reports              
 | [KEYS.md](KEYS.md) | генерация, баланс и взаимная корреляция ключей; ложные ключи |
 | [ALICE.md](ALICE.md) | семейства локальных операций Алисы и программы сценариев |
 | [BOB.md](BOB.md) | измерения Боба, расписание базисов, обратное действие, что Бобу доступно |
-| [DECODERS.md](DECODERS.md) | matched filter и альтернативные статистики, обучаемые декодеры, HoloCube, CUSUM |
+| [DECODERS.md](DECODERS.md) | matched filter и альтернативные статистики, обучаемые декодеры, HoloCube на профиле классов, CUSUM |
+| [KEY_HOLOCUBE.md](KEY_HOLOCUBE.md) | **KH-v1**: ключевой HoloCube-декодер (два куба с голограммами ключей, без обучения), точная эквивалентность с matched filter, парное сравнение |
 | [CONTROLS.md](CONTROLS.md) | позитивный, отрицательные, оракул, контроль чувствительности |
 | [LEAKAGE_AUDIT.md](LEAKAGE_AUDIT.md) | проверки утечек: код, генераторы, логи, память, файлы, API, время, порядок |
 | [SCENARIOS.md](SCENARIOS.md) | сценарии C0–C5 и что в каждом измеряется |
@@ -88,6 +96,6 @@ PYTHONPATH=src python -m holo_quant.qhkc --seed 5101 --out reports              
 - Ветка создана от `main` (1d03a60, этапы 1–4). Линия этапа 6 сохранена без изменений: ветка
   `stage6-prereg-v0.3` и аннотированный тег `stage6-v0.3-agreed` → 225c122.
 - QHKC только **добавляет** файлы (`src/holo_quant/qhkc/`, `tests/test_qhkc_*.py`, `docs/qhkc/`,
-  `reports/QHKC_*`); общие файлы не изменены. Это проверяет тест
+  `reports/QHKC_*`, `configs/qhkc_*`); общие файлы не изменены. Это проверяет тест
   `test_stage6_line_is_preserved_and_qhkc_only_adds_files`. Будущее слияние с любой линией бесконфликтно.
 - Контрольные SHA-256 этапа 4 проверяются тестом `test_stage4_files_are_unchanged`.

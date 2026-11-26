@@ -9,8 +9,10 @@
 | повторы контролей | 5102–5106 (`scripts/qhkc_replicate_controls.py`) |
 | калибровка нуля | 5107 (`scripts/qhkc_null_calibration.py`) |
 | разработка (QUICK, тесты) | 5110–5113, 5198, 5199 |
-| ключи | `key_seed` 1 (основные), 1001 (ложные) |
-| кодовая книга HoloCube | `codebook_seed` 11 |
+| KH-v1 (ключевой HoloCube, `configs/qhkc_key_holocube_v1.json`) | 5120–5124; dev-прогон `--quick` 5197; тесты 5199 |
+| ключи | `key_seed` 1 (основные), 1001 (ложные); KH-v1: случайные пары ключей 3001–3020 |
+| кодовая книга HoloCube | `codebook_seed` 11 (прежний HoloCube на профиле классов) |
+| кодовая книга ключевого HoloCube | `codebook_seed` 1 (основной), 2, 3 (развёртка); домен SHA-256 `holo_quant/qhkc/key-holocube/v1`; ключ кубов — `HolographicConfig.key_seed` 7 |
 | **запрещены** | 20261125–20261128, 20261130 (подтверждающие этапов 4 и 6), всё вне 5101–5199 (в том числе dev-seeds этапа 6 9001–9399 и seed 42 этапов 1–4) |
 
 ## Потоки случайности
@@ -35,6 +37,18 @@ PYTHONPATH=src python scripts/qhkc_replicate_controls.py 5102 5103 5104 5105 510
 PYTHONPATH=src python scripts/qhkc_null_calibration.py --seed 5107 --series 4000 \
     --out reports/QHKC_exploratory_s5101/null_calibration_s5107.json                   # пара минут
 ```
+
+KH-v1:
+
+```bash
+python -m pytest tests/test_qhkc_key_holocube.py
+PYTHONPATH=src python -m holo_quant.qhkc.key_holocube_experiment            # → reports/QHKC_key_holocube_v1/
+```
+
+Потоки KH-v1: `RngStreams(seed).child("QHKC-KH-v1")`, далее блок (`N`, `P`, `S`, `K`), конфигурация, класс и
+номер серии. Вписывание при каждом ε берётся из своего потока `P / eps<ε> / synthetic_leak`. Исходные серии при
+всех ε одни и те же. В `kh_results.json` записаны провенанс (ветка, коммит, грязное ли дерево, версии,
+SHA-256 конфигурации, команда) и отпечатки данных каждой оценки.
 
 ## Детерминизм [Р]
 
