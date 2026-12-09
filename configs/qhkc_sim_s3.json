@@ -1,0 +1,86 @@
+{
+  "name": "qhkc_sim_s3",
+  "version": 1,
+  "status": "exploratory (no preregistration, no lock); predictions written before any S3 data",
+  "model": "standard_qm",
+  "seeds": [5130, 5131, 5132, 5133, 5134],
+  "key_seed": 5130,
+  "tol": 1e-9,
+  "max_step": 0.01,
+  "times": [0.0, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0, 4.0],
+  "window": [0.5, 1.5],
+  "noise": {"A": {"t1": 8.0, "t2": 6.0}, "B": {"t1": 5.0, "t2": 4.0}},
+  "mode_decay": 0.5,
+  "local_mode_g": 2.0,
+  "states": {
+    "phi_plus": {"kind": "bell"},
+    "partial": {"kind": "partially_entangled", "alpha": 0.39269908169872414},
+    "werner": {"kind": "werner", "visibility": 0.8}
+  },
+  "generic_product": {"bloch_A": [1.0, -1.0, 1.0], "bloch_B": [1.0, 1.0, 1.0]},
+  "e2": {
+    "max_step_shapes": 0.001,
+    "intensity_omegas": [0.0, 0.7853981633974483, 1.5707963267948966, 2.356194490192345, 3.141592653589793,
+                         3.9269908169872414, 4.71238898038469, 5.497787143782138, 6.283185307179586],
+    "durations": [0.25, 0.5, 1.0, 1.5, 2.0],
+    "shape_area": 1.5707963267948966,
+    "shape_durations": [0.5, 1.0, 2.0],
+    "shape_detuning": 2.0,
+    "dephasing_p": [0.0, 0.25, 0.5, 0.75, 1.0],
+    "timing_t": [0.25, 0.5, 1.0, 2.0, 3.0],
+    "timing_t_final": 4.0
+  },
+  "e3": {"n_theta": 7, "n_phi": 8, "weak_etas": [0.1, 0.5, 0.9]},
+  "e4": {
+    "pseudomode": {"gamma0": 1.0, "lam": 0.2},
+    "alice_slots": [0.0, 1.0, 2.0, 3.0],
+    "bob_slots": [0.0, 1.0, 2.0],
+    "exchange_j": 0.5,
+    "shared_mode": {"g": 1.0, "kappa": 0.5},
+    "blp_times_step": 0.25,
+    "blp_t_end": 8.0
+  },
+  "e5": {"exchange_j": 0.5, "shared_mode": {"g": 1.0, "kappa": 0.5}, "max_step_fine": 0.0025},
+  "e6": {
+    "n_slots": 256,
+    "key_length": 64,
+    "n_series_per_symbol": 200,
+    "t_bob": 2.0,
+    "kh_dimension": 16384,
+    "states": ["phi_plus", "partial"],
+    "conditions": {
+      "measure_z_vs_x": {"plus": "measure_z", "minus": "measure_x"},
+      "pulse_vs_idle": {"plus": "pulse_pi2_y_cosine", "minus": "idle"},
+      "reset_vs_idle": {"plus": "channel_reset_0", "minus": "idle"},
+      "local_mode_vs_idle": {"plus": "local_mode_coupling", "minus": "idle"},
+      "monitor_vs_idle": {"plus": "monitor_weak_z", "minus": "idle"},
+      "POSITIVE_coupling_xy_pulse_vs_idle": {"plus": "pulse_pi_x_square", "minus": "idle", "coupling": "xy"}
+    },
+    "tost_delta": 0.05
+  },
+  "posthoc": {
+    "note": "Added after a debugging trial run of E2 and E4 (before the final run, predictions unchanged): P7(d) failed for the pi pulse because the BLP window t <= 8 is shorter than the revival period of the pseudomode (~2 pi / 0.3). Not a prediction; reported separately.",
+    "e4_blp_t_end_long": 30.0,
+    "note_e6": "Added after a debugging trial run of E6 (predictions unchanged): the positive control was detected with the opposite sign (signed MF AUC ~0.1 < 0.5), which P9(b) did not anticipate. The sign-free v1 statistic mf_energy is reported in addition; not a prediction."
+  },
+  "predictions": [
+    {"id": "P1", "experiment": "E1", "threshold": 1e-10,
+     "statement": "For every local action of Alice, every initial state (phi_plus, partial, werner) and both environment settings (ideal, separate local noise), at every time: d(rho_B) <= 1e-10 and the TV distance of every measurement of Bob's catalog <= 1e-10 (Helstrom success <= 1/2 + 1e-10); the Holevo quantity of Bob's states over all actions <= 1e-10."},
+    {"id": "P2", "experiment": "E1", "threshold": 1e-3,
+     "statement": "Every non-idle action changes the whole state (max d_full > 1e-3) for every initial state and setting."},
+    {"id": "P3", "experiment": "E1", "threshold": 1e-9,
+     "statement": "Ideal setting: local unitaries (gates, pulses) leave CHSH_max, concurrence and I(A:B) unchanged (|delta| <= 1e-9) but change the correlation tensor (d_T > 1e-3) for phi_plus and partial; in the ideal setting no non-selective action increases concurrence or I(A:B) (delta <= 1e-9). (In the noisy setting the comparison is with the idle state decaying under the same local noise, where a local operation may slow the decay -- not predicted.)"},
+    {"id": "P4", "experiment": "E1", "threshold": 1e-3,
+     "statement": "Selective measurements of Alice on phi_plus (projective, weak, trine, SIC, sequential, monitoring): record_info > 1e-3 and steering > 1e-3 while d(rho_B) <= 1e-10; decomposition consistency <= 1e-10."},
+    {"id": "P5", "experiment": "E2", "threshold": 1e-6,
+     "statement": "(a) phi_plus, ideal, square x pulse of area theta: d_ab = |sin(theta/2)| within 1e-6, for the intensity and the duration sweeps. (b) Without detuning, pulses of equal area (three shapes x three durations) give the same joint state (pairwise d <= 1e-4 at max_step 1e-3); with detuning 2 they do not (max pairwise d > 1e-3). (c) Dephasing p on phi_plus: CHSH_max = 2 sqrt(1 + (1-p)^2), concurrence = 1 - p (1e-9). (d) Order: (H, measure_z) and (amplitude_damping, X) give different joint states in the two orders (d > 1e-3); (depolarizing, dephasing) and (measure_x, measure_z) give equal ones (<= 1e-9). (e) Timing under local noise: the final joint state does not depend on the time of a z measurement (range <= 1e-9, phase covariance of relaxation) but does for an x measurement (range > 1e-3). In all of E2 d(rho_B) <= 1e-10."},
+    {"id": "P6", "experiment": "E3", "threshold": 1e-10,
+     "statement": "(a) Over 56 projective axes, weak measurements (eta 0.1, 0.5, 0.9), trine and SIC: max TV of Bob's law over all Alice actions <= 1e-10. (b) phi_plus ideal: the joint correlator of Alice's axis a and Bob's axis b equals a.T.b with T = diag(1, -1, 1) within 1e-9. (c) Bob's own earlier x measurement changes his later statistics on the partial state (d > 1e-2; own action). (d) B -> A: Bob's actions leave Alice's state and statistics unchanged (<= 1e-10)."},
+    {"id": "P7", "experiment": "E4", "threshold": 1e-10,
+     "statement": "(a) Alice's qubit with a strongly coupled private pseudomode: process memory > 0.05 bit and causal break > 1e-3; Markovian local noise only: memory <= 1e-9. (b) Bob's two-slot process tensor is the same for every Alice choice (trace distance <= 1e-10), and his own memory (private pseudomode) is > 1e-3 and the same for every choice. (c) With an exchange coupling or a shared mode, the process tensor depends on Alice's choice for at least one action (> 1e-3). (d) With Alice's private pseudomode the joint distance d_ab(t) after her action is non-monotonic (BLP > 1e-3) while d(rho_B) <= 1e-10 at every time."},
+    {"id": "P8", "experiment": "E5", "threshold": 1e-10,
+     "statement": "(a) Product control (product of marginals, and a generic pure product state): d(rho_B), delta I(A:B) and record_info <= 1e-10 for all actions. (b) Mirror (the same actions done by Bob on a generic pure product state): d(rho_B) > 1e-3 for every non-idle action. (c) Couplings (exchange ZZ, XY, Heisenberg; shared mode): for each, at least one action gives d(rho_B) > 1e-3 on phi_plus and on the product state, and the scenario is flagged non-local. (d) Numerics: a 4x smaller max_step changes d_ab by <= 1e-4 and keeps d(rho_B) <= 1e-10."},
+    {"id": "P9", "experiment": "E6", "threshold": 0.05,
+     "statement": "(a) Local conditions: pooled over the five seeds, the AUC of MF, KH and the marginal is chance-equivalent (TOST +-0.05) and no AUC is Holm-significant (0.05). (b) Positive control (exchange XY): pooled MF AUC > 0.9. (c) |AUC_MF - AUC_KH| <= 0.02 pooled, every condition. (d) Monte Carlo: pooled joint counts agree with the exact law (no Holm-significant chi-square at 0.01)."}
+  ]
+}

@@ -319,12 +319,24 @@ def test_joint_table_of_v1_is_reproduced():
 
 def test_qhkc_sim_is_independent_of_v1():
     """v2 imports neither the v1 quantum core nor the v1 QHKC model (independent implementation, so
-    agreement between the two is a genuine cross-check); and nothing in it reads files."""
+    agreement between the two is a genuine cross-check); nothing in it reads files via open / eval /
+    exec. The one exception is ``bridge.py``, the adapter that hands v2 records to the v1 decoders;
+    the physics (every module outside ``bridge.py`` and ``studies/``) imports neither the bridge nor
+    the studies."""
     pkg = ROOT / "src" / "holo_quant" / "qhkc_sim"
     for f in pkg.rglob("*.py"):
+        rel = f.relative_to(pkg).as_posix()
         tree = ast.parse(f.read_text(encoding="utf-8"))
+        physics = rel != "bridge.py" and not rel.startswith("studies/")
         for node in ast.walk(tree):
-            if isinstance(node, ast.ImportFrom) and node.level >= 2:
-                assert node.module not in ("quantum", "qhkc") and not (node.module or "").startswith(("quantum.", "qhkc.")), f
+            if isinstance(node, ast.ImportFrom) and node.level >= 2 and rel != "bridge.py":
+                mod = node.module or ""
+                if node.level == 2 and rel.count("/") == 1 and mod.split(".")[0] in ("bridge", "studies"):
+                    assert not physics, f            # a subpackage importing the bridge / studies
+                    continue
+                assert mod not in ("quantum", "qhkc") and not mod.startswith(("quantum.", "qhkc.")), f
+            if isinstance(node, ast.ImportFrom) and physics:
+                mod = node.module or ""
+                assert not (node.level == 1 and mod.split(".")[0] in ("bridge", "studies")), f
             if isinstance(node, ast.Name):
                 assert node.id not in ("open", "eval", "exec"), f

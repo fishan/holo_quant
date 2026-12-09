@@ -14,7 +14,10 @@ A Coupling (e.g. exchange J Z(x)Z between Alice's and Bob's qubits) is a NON-LOC
 interaction. It is allowed in scenarios but always reported as such: any Alice -> Bob effect it
 produces is a physical channel, not an effect of entanglement.
 
-A Protocol belongs to one party and may only touch that party's subsystems (``check_locality``).
+A Protocol belongs to one party and may only touch that party's subsystems (``check_locality``):
+pulses, instantaneous operations, and time-windowed local Hamiltonian terms / dissipators (e.g.
+Alice switching on the coupling of her qubit to her own mode, or continuous monitoring of her
+qubit as a dephasing rate during a window).
 """
 from __future__ import annotations
 
@@ -25,6 +28,7 @@ from typing import Sequence
 import numpy as np
 
 from .channels import Channel, Instrument
+from .dynamics import mark
 from .linalg import CDTYPE
 from .operators import X, Y, Z, pauli_vector
 from .space import as_names
@@ -80,10 +84,11 @@ class Pulse:
 
     def terms(self, on) -> list[tuple]:
         bps = (self.t_start, self.t_end)
-        out = [(lambda t, p=self: 0.5 * p.envelope(t), pauli_vector(self.axis), on, bps, self.label)]
+        drive = mark(lambda t, p=self: 0.5 * p.envelope(t), piecewise_constant=self.shape == "square", support=bps)
+        out = [(drive, pauli_vector(self.axis), on, bps, self.label)]
         if self.detuning:
-            out.append((lambda t, p=self: 0.5 * p.detuning if p._s(t) is not None else 0.0, Z, on, bps,
-                        f"{self.label}:detuning"))
+            det = mark(lambda t, p=self: 0.5 * p.detuning if p._s(t) is not None else 0.0, piecewise_constant=True)
+            out.append((det, Z, on, bps, f"{self.label}:detuning"))
         return out
 
 
@@ -124,14 +129,26 @@ class TimedOperation:
         return Instrument([Channel([u])], name=self.label or "unitary")
 
 
+def window(value: float, t_start: float, t_end: float):
+    """Piecewise-constant coefficient: ``value`` on [t_start, t_end), 0 elsewhere (with breakpoints)."""
+    if t_end <= t_start:
+        raise ValueError("empty window")
+    f = lambda t, v=float(value), a=float(t_start), b=float(t_end): v if a <= t < b else 0.0   # noqa: E731
+    return mark(f, piecewise_constant=True), (t_start, t_end)
+
+
 @dataclass
 class Protocol:
-    """Everything one party does: pulses [(Pulse, on)] and timed operations."""
+    """Everything one party does: pulses [(Pulse, on)], timed operations, local Hamiltonian terms
+    (coef, op, on[, breakpoints, label]) and local dissipators (rate, L, on[, breakpoints])."""
 
     party: str
     subsystems: tuple[str, ...]
     pulses: list = field(default_factory=list)
     operations: list = field(default_factory=list)
+    hamiltonian: list = field(default_factory=list)
+    dissipators: list = field(default_factory=list)
+    label: str = ""
 
     def __post_init__(self) -> None:
         self.subsystems = as_names(self.subsystems)
@@ -148,9 +165,13 @@ class Protocol:
         for op in self.operations:
             if not set(as_names(op.on)) <= allowed:
                 raise LocalityError(f"{self.party}: operation {op.label} acts on {op.on}, outside {self.subsystems}")
+        for kind, items in (("Hamiltonian term", self.hamiltonian), ("dissipator", self.dissipators)):
+            for t in items:
+                if not set(as_names(t[2])) <= allowed:
+                    raise LocalityError(f"{self.party}: {kind} acts on {as_names(t[2])}, outside {self.subsystems}")
 
     def terms(self) -> list[tuple]:
-        return [t for p, on in self.pulses for t in p.terms(on)]
+        return [t for p, on in self.pulses for t in p.terms(on)] + [tuple(t) for t in self.hamiltonian]
 
     def events(self) -> list[TimedOperation]:
         return [TimedOperation(op.time, op.operation, as_names(op.on), self.party, op.label) for op in self.operations]

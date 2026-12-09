@@ -36,6 +36,16 @@ from .state import DensityMatrix
 Coefficient = float | Callable[[float], float]
 
 
+def mark(f: Callable[[float], float], *, piecewise_constant: bool = False, support=None) -> Callable[[float], float]:
+    """Declare how a time-dependent coefficient varies, so the propagator subdivides only where needed:
+    ``piecewise_constant`` -- constant between the term's breakpoints (one exact exponential per piece);
+    ``support=(t_start, t_end)`` -- identically zero outside [t_start, t_end).
+    An unmarked callable is treated as varying everywhere (midpoint rule with max_step throughout)."""
+    f.piecewise_constant = bool(piecewise_constant)
+    f.support = None if support is None else (float(support[0]), float(support[1]))
+    return f
+
+
 class _Term:
     __slots__ = ("coef", "matrix", "on", "breakpoints", "label")
 
@@ -45,6 +55,13 @@ class _Term:
 
     def value(self, t: float) -> float:
         return float(self.coef(t)) if callable(self.coef) else float(self.coef)
+
+    def varies_in(self, a: float, b: float) -> bool:
+        """May the coefficient vary inside (a, b) (an interval between consecutive breakpoints)?"""
+        if not callable(self.coef) or getattr(self.coef, "piecewise_constant", False):
+            return False
+        sup = getattr(self.coef, "support", None)
+        return sup is None or (sup[0] < b and a < sup[1])
 
 
 class Hamiltonian:
@@ -146,8 +163,10 @@ class Lindbladian:
     def _segments(self, t0: float, t1: float, max_step: float) -> list[tuple[float, float]]:
         cuts = [t0] + [b for b in self.breakpoints if t0 < b < t1] + [t1]
         segs = []
+        terms = list(self.hamiltonian.terms) + list(self.dissipators)
         for a, b in zip(cuts[:-1], cuts[1:]):
-            n = 1 if not self.time_dependent else max(1, math.ceil((b - a) / max_step - 1e-12))
+            varies = any(t.varies_in(a, b) for t in terms)
+            n = 1 if not varies else max(1, math.ceil((b - a) / max_step - 1e-12))
             h = (b - a) / n
             segs += [(a + i * h, a + (i + 1) * h) for i in range(n)]
         return segs
