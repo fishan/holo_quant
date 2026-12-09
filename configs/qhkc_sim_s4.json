@@ -1,0 +1,45 @@
+{
+  "name": "qhkc_sim_s4",
+  "version": 1,
+  "status": "exploratory (no preregistration, no lock); predictions written before the S4 run. Before writing them, the analytic Gisin signal of the nonlinear model and the Toner-Bacon marginals were checked numerically (model validation, scratch).",
+  "catalog_config": "configs/qhkc_sim_s3.json",
+  "seeds": [5135, 5136, 5137, 5138, 5139],
+  "tol": 1e-9,
+  "max_step": 0.01,
+  "bell": {
+    "t_alice": 0.0,
+    "t_bob": 1.0,
+    "families": {
+      "chsh": {"alice": [[0, 0, 1], [1, 0, 0]], "bob": [[0.7071067811865476, 0, 0.7071067811865476], [-0.7071067811865476, 0, 0.7071067811865476]]},
+      "probe": {"alice": [[0, 0, 1], [0.7071067811865476, 0, 0.7071067811865476]], "bob": [[0, 1, 0], [1, 0, 0]]}
+    }
+  },
+  "collapse": {"gamma": 0.5, "pointer_gamma": 5.0,
+               "unravel": {"gamma": 1.0, "t_end": 1.0, "dt": 0.001, "n_traj": 2000},
+               "grw_examples": [{"label": "one nucleon, 0.1 nm", "n": 1, "dx": 1e-10},
+                                {"label": "1e10 nucleons (~ 1e-17 kg), 1 um", "n": 1e10, "dx": 1e-6},
+                                {"label": "1e15 nucleons (~ 1e-12 kg), 1 um", "n": 1e15, "dx": 1e-6},
+                                {"label": "1e20 nucleons (~ 0.17 mg), 1 um", "n": 1e20, "dx": 1e-6}]},
+  "nonlinear": {"epsilon": 0.3, "epsilons": [0.0, 0.05, 0.1, 0.3, 1.0], "angles_deg": [0, 15, 30, 45, 60, 75, 90],
+                "times": [0.0, 0.5, 1.0, 2.0, 4.0], "axis": "z",
+                "physical": {"relative_bound": 4e-27, "transition_hz": 303e6, "z_sigma": 5.0,
+                             "source": "Bollinger et al., PRL 63, 1031 (1989): nonlinear term < 4e-27 of the 303 MHz 9Be+ transition energy"}},
+  "toner_bacon": {"deltas": [0.0, 0.2, 0.6, 1.0], "n": 1000000,
+                  "alice_axes": [[0, 0, 1], [1, 0, 0], [0.7071067811865476, 0, 0.7071067811865476], [0, 1, 0], [1, 1, 1]],
+                  "bob_axes": [[0, 0, 1], [1, 0, 0], [0.7071067811865476, 0, 0.7071067811865476]]},
+  "gpt": {"visibilities": [0.0, 0.25, 0.45, 0.5, 0.55, 0.75, 1.0], "signalling_strengths": [0.05, 0.5, 1.0]},
+  "alice_bob": {"times": [0.0, 0.5, 1.0, 2.0, 3.0],
+                "actions": ["idle", "gate_x", "pulse_pi2_y_cosine", "channel_depolarizing_0.5", "measure_z", "measure_x",
+                            "measure_xz45", "weak_z_0.3", "trine", "sic", "sequential_zx", "monitor_weak_z",
+                            "continuous_dephasing", "local_mode_coupling"]},
+  "predictions": [
+    {"id": "Q1", "experiment": "M1", "statement": "Boxes (Alice at t=0, Bob at t=1). Standard QM on phi_plus: CHSH (chsh family) = 2 sqrt 2 within 1e-9, not local, no-signalling in both directions and both families <= 1e-12. Collapse (Gamma = 0.5 on A and B): CHSH = sqrt 2 (1 + exp(-Gamma)) within 1e-9, no-signalling <= 1e-12. Nonlinear, reduced rule: no-signalling <= 1e-12 in both families."},
+    {"id": "Q2", "experiment": "M1", "statement": "Nonlinear, branchwise rule (eps = 0.3, n = z): chsh family (Alice z / x) no-signalling <= 1e-12 (the Gisin signal vanishes at 0 and 90 degrees); probe family (Alice z / 45 deg, Bob y): A -> B signalling = sin(pi/4) sin(2 eps cos(pi/4) t) / 2 = 0.1456 within 1e-6; B -> A no-signalling <= 1e-12."},
+    {"id": "Q3", "experiment": "M1", "statement": "Toner-Bacon: equilibrium box no-signalling within 6 SE and |CHSH| within 6 x 4 SE of 2 sqrt 2; non-equilibrium (delta = 0.6) box signals A -> B by more than 6 SE in the chsh family. PR box: CHSH = 4, no-signalling, not local. White noise: local. Labelled signalling box: A -> B signalling equals its strength."},
+    {"id": "Q4", "experiment": "M2", "statement": "Alice -> Bob analyser (phi_plus, ideal) for standard QM, collapse and nonlinear-reduced: every action is no_change or joint_only, max d(rho_B) <= 1e-10. Nonlinear-branchwise: exactly the action measure_xz45 is observer_changed_WITHOUT_flagged_channel (d(rho_B) > 1e-3); all other actions, including trine and SIC (their conditional Bob states with transverse components share one <sigma_z> and rotate together, so the transverse parts still cancel), have d(rho_B) <= 1e-10."},
+    {"id": "Q5", "experiment": "M3", "statement": "Nonlinear dose-response: Bob's <sigma_y>(t) equals sin(th) sin(2 eps cos(th) t) for every eps, angle and time within 1e-9; it is zero at 0 and 90 degrees and for eps = 0."},
+    {"id": "Q6", "experiment": "M4", "statement": "Collapse: (a) the average of 2000 jump trajectories agrees with the GKSL solution within 6 / sqrt(2000) in trace distance; (b) Alice's premeasurement with a collapsing pointer leaves d(rho_B) <= 1e-10 while changing the joint state (d_ab > 1e-3)."},
+    {"id": "Q7", "experiment": "M5", "statement": "Toner-Bacon sweep: correlator |E(a, b) + a.b| <= 6 SE for every delta and setting; Bob's marginal independent of Alice's axis within 6 SE at delta = 0; at delta = 0.2, 0.6, 1.0 the largest dependence exceeds 6 SE and grows with delta."},
+    {"id": "Q8", "experiment": "M6", "statement": "Noisy PR boxes v PR + (1 - v) white: CHSH = 4 v within 1e-12, no-signalling, local iff v <= 1/2 (linear programme)."}
+  ]
+}
