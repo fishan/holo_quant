@@ -1,0 +1,46 @@
+{
+ "format": "holo_quant/qhkc_sim/export/v3-hidden",
+ "hidden_meta": {
+  "condition": {
+   "state": "partial",
+   "plus": "pulse_pi_x_square",
+   "minus": "idle",
+   "coupling": "xy",
+   "positive_control": true
+  },
+  "seed": 5170,
+  "scenario": "base",
+  "sampler": "bob_first",
+  "nonlocal_elements": [
+   "exchange_xy(0.5) A-B"
+  ],
+  "laws_fingerprint": "851610d3dedf23f2a30d5f0586663299bc0d6573816f24149cb820ecea837acc"
+ },
+ "arrays": {
+  "alice_hidden/action_plus": {
+   "dtype": "uint8",
+   "shape": [
+    400,
+    256
+   ],
+   "sha256": "fbb879a6cd5564b9c80c19839431502c54387e32002334644db927899b310da0"
+  },
+  "alice_hidden/joint_index": {
+   "dtype": "int32",
+   "shape": [
+    400,
+    256
+   ],
+   "sha256": "df07a3a2791d6dbcc6eb94ec01e557f1a69c68e5163f9cf14fe6766612b9d989"
+  },
+  "truth/symbol": {
+   "dtype": "uint8",
+   "shape": [
+    400
+   ],
+   "sha256": "5ec0d5c6417af71d18f64ecea215d02f1065ca100d8e54b2fda02be98d564308"
+  }
+ },
+ "public_npz_sha256": "8e0806235014364c5a9b35dd97b2a627b13070c430d20b1f8bfab7f9e2d4d9be",
+ "npz_sha256": "a07301d935c2c572bd191b454ea92ec833b18c6523a7fc7abcf286eec01a3c4c"
+}

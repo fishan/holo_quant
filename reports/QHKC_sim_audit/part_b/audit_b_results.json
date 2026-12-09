@@ -1,0 +1,1214 @@
+{
+ "meta": {
+  "config": "configs/qhkc_sim_audit_b.json",
+  "config_sha256": "ff1421ce5ab9079e613e6e3eb76e2d43933b2ce2a5939b4e10df0c44f12a984e",
+  "git_commit": "b3d0dd6",
+  "elapsed_s": 113.17121911048889,
+  "python": "3.13.5",
+  "numpy": "2.2.6",
+  "platform": "Windows-10-10.0.19045-SP0"
+ },
+ "predictions": [
+  {
+   "id": "AB2",
+   "experiment": "AU6 packages on disk",
+   "statement": "The 20 AU6 packages: names pkg_NN, one identical public metadata block, one identical structure of Bob's arrays, no hidden key names in the public part -- names, structure and metadata do not reveal the condition. BUT every package file physically contains hidden_meta (JSON) and the alice_hidden / truth arrays (npz), and its manifest lists the checksums of the hidden arrays: in format v2 the separation is enforced only by the reader (read_package now returns neither hidden_meta nor hidden array entries to a Bob-side read). Expected: this structural defect is present in all 20 packages.",
+   "passed": true,
+   "values": {
+    "packages": 20,
+    "names_opaque": true,
+    "distinct_public_meta": 1,
+    "distinct_bob_structures": 1,
+    "files_with_hidden_meta": 20,
+    "manifests_listing_hidden_arrays": 20,
+    "npz_with_hidden_arrays": 20,
+    "hidden_keys_in_public_part": [],
+    "api_hidden_meta_returned": 0,
+    "api_non_bob_entries": 0
+   }
+  },
+  {
+   "id": "AB3",
+   "experiment": "Bob's generator, distributions",
+   "statement": "bob_first, all-plus vs all-minus runs with INDEPENDENT random streams (300 series x 256 slots per arm): in every condition without an A-B coupling (13) and every basis the chi-square homogeneity test of Bob's outcomes has min Holm-p > 0.01 over the 39 tests; every arm and basis agrees with the exact marginal (|z| <= 5); in the positive controls the homogeneity p < 1e-10 in at least one basis. Replacing the source stream (which carries Alice's record) leaves Bob's records bit-identical with bob_first in every condition and changes them with the old joint_v1 in every condition.",
+   "passed": true,
+   "values": {
+    "local_min_holm_p": 1.0,
+    "n_local_tests": 39,
+    "max_abs_z": 2.313403849946571,
+    "positive_detected": true,
+    "bob_first_independent_of_source": true,
+    "joint_v1_depends_on_source": true
+   }
+  },
+  {
+   "id": "AB4",
+   "experiment": "S6 rerun, split packages (v3)",
+   "statement": "The public directory contains no hidden_meta, no alice_hidden / truth arrays or their checksums, no hidden key names; names pkg_NN; one identical public metadata block and one Bob-array structure. Slot laws bit-identical before / after. Vectron and MF on the public directory: local conditions chance-equivalent (TOST +-0.05), min Holm-p > 0.05; positive control |AUC - 0.5| > 0.2 for both; |AUC_Vectron - AUC_MF| <= 0.03.",
+   "passed": true,
+   "values": {
+    "public_dir_clean": true,
+    "local_auc_vectron": [
+     0.527815,
+     0.495368,
+     0.484095
+    ],
+    "local_auc_mf": [
+     0.5274975,
+     0.4999025,
+     0.4853585
+    ],
+    "local_min_holm_p": 0.1874582150520404,
+    "positive_auc": [
+     0.111123,
+     0.1053605
+    ],
+    "max_abs_auc_difference": 0.005762500000000004
+   }
+  }
+ ],
+ "results": {
+  "B1": {
+   "post_hoc": true,
+   "conditions": {
+    "phi_plus/measure_z_vs_x": {
+     "positive_control": false,
+     "alice_records": true,
+     "exact_bob_tv": 0.0,
+     "series_identical_to_constant_alice": 2000,
+     "series": 2000
+    },
+    "phi_plus/pulse_vs_idle": {
+     "positive_control": false,
+     "alice_records": false,
+     "exact_bob_tv": 2.220446049250313e-16,
+     "series_identical_to_constant_alice": 2000,
+     "series": 2000
+    },
+    "phi_plus/reset_vs_idle": {
+     "positive_control": false,
+     "alice_records": false,
+     "exact_bob_tv": 0.0,
+     "series_identical_to_constant_alice": 2000,
+     "series": 2000
+    },
+    "phi_plus/local_mode_vs_idle": {
+     "positive_control": false,
+     "alice_records": false,
+     "exact_bob_tv": 0.0,
+     "series_identical_to_constant_alice": 2000,
+     "series": 2000
+    },
+    "phi_plus/monitor_vs_idle": {
+     "positive_control": false,
+     "alice_records": true,
+     "exact_bob_tv": 4.440892098500626e-16,
+     "series_identical_to_constant_alice": 2000,
+     "series": 2000
+    },
+    "phi_plus/POSITIVE_coupling_xy_pulse_vs_idle": {
+     "positive_control": true,
+     "alice_records": false,
+     "exact_bob_tv": 0.08655921868322336,
+     "series_identical_to_constant_alice": 1009,
+     "series": 2000
+    },
+    "partial/measure_z_vs_x": {
+     "positive_control": false,
+     "alice_records": true,
+     "exact_bob_tv": 0.0,
+     "series_identical_to_constant_alice": 2000,
+     "series": 2000
+    },
+    "partial/pulse_vs_idle": {
+     "positive_control": false,
+     "alice_records": false,
+     "exact_bob_tv": 1.1102230246251565e-16,
+     "series_identical_to_constant_alice": 2000,
+     "series": 2000
+    },
+    "partial/reset_vs_idle": {
+     "positive_control": false,
+     "alice_records": false,
+     "exact_bob_tv": 0.0,
+     "series_identical_to_constant_alice": 2000,
+     "series": 2000
+    },
+    "partial/local_mode_vs_idle": {
+     "positive_control": false,
+     "alice_records": false,
+     "exact_bob_tv": 0.0,
+     "series_identical_to_constant_alice": 2000,
+     "series": 2000
+    },
+    "partial/monitor_vs_idle": {
+     "positive_control": false,
+     "alice_records": true,
+     "exact_bob_tv": 6.661338147750939e-16,
+     "series_identical_to_constant_alice": 2000,
+     "series": 2000
+    },
+    "partial/POSITIVE_coupling_xy_pulse_vs_idle": {
+     "positive_control": true,
+     "alice_records": false,
+     "exact_bob_tv": 0.13926517612911649,
+     "series_identical_to_constant_alice": 1000,
+     "series": 2000
+    }
+   }
+  },
+  "B2": {
+   "directory": "E:/git/holo_quant/reports/QHKC_sim_audit/packages",
+   "packages": 20,
+   "names_opaque": true,
+   "distinct_public_meta": 1,
+   "distinct_bob_structures": 1,
+   "files_with_hidden_meta": 20,
+   "manifests_listing_hidden_arrays": 20,
+   "npz_with_hidden_arrays": 20,
+   "hidden_keys_in_public_part": [],
+   "api_hidden_meta_returned": 0,
+   "api_non_bob_entries": 0,
+   "condition_by_package_number": [
+    "partial__local_mode_coupling_vs_idle",
+    "partial__local_mode_coupling_vs_idle",
+    "phi_plus__measure_z_vs_measure_x",
+    "partial__pulse_pi_x_square_vs_idle__coupling_xy",
+    "partial__local_mode_coupling_vs_idle",
+    "partial__pulse_pi2_y_cosine_vs_idle",
+    "phi_plus__measure_z_vs_measure_x",
+    "phi_plus__measure_z_vs_measure_x",
+    "partial__pulse_pi2_y_cosine_vs_idle",
+    "partial__pulse_pi_x_square_vs_idle__coupling_xy",
+    "partial__pulse_pi_x_square_vs_idle__coupling_xy",
+    "phi_plus__measure_z_vs_measure_x",
+    "phi_plus__measure_z_vs_measure_x",
+    "partial__pulse_pi_x_square_vs_idle__coupling_xy",
+    "partial__pulse_pi2_y_cosine_vs_idle",
+    "partial__local_mode_coupling_vs_idle",
+    "partial__pulse_pi2_y_cosine_vs_idle",
+    "partial__pulse_pi_x_square_vs_idle__coupling_xy",
+    "partial__pulse_pi2_y_cosine_vs_idle",
+    "partial__local_mode_coupling_vs_idle"
+   ]
+  },
+  "B3": {
+   "conditions": {
+    "E6/phi_plus/measure_z_vs_x": {
+     "positive_control": false,
+     "alice_records": true,
+     "exact_bob_tv": 0.0,
+     "homogeneity_p": [
+      0.7242743351428054,
+      0.7872932326178093,
+      0.665300299384764
+     ],
+     "z_vs_exact": [
+      -0.1623731954547427,
+      0.3366463163679877,
+      -0.03135119745834197,
+      0.35052069088805055,
+      0.06592903684693766,
+      0.675937559410695
+     ],
+     "counts": {
+      "plus": [
+       [
+        12807.0,
+        12833.0
+       ],
+       [
+        12715.0,
+        12720.0
+       ],
+       [
+        17108.0,
+        8617.0
+       ]
+      ],
+      "minus": [
+       [
+        12892.0,
+        12838.0
+       ],
+       [
+        12790.0,
+        12734.0
+       ],
+       [
+        17035.0,
+        8511.0
+       ]
+      ]
+     },
+     "bob_independent_of_source_stream": {
+      "bob_first": true,
+      "joint_v1": false
+     }
+    },
+    "E6/phi_plus/pulse_vs_idle": {
+     "positive_control": false,
+     "alice_records": false,
+     "exact_bob_tv": 2.220446049250313e-16,
+     "homogeneity_p": [
+      0.2973892361219179,
+      0.7112046795681479,
+      0.3329928909232915
+     ],
+     "z_vs_exact": [
+      -0.42481750043075533,
+      1.049017007117953,
+      -0.5961651692856843,
+      -0.07480447817945547,
+      -0.3680589543350325,
+      0.997860705916186
+     ],
+     "counts": {
+      "plus": [
+       [
+        12777.0,
+        12845.0
+       ],
+       [
+        12649.0,
+        12744.0
+       ],
+       [
+        17115.0,
+        8670.0
+       ]
+      ],
+      "minus": [
+       [
+        12908.0,
+        12740.0
+       ],
+       [
+        12861.0,
+        12873.0
+       ],
+       [
+        16974.0,
+        8444.0
+       ]
+      ]
+     },
+     "bob_independent_of_source_stream": {
+      "bob_first": true,
+      "joint_v1": false
+     }
+    },
+    "E6/phi_plus/reset_vs_idle": {
+     "positive_control": false,
+     "alice_records": false,
+     "exact_bob_tv": 0.0,
+     "homogeneity_p": [
+      0.9169374893317614,
+      0.8872044912822971,
+      0.5619734641658779
+     ],
+     "z_vs_exact": [
+      -0.8320466760750078,
+      -0.6831607185634613,
+      -0.6847239364794024,
+      -0.48148515760015625,
+      -0.00257468387656888,
+      -0.8260859062384089
+     ],
+     "counts": {
+      "plus": [
+       [
+        12709.0,
+        12842.0
+       ],
+       [
+        12849.0,
+        12959.0
+       ],
+       [
+        16914.0,
+        8527.0
+       ]
+      ],
+      "minus": [
+       [
+        12674.0,
+        12783.0
+       ],
+       [
+        12749.0,
+        12826.0
+       ],
+       [
+        17069.0,
+        8699.0
+       ]
+      ]
+     },
+     "bob_independent_of_source_stream": {
+      "bob_first": true,
+      "joint_v1": false
+     }
+    },
+    "E6/phi_plus/local_mode_vs_idle": {
+     "positive_control": false,
+     "alice_records": false,
+     "exact_bob_tv": 0.0,
+     "homogeneity_p": [
+      0.4354628813752246,
+      0.5632490948159281,
+      0.3535025121854495
+     ],
+     "z_vs_exact": [
+      0.08740104701730378,
+      -1.0142049805501376,
+      0.37492677926318957,
+      -0.44260176219770847,
+      0.7597501484553228,
+      -0.5520408777521915
+     ],
+     "counts": {
+      "plus": [
+       [
+        12836.0,
+        12822.0
+       ],
+       [
+        12835.0,
+        12775.0
+       ],
+       [
+        17032.0,
+        8500.0
+       ]
+      ],
+      "minus": [
+       [
+        12676.0,
+        12838.0
+       ],
+       [
+        12831.0,
+        12902.0
+       ],
+       [
+        16947.0,
+        8606.0
+       ]
+      ]
+     },
+     "bob_independent_of_source_stream": {
+      "bob_first": true,
+      "joint_v1": false
+     }
+    },
+    "E6/phi_plus/monitor_vs_idle": {
+     "positive_control": false,
+     "alice_records": true,
+     "exact_bob_tv": 4.440892098500626e-16,
+     "homogeneity_p": [
+      0.49313827984908565,
+      0.7568121745164369,
+      0.9407897827124829
+     ],
+     "z_vs_exact": [
+      -0.34911469845580434,
+      -1.3147616919728113,
+      -0.46945655033310313,
+      -0.0313216568472122,
+      0.6538586216632708,
+      0.7622970726148154
+     ],
+     "counts": {
+      "plus": [
+       [
+        12837.0,
+        12893.0
+       ],
+       [
+        12724.0,
+        12799.0
+       ],
+       [
+        17034.0,
+        8513.0
+       ]
+      ],
+      "minus": [
+       [
+        12651.0,
+        12861.0
+       ],
+       [
+        12739.0,
+        12744.0
+       ],
+       [
+        17214.0,
+        8591.0
+       ]
+      ]
+     },
+     "bob_independent_of_source_stream": {
+      "bob_first": true,
+      "joint_v1": false
+     }
+    },
+    "E6/phi_plus/POSITIVE_coupling_xy_pulse_vs_idle": {
+     "positive_control": true,
+     "alice_records": false,
+     "exact_bob_tv": 0.08655921868322336,
+     "homogeneity_p": [
+      2.3073513409316974e-80,
+      0.4924779505636451,
+      0.0106363013392263
+     ],
+     "z_vs_exact": [
+      0.8739570739062371,
+      -0.1058230222192663,
+      0.9856133205765181,
+      1.3399623495648645,
+      1.478739383895623,
+      -0.7793050122984635
+     ],
+     "counts": {
+      "plus": [
+       [
+        10604.0,
+        14878.0
+       ],
+       [
+        12937.0,
+        12568.0
+       ],
+       [
+        16489.0,
+        9324.0
+       ]
+      ],
+      "minus": [
+       [
+        12895.0,
+        12912.0
+       ],
+       [
+        12860.0,
+        12646.0
+       ],
+       [
+        16556.0,
+        8931.0
+       ]
+      ]
+     },
+     "bob_independent_of_source_stream": {
+      "bob_first": true,
+      "joint_v1": false
+     }
+    },
+    "E6/partial/measure_z_vs_x": {
+     "positive_control": false,
+     "alice_records": true,
+     "exact_bob_tv": 0.0,
+     "homogeneity_p": [
+      0.2815853436479727,
+      0.5513632092863745,
+      0.3119883632537984
+     ],
+     "z_vs_exact": [
+      1.1420782573281627,
+      -0.38097478559689474,
+      -1.3721039623918385,
+      -0.531509589558614,
+      0.7336498322158046,
+      -0.6959936565578504
+     ],
+     "counts": {
+      "plus": [
+       [
+        12929.0,
+        12746.0
+       ],
+       [
+        12628.0,
+        12847.0
+       ],
+       [
+        23167.0,
+        2483.0
+       ]
+      ],
+      "minus": [
+       [
+        12788.0,
+        12849.0
+       ],
+       [
+        12745.0,
+        12830.0
+       ],
+       [
+        23043.0,
+        2545.0
+       ]
+      ]
+     },
+     "bob_independent_of_source_stream": {
+      "bob_first": true,
+      "joint_v1": false
+     }
+    },
+    "E6/partial/pulse_vs_idle": {
+     "positive_control": false,
+     "alice_records": false,
+     "exact_bob_tv": 1.1102230246251565e-16,
+     "homogeneity_p": [
+      0.2977370995347415,
+      0.506468784511227,
+      0.22281106002134013
+     ],
+     "z_vs_exact": [
+      -1.3322130802225318,
+      0.13676472910408213,
+      0.2437928579804627,
+      1.1826135634486041,
+      1.439017335369593,
+      -0.2795105767493739
+     ],
+     "counts": {
+      "plus": [
+       [
+        12675.0,
+        12888.0
+       ],
+       [
+        12815.0,
+        12776.0
+       ],
+       [
+        23197.0,
+        2449.0
+       ]
+      ],
+      "minus": [
+       [
+        12949.0,
+        12927.0
+       ],
+       [
+        12865.0,
+        12676.0
+       ],
+       [
+        22878.0,
+        2505.0
+       ]
+      ]
+     },
+     "bob_independent_of_source_stream": {
+      "bob_first": true,
+      "joint_v1": false
+     }
+    },
+    "E6/partial/reset_vs_idle": {
+     "positive_control": false,
+     "alice_records": false,
+     "exact_bob_tv": 0.0,
+     "homogeneity_p": [
+      0.2885567430996135,
+      0.8629397392467939,
+      0.9280622666259705
+     ],
+     "z_vs_exact": [
+      0.3306756913677449,
+      1.832567297110288,
+      -0.17539095465057544,
+      -0.41959495780937744,
+      -0.2623109840766229,
+      -0.13418560037636448
+     ],
+     "counts": {
+      "plus": [
+       [
+        12871.0,
+        12818.0
+       ],
+       [
+        12729.0,
+        12757.0
+       ],
+       [
+        23097.0,
+        2528.0
+       ]
+      ],
+      "minus": [
+       [
+        13016.0,
+        12722.0
+       ],
+       [
+        12715.0,
+        12782.0
+       ],
+       [
+        23049.0,
+        2516.0
+       ]
+      ]
+     },
+     "bob_independent_of_source_stream": {
+      "bob_first": true,
+      "joint_v1": false
+     }
+    },
+    "E6/partial/local_mode_vs_idle": {
+     "positive_control": false,
+     "alice_records": false,
+     "exact_bob_tv": 0.0,
+     "homogeneity_p": [
+      0.3141735361472673,
+      0.5277212916475995,
+      0.21176803206133799
+     ],
+     "z_vs_exact": [
+      1.352962850405092,
+      -0.06871645523098667,
+      -0.449841880253576,
+      -1.3405406106736082,
+      -1.566673805788333,
+      0.20937422009363435
+     ],
+     "counts": {
+      "plus": [
+       [
+        12852.0,
+        12636.0
+       ],
+       [
+        12773.0,
+        12845.0
+       ],
+       [
+        23097.0,
+        2597.0
+       ]
+      ],
+      "minus": [
+       [
+        12807.0,
+        12818.0
+       ],
+       [
+        12635.0,
+        12849.0
+       ],
+       [
+        23179.0,
+        2512.0
+       ]
+      ]
+     },
+     "bob_independent_of_source_stream": {
+      "bob_first": true,
+      "joint_v1": false
+     }
+    },
+    "E6/partial/monitor_vs_idle": {
+     "positive_control": false,
+     "alice_records": true,
+     "exact_bob_tv": 6.661338147750939e-16,
+     "homogeneity_p": [
+      0.6540256728633062,
+      0.8073990002905707,
+      0.7190517477585431
+     ],
+     "z_vs_exact": [
+      1.5389434363996914,
+      0.9062677007138897,
+      1.692593348969822,
+      2.039730274192052,
+      0.4479002468853575,
+      0.9520620241237261
+     ],
+     "counts": {
+      "plus": [
+       [
+        12899.0,
+        12653.0
+       ],
+       [
+        12953.0,
+        12682.0
+       ],
+       [
+        23120.0,
+        2493.0
+       ]
+      ],
+      "minus": [
+       [
+        12872.0,
+        12727.0
+       ],
+       [
+        13014.0,
+        12687.0
+       ],
+       [
+        23042.0,
+        2458.0
+       ]
+      ]
+     },
+     "bob_independent_of_source_stream": {
+      "bob_first": true,
+      "joint_v1": false
+     }
+    },
+    "E6/partial/POSITIVE_coupling_xy_pulse_vs_idle": {
+     "positive_control": true,
+     "alice_records": false,
+     "exact_bob_tv": 0.13926517612911649,
+     "homogeneity_p": [
+      1.007923472446383e-144,
+      0.9938577847136582,
+      0.0
+     ],
+     "z_vs_exact": [
+      0.19184434681064316,
+      0.3244175849462977,
+      -1.3746311595505096,
+      -0.45054591367638425,
+      0.507266173350162,
+      0.9286432688295665
+     ],
+     "counts": {
+      "plus": [
+       [
+        10026.0,
+        15761.0
+       ],
+       [
+        12687.0,
+        12757.0
+       ],
+       [
+        19436.0,
+        6133.0
+       ]
+      ],
+      "minus": [
+       [
+        12872.0,
+        12820.0
+       ],
+       [
+        12733.0,
+        12805.0
+       ],
+       [
+        23008.0,
+        2562.0
+       ]
+      ]
+     },
+     "bob_independent_of_source_stream": {
+      "bob_first": true,
+      "joint_v1": false
+     }
+    },
+    "S6/phi_plus__measure_z_vs_measure_x": {
+     "positive_control": false,
+     "alice_records": true,
+     "exact_bob_tv": 0.0,
+     "homogeneity_p": [
+      0.5762867280197954,
+      0.19631762238677974,
+      0.5439866203821233
+     ],
+     "z_vs_exact": [
+      -2.313403849946571,
+      -1.5245236607723873,
+      -0.4580697899152099,
+      1.3720553845303007,
+      0.5383549763618609,
+      -0.32032320051304175
+     ],
+     "counts": {
+      "plus": [
+       [
+        12605.0,
+        12975.0
+       ],
+       [
+        12662.0,
+        12735.0
+       ],
+       [
+        17209.0,
+        8614.0
+       ]
+      ],
+      "minus": [
+       [
+        12686.0,
+        12930.0
+       ],
+       [
+        12965.0,
+        12745.0
+       ],
+       [
+        16912.0,
+        8562.0
+       ]
+      ]
+     },
+     "bob_independent_of_source_stream": {
+      "bob_first": true,
+      "joint_v1": false
+     }
+    },
+    "S6/partial__pulse_pi2_y_cosine_vs_idle": {
+     "positive_control": false,
+     "alice_records": false,
+     "exact_bob_tv": 1.1102230246251565e-16,
+     "homogeneity_p": [
+      0.5624644001029759,
+      0.03385503747110492,
+      0.9854979518088118
+     ],
+     "z_vs_exact": [
+      -0.631558453475507,
+      0.1879188799827594,
+      1.6667653868376742,
+      -1.3345120730112403,
+      -0.4725785647937794,
+      -0.44923916937486597
+     ],
+     "counts": {
+      "plus": [
+       [
+        12737.0,
+        12838.0
+       ],
+       [
+        12964.0,
+        12697.0
+       ],
+       [
+        23032.0,
+        2532.0
+       ]
+      ],
+      "minus": [
+       [
+        12758.0,
+        12728.0
+       ],
+       [
+        12631.0,
+        12844.0
+       ],
+       [
+        23281.0,
+        2558.0
+       ]
+      ]
+     },
+     "bob_independent_of_source_stream": {
+      "bob_first": true,
+      "joint_v1": false
+     }
+    },
+    "S6/partial__local_mode_coupling_vs_idle": {
+     "positive_control": false,
+     "alice_records": false,
+     "exact_bob_tv": 0.0,
+     "homogeneity_p": [
+      0.4310671637343899,
+      0.3801855523268841,
+      0.7743334774788201
+     ],
+     "z_vs_exact": [
+      0.36904564325172984,
+      1.482495587923361,
+      -0.14350635813036597,
+      1.0958280508212186,
+      1.3358250257865487,
+      0.9383929389993477
+     ],
+     "counts": {
+      "plus": [
+       [
+        12809.0,
+        12750.0
+       ],
+       [
+        12832.0,
+        12855.0
+       ],
+       [
+        23109.0,
+        2445.0
+       ]
+      ],
+      "minus": [
+       [
+        12897.0,
+        12660.0
+       ],
+       [
+        12839.0,
+        12664.0
+       ],
+       [
+        23258.0,
+        2482.0
+       ]
+      ]
+     },
+     "bob_independent_of_source_stream": {
+      "bob_first": true,
+      "joint_v1": false
+     }
+    },
+    "S6/partial__pulse_pi_x_square_vs_idle__coupling_xy": {
+     "positive_control": true,
+     "alice_records": false,
+     "exact_bob_tv": 0.13926517612911649,
+     "homogeneity_p": [
+      2.7400348899532578e-155,
+      0.09196309890996768,
+      0.0
+     ],
+     "z_vs_exact": [
+      0.08415860344259975,
+      1.5932210886034082,
+      0.5567714484725765,
+      -0.8909872432961851,
+      -1.1202720517713265,
+      1.6598991737791386
+     ],
+     "counts": {
+      "plus": [
+       [
+        9990.0,
+        15726.0
+       ],
+       [
+        12836.0,
+        12598.0
+       ],
+       [
+        19386.0,
+        6264.0
+       ]
+      ],
+      "minus": [
+       [
+        12936.0,
+        12681.0
+       ],
+       [
+        12629.0,
+        12771.0
+       ],
+       [
+        23235.0,
+        2548.0
+       ]
+      ]
+     },
+     "bob_independent_of_source_stream": {
+      "bob_first": true,
+      "joint_v1": false
+     }
+    }
+   },
+   "local_min_holm_p": 1.0,
+   "n_local_tests": 39,
+   "max_abs_z": 2.313403849946571
+  },
+  "B4": {
+   "disclosure_public": {
+    "directory": "reports/QHKC_sim_audit/part_b/s6_split/public",
+    "packages": 20,
+    "names_opaque": true,
+    "distinct_public_meta": 1,
+    "distinct_bob_structures": 1,
+    "files_with_hidden_meta": 0,
+    "manifests_listing_hidden_arrays": 0,
+    "npz_with_hidden_arrays": 0,
+    "hidden_keys_in_public_part": [],
+    "api_hidden_meta_returned": 0,
+    "api_non_bob_entries": 0
+   },
+   "hidden_files": 20,
+   "conditions": {
+    "phi_plus__measure_z_vs_measure_x": {
+     "condition": {
+      "state": "phi_plus",
+      "plus": "measure_z",
+      "minus": "measure_x"
+     },
+     "positive_control": false,
+     "vectron": {
+      "auc": 0.527815,
+      "ci95": [
+       0.5025530580571387,
+       0.5530769419428614
+      ],
+      "p_two_sided": 0.031243035842006734,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": true,
+      "delta": 0.05
+     },
+     "mf": {
+      "auc": 0.5274975,
+      "ci95": [
+       0.5022344708775384,
+       0.5527605291224615
+      ],
+      "p_two_sided": 0.03294485227121476,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": true,
+      "delta": 0.05
+     }
+    },
+    "partial__local_mode_coupling_vs_idle": {
+     "condition": {
+      "state": "partial",
+      "plus": "local_mode_coupling",
+      "minus": "idle"
+     },
+     "positive_control": false,
+     "vectron": {
+      "auc": 0.495368,
+      "ci95": [
+       0.4700595107906898,
+       0.5206764892093101
+      ],
+      "p_two_sided": 0.7198458698707559,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": true,
+      "delta": 0.05
+     },
+     "mf": {
+      "auc": 0.4999025,
+      "ci95": [
+       0.47459268431049245,
+       0.5252123156895077
+      ],
+      "p_two_sided": 0.9939962544869535,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": true,
+      "delta": 0.05
+     }
+    },
+    "partial__pulse_pi2_y_cosine_vs_idle": {
+     "condition": {
+      "state": "partial",
+      "plus": "pulse_pi2_y_cosine",
+      "minus": "idle"
+     },
+     "positive_control": false,
+     "vectron": {
+      "auc": 0.484095,
+      "ci95": [
+       0.45880083253698456,
+       0.5093891674630154
+      ],
+      "p_two_sided": 0.21808007952125852,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": true,
+      "delta": 0.05
+     },
+     "mf": {
+      "auc": 0.4853585,
+      "ci95": [
+       0.4600619447010619,
+       0.5106550552989382
+      ],
+      "p_two_sided": 0.25601920810477563,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": true,
+      "delta": 0.05
+     }
+    },
+    "partial__pulse_pi_x_square_vs_idle__coupling_xy": {
+     "condition": {
+      "state": "partial",
+      "plus": "pulse_pi_x_square",
+      "minus": "idle",
+      "coupling": "xy",
+      "positive_control": true
+     },
+     "positive_control": true,
+     "vectron": {
+      "auc": 0.111123,
+      "ci95": [
+       0.09640305992060144,
+       0.12584294007939856
+      ],
+      "p_two_sided": 3.1094809770321407e-199,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": false,
+      "delta": 0.05
+     },
+     "mf": {
+      "auc": 0.1053605,
+      "ci95": [
+       0.09101973572039325,
+       0.11970126427960674
+      ],
+      "p_two_sided": 1.868066811275876e-205,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": false,
+      "delta": 0.05
+     }
+    }
+   },
+   "fingerprints_identical": true
+  },
+  "_timing_s": {
+   "B1": 82.03961730003357,
+   "B2": 0.19420552253723145,
+   "B3": 15.079065799713135,
+   "B4": 15.83574628829956
+  }
+ }
+}
