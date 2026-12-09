@@ -1,0 +1,112 @@
+{
+ "format": "holo_quant/qhkc_sim/export/v2",
+ "meta": {
+  "kind": "keyed_pair_stream",
+  "model": {
+   "name": "standard_qm",
+   "linear": true,
+   "premises": [
+    "states are density matrices on a tensor product of the parties' and environments' spaces",
+    "between events: GKSL (Lindblad) evolution of the whole space, non-Markovian effects only through explicitly modelled environment modes",
+    "events: quantum instruments (Kraus operators per outcome); Born rule p_k = Tr[K rho K^+]; Lueders-type update rho -> K rho K^+ / p_k",
+    "a party acts only on its own subsystems; any interaction between parties is an explicit, flagged Hamiltonian term or shared environment"
+   ],
+   "references": [
+    "Nielsen & Chuang 2010, ch. 2, 8",
+    "Gorini, Kossakowski & Sudarshan 1976; Lindblad 1976",
+    "Davies & Lewis 1970 (instruments)"
+   ],
+   "category": 1,
+   "channels": []
+  },
+  "basis_catalog": [
+   "X",
+   "Y",
+   "Z"
+  ],
+  "keys": {
+   "key_seed": 5130,
+   "names": [
+    "K0",
+    "K1"
+   ],
+   "length": 64,
+   "balance": [
+    0,
+    0
+   ],
+   "cross_correlation": 0.0625,
+   "sha256": "0619d1be803503acd8d07f9ef9150eb8e5089925ee01f62b27768153d4b3c866",
+   "domain": "holo_quant/qhkc/binary-key/v1"
+  },
+  "t_bob": 2.0,
+  "n_slots": 256
+ },
+ "arrays": {
+  "bob/slot": {
+   "dtype": "int32",
+   "shape": [
+    400,
+    256
+   ],
+   "sha256": "5f5327d777843e8d1683af21be253d4dcf784f019319a0c92e60e1b14f452321"
+  },
+  "bob/basis": {
+   "dtype": "uint8",
+   "shape": [
+    400,
+    256
+   ],
+   "sha256": "d97e13d73599727c9c63597c2811e026e4ce54fd993e619db838b681e1a2542a"
+  },
+  "bob/outcome": {
+   "dtype": "int8",
+   "shape": [
+    400,
+    256
+   ],
+   "sha256": "68698fdbef8acf4e798a34e8df4c46e8d6ac88acdbcd37c9697a2696e2fec618"
+  },
+  "alice_hidden/action_plus": {
+   "dtype": "uint8",
+   "shape": [
+    400,
+    256
+   ],
+   "sha256": "13bc0f67d748e8b876180a445fc065ebdd9e7ca4f257db5bb20c644703c14004"
+  },
+  "alice_hidden/joint_index": {
+   "dtype": "int32",
+   "shape": [
+    400,
+    256
+   ],
+   "sha256": "fc26da0fee637b181a70b57b2a7af2617a6e7706e6ea73e61381efde421c6fa5"
+  },
+  "truth/symbol": {
+   "dtype": "uint8",
+   "shape": [
+    400
+   ],
+   "sha256": "05cf125c77902d71dab7903557040235c3ed25d613c0df3408b591358218a1f1"
+  }
+ },
+ "hidden_meta": {
+  "condition": {
+   "state": "partial",
+   "plus": "pulse_pi2_y_cosine",
+   "minus": "idle"
+  },
+  "seed": 5164,
+  "scenario": "base",
+  "sampler": "bob_first",
+  "nonlocal_elements": [],
+  "laws_fingerprint": "7e220a33906abf2602bf43f28873110842b0ef423be609f3f0e4805b2a20f002",
+  "stream_tags": [
+   "order|AU6",
+   "bob|AU6",
+   "source|AU6"
+  ]
+ },
+ "npz_sha256": "1bf4be863f5b713cb683f229ce78f125699afadee59f3e956fb2181bf75f0f64"
+}

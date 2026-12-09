@@ -1,0 +1,5652 @@
+{
+ "meta": {
+  "config": "configs/qhkc_sim_audit.json",
+  "config_sha256": "f0a22af5572c313befc4cef375466207b7a8fd5c5418551a0be8eaea17d18328",
+  "git_commit": "87e5f9c",
+  "elapsed_s": 557.9779136180878,
+  "python": "3.13.5",
+  "numpy": "2.2.6",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "only": [
+   "AU1",
+   "AU2",
+   "AU3",
+   "AU4",
+   "AU5",
+   "AU6",
+   "AU7",
+   "AU8"
+  ],
+  "categories": {
+   "1": "1: entanglement only, no additional channel",
+   "2": "2: entanglement + additional physical interaction",
+   "3": "3: explicit (postulated) communication channel -- control model"
+  }
+ },
+ "predictions": [
+  {
+   "id": "AU1",
+   "experiment": "inventory",
+   "statement": "Every scenario family of S3 (E1-E6) and S6 has no unlabelled multi-subsystem term connecting the parties (graph check); category 1 for scenarios without couplings / shared modes, category 2 for every scenario with a coupling or a shared mode. Models: standard QM, collapse, nonlinear-reduced, Toner-Bacon with the bit cut, PR box, white noise, quantum box: category 1 (no channel declared); nonlinear-branchwise, Toner-Bacon with the bit, signalling box: category 3. Collapse dissipators act on single subsystems only.",
+   "passed": true,
+   "values": {
+    "scenarios": 44,
+    "scenarios_ok": true,
+    "models_ok": true,
+    "category_2_scenarios": 13,
+    "unlabelled_terms": 0,
+    "collapse_multi_subsystem_terms": 0
+   }
+  },
+  {
+   "id": "AU2",
+   "experiment": "physicality",
+   "statement": "All 20 Alice actions: instrument effects sum to the identity within 1e-12, every branch is completely positive (Choi min eigenvalue >= -1e-12), every GKSL rate >= 0. For E1 (3 states x ideal/noisy x 20 actions) under standard QM and for the 14 S4 actions on phi_plus under collapse and both nonlinear rules: at every time the branch probabilities sum to 1 within 1e-10 and every conditional state is Hermitian, of trace 1, with min eigenvalue >= -1e-10.",
+   "passed": true,
+   "values": {
+    "max_completeness_error": 4.440892098500626e-16,
+    "min_choi_eig": -2.2971826326221923e-16,
+    "min_gksl_rate": 0.05208333333333333,
+    "trajectories": 162,
+    "prob_sum_error": 2.842170943040401e-14,
+    "trace_error": 4.440892098500626e-16,
+    "hermiticity_error": 5.0664380287133764e-15,
+    "min_eig": -1.2068396960071068e-14
+   }
+  },
+  {
+   "id": "AU3",
+   "experiment": "Toner-Bacon taint",
+   "statement": "With identical random streams, Bob's outputs for 5 different Alice axes are bit-for-bit identical when the bit is cut, for every delta (0, 0.2, 0.6, 1), so Bob's marginal does not depend on Alice's axis at all; with the bit they differ. With the bit: delta = 0 dependence within 6 SE, delta > 0 above 6 SE and growing (as in S4 Q7). Cut model: |CHSH| <= 2 + 6 x 4 SE (local).",
+   "passed": true,
+   "values": {
+    "cut_identical_and_zero": true,
+    "bit_outputs_differ": true,
+    "bit_signalling": {
+     "0": 0.001856,
+     "0.2": 0.045642,
+     "0.6": 0.136856,
+     "1": 0.226278
+    },
+    "six_se": 0.00848528137423857,
+    "cut_chsh": {
+     "0": -1.4092099999999999,
+     "0.2": -1.4131500000000001,
+     "0.6": -1.4119200000000003,
+     "1": -1.4143499999999998
+    }
+   }
+  },
+  {
+   "id": "AU4",
+   "experiment": "sampler taint",
+   "statement": "For every S3-E6 and S6 condition, Bob's records generated for symbol 0 and symbol 1 from identical streams: with the bob_first sampler 0 differing slots in every condition without an A-B coupling and > 0 in the positive controls; with the old joint_v1 sampler > 0 differing slots in every local condition where Alice's action produces a record (measure_z vs measure_x, monitor vs idle) and 0 where neither action produces a record. bob_first joint counts agree with the exact joint law (min Holm-p > 0.01).",
+   "passed": true,
+   "values": {
+    "bob_first_local_identical": true,
+    "bob_first_positive_differ": true,
+    "joint_v1_differs_with_records": true,
+    "joint_v1_identical_without_records": true,
+    "gof_min_holm_p": 0.06474720973930966
+   }
+  },
+  {
+   "id": "AU5",
+   "experiment": "seed oracle on the S6 v1 packages",
+   "statement": "Using only a Bob-side read of the existing S6 packages (bob arrays + the manifest it returns) and public code/config: the series order (truth) is regenerated exactly from the manifest seed for all 20 keyed packages (Bob's basis series also replays exactly); the key attack (replaying the source uniforms) reaches AUC >= 0.99 in the measure_z vs measure_x condition and AUC = 0.5 exactly in the two local conditions without Alice records.",
+   "passed": true,
+   "values": {
+    "truth_regenerated_all": true,
+    "basis_replay_exact": true,
+    "attack_auc_with_records": [
+     1.0
+    ],
+    "attack_auc_without_records": [
+     0.5,
+     0.5
+    ],
+    "packages": 20
+   }
+  },
+  {
+   "id": "AU6",
+   "experiment": "S6 rerun (export v2, bob_first)",
+   "statement": "All packages read back with verified checksums; Bob-side reads return no hidden_meta and no seed; package file names carry no condition; slot laws bit-identical before / after the analysis. Vectron and MF: local conditions chance-equivalent (TOST +-0.05), min Holm-p > 0.05; positive control |AUC - 0.5| > 0.2 for both; |AUC_Vectron - AUC_MF| <= 0.03. Seed oracle on the new packages (given the hidden seeds): AUC = 0.5 exactly in every local condition.",
+   "passed": true,
+   "values": {
+    "bob_reads_clean": true,
+    "opaque_names": true,
+    "fingerprints_identical": true,
+    "local_auc_vectron": [
+     0.517737,
+     0.505154,
+     0.490157
+    ],
+    "local_auc_mf": [
+     0.5157205,
+     0.503185,
+     0.4888635
+    ],
+    "local_min_holm_p": 1.0,
+    "positive_auc_vectron": [
+     0.10814
+    ],
+    "positive_auc_mf": [
+     0.099389
+    ],
+    "max_abs_auc_difference": 0.008750999999999995,
+    "seed_oracle_local_auc": [
+     0.5,
+     0.5,
+     0.5
+    ]
+   }
+  },
+  {
+   "id": "AU7",
+   "experiment": "S3 E6 rerun (bob_first)",
+   "statement": "Local conditions (2 states x 5): mf_delta, kh_delta and marginal_mean pooled AUC chance-equivalent (TOST +-0.05) and min Holm-p > 0.05. Positive control (xy coupling): |AUC - 0.5| > 0.2 for mf_delta and kh_delta in both states (two-sided). MC goodness of fit min Holm-p > 0.01.",
+   "passed": false,
+   "values": {
+    "local_chance_equivalent": false,
+    "local_min_holm_p": 0.1819236463310092,
+    "positive_auc": {
+     "phi_plus/POSITIVE_coupling_xy_pulse_vs_idle": {
+      "mf_delta": 0.2951915,
+      "kh_delta": 0.297581
+     },
+     "partial/POSITIVE_coupling_xy_pulse_vs_idle": {
+      "mf_delta": 0.095444,
+      "kh_delta": 0.095371
+     }
+    },
+    "gof_min_holm_p": 0.7590612915063376,
+    "local_auc_range": [
+     0.475511,
+     0.535378
+    ]
+   }
+  },
+  {
+   "id": "AU8",
+   "experiment": "S4 reclassified",
+   "statement": "(a) Nonlinear branchwise, phi_plus, eps 0.3, Alice along 45 deg at t = 0: the measurement (2 branches) changes Bob's state (d_bob at t = 1 equals |sin(pi/4) sin(2 eps cos(pi/4))| / 2 within 1e-9), the same projectors as a non-selective channel (1 branch, identical rho_AB within 1e-12) change nothing (<= 1e-12); standard QM and the reduced rule: <= 1e-12 for both. (b) Every category-1 model: no Bob-side change from Alice's choice (exact models <= 1e-10; Monte Carlo within 6 SE). (c) Every non-zero A -> B signalling found in S4 belongs to a category-3 model. (d) PR box violates CHSH (= 4) without signalling; the signalling box signals (= 1) without violating CHSH.",
+   "passed": true,
+   "values": {
+    "branchwise_measurement_t1": 0.1455403268617918,
+    "analytic": 0.14554032686179075,
+    "branchwise_channel_max": 0.0,
+    "rho_ab_measurement_vs_channel": 0.0,
+    "category1_exact_max": 8.326672684688674e-16,
+    "category1_mc_within_noise": true,
+    "categories_with_signal": [
+     3
+    ],
+    "pr_chsh": 4.0,
+    "signalling_box_chsh": 0.0
+   }
+  }
+ ],
+ "results": {
+  "AU1": {
+   "scenarios": [
+    {
+     "scenario": "E1/phi_plus/ideal",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E1/partial/ideal",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E1/werner/ideal",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E1/phi_plus/noisy",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E1/partial/noisy",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E1/werner/noisy",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E2/ideal_no_modes",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E2/noisy_no_modes",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E3/partial_noisy_MA_MB",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E4a/pseudomode",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E4a/markov",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E4b/separate",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E4b/exchange_xy",
+     "expected_category": 2,
+     "category": 2,
+     "nonlocal_elements": [
+      "exchange_xy(0.5) A-B"
+     ],
+     "unlabelled": [],
+     "connections": [
+      {
+       "subsystems": [
+        "A",
+        "B",
+        "MB"
+       ],
+       "parties": [
+        "A",
+        "B"
+       ],
+       "via": [
+        "coupling:exchange_xy(0.5) A-B",
+        "environment:pseudomode(1, 0.2)"
+       ]
+      }
+     ],
+     "channels": [
+      {
+       "kind": "physical_interaction",
+       "direction": "A<->B",
+       "mechanism": "multi-subsystem terms connecting ['A', 'B', 'MB']: coupling:exchange_xy(0.5) A-B, environment:pseudomode(1, 0.2)",
+       "where": "evolution:Scenario.party_connections",
+       "category": 2
+      }
+     ]
+    },
+    {
+     "scenario": "E4b/shared_mode",
+     "expected_category": 2,
+     "category": 2,
+     "nonlocal_elements": [
+      "shared_mode(1, 0.5)"
+     ],
+     "unlabelled": [],
+     "connections": [
+      {
+       "subsystems": [
+        "A",
+        "B",
+        "MB",
+        "MS"
+       ],
+       "parties": [
+        "A",
+        "B"
+       ],
+       "via": [
+        "environment:pseudomode(1, 0.2)",
+        "shared_environment:shared_mode(1, 0.5)"
+       ]
+      }
+     ],
+     "channels": [
+      {
+       "kind": "physical_interaction",
+       "direction": "A<->B",
+       "mechanism": "multi-subsystem terms connecting ['A', 'B', 'MB', 'MS']: environment:pseudomode(1, 0.2), shared_environment:shared_mode(1, 0.5)",
+       "where": "evolution:Scenario.party_connections",
+       "category": 2
+      }
+     ]
+    },
+    {
+     "scenario": "E4d/backflow",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E5a/marginals_of_partial",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E5a/marginals_of_werner",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E5a/generic_pure_product",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E5b/mirror",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E5c/zz/phi_plus",
+     "expected_category": 2,
+     "category": 2,
+     "nonlocal_elements": [
+      "exchange_zz(0.5) A-B"
+     ],
+     "unlabelled": [],
+     "connections": [
+      {
+       "subsystems": [
+        "A",
+        "B"
+       ],
+       "parties": [
+        "A",
+        "B"
+       ],
+       "via": [
+        "coupling:exchange_zz(0.5) A-B"
+       ]
+      }
+     ],
+     "channels": [
+      {
+       "kind": "physical_interaction",
+       "direction": "A<->B",
+       "mechanism": "multi-subsystem terms connecting ['A', 'B']: coupling:exchange_zz(0.5) A-B",
+       "where": "evolution:Scenario.party_connections",
+       "category": 2
+      }
+     ]
+    },
+    {
+     "scenario": "E5c/zz/generic_product",
+     "expected_category": 2,
+     "category": 2,
+     "nonlocal_elements": [
+      "exchange_zz(0.5) A-B"
+     ],
+     "unlabelled": [],
+     "connections": [
+      {
+       "subsystems": [
+        "A",
+        "B"
+       ],
+       "parties": [
+        "A",
+        "B"
+       ],
+       "via": [
+        "coupling:exchange_zz(0.5) A-B"
+       ]
+      }
+     ],
+     "channels": [
+      {
+       "kind": "physical_interaction",
+       "direction": "A<->B",
+       "mechanism": "multi-subsystem terms connecting ['A', 'B']: coupling:exchange_zz(0.5) A-B",
+       "where": "evolution:Scenario.party_connections",
+       "category": 2
+      }
+     ]
+    },
+    {
+     "scenario": "E5c/xy/phi_plus",
+     "expected_category": 2,
+     "category": 2,
+     "nonlocal_elements": [
+      "exchange_xy(0.5) A-B"
+     ],
+     "unlabelled": [],
+     "connections": [
+      {
+       "subsystems": [
+        "A",
+        "B"
+       ],
+       "parties": [
+        "A",
+        "B"
+       ],
+       "via": [
+        "coupling:exchange_xy(0.5) A-B"
+       ]
+      }
+     ],
+     "channels": [
+      {
+       "kind": "physical_interaction",
+       "direction": "A<->B",
+       "mechanism": "multi-subsystem terms connecting ['A', 'B']: coupling:exchange_xy(0.5) A-B",
+       "where": "evolution:Scenario.party_connections",
+       "category": 2
+      }
+     ]
+    },
+    {
+     "scenario": "E5c/xy/generic_product",
+     "expected_category": 2,
+     "category": 2,
+     "nonlocal_elements": [
+      "exchange_xy(0.5) A-B"
+     ],
+     "unlabelled": [],
+     "connections": [
+      {
+       "subsystems": [
+        "A",
+        "B"
+       ],
+       "parties": [
+        "A",
+        "B"
+       ],
+       "via": [
+        "coupling:exchange_xy(0.5) A-B"
+       ]
+      }
+     ],
+     "channels": [
+      {
+       "kind": "physical_interaction",
+       "direction": "A<->B",
+       "mechanism": "multi-subsystem terms connecting ['A', 'B']: coupling:exchange_xy(0.5) A-B",
+       "where": "evolution:Scenario.party_connections",
+       "category": 2
+      }
+     ]
+    },
+    {
+     "scenario": "E5c/heisenberg/phi_plus",
+     "expected_category": 2,
+     "category": 2,
+     "nonlocal_elements": [
+      "exchange_heisenberg(0.5) A-B"
+     ],
+     "unlabelled": [],
+     "connections": [
+      {
+       "subsystems": [
+        "A",
+        "B"
+       ],
+       "parties": [
+        "A",
+        "B"
+       ],
+       "via": [
+        "coupling:exchange_heisenberg(0.5) A-B"
+       ]
+      }
+     ],
+     "channels": [
+      {
+       "kind": "physical_interaction",
+       "direction": "A<->B",
+       "mechanism": "multi-subsystem terms connecting ['A', 'B']: coupling:exchange_heisenberg(0.5) A-B",
+       "where": "evolution:Scenario.party_connections",
+       "category": 2
+      }
+     ]
+    },
+    {
+     "scenario": "E5c/heisenberg/generic_product",
+     "expected_category": 2,
+     "category": 2,
+     "nonlocal_elements": [
+      "exchange_heisenberg(0.5) A-B"
+     ],
+     "unlabelled": [],
+     "connections": [
+      {
+       "subsystems": [
+        "A",
+        "B"
+       ],
+       "parties": [
+        "A",
+        "B"
+       ],
+       "via": [
+        "coupling:exchange_heisenberg(0.5) A-B"
+       ]
+      }
+     ],
+     "channels": [
+      {
+       "kind": "physical_interaction",
+       "direction": "A<->B",
+       "mechanism": "multi-subsystem terms connecting ['A', 'B']: coupling:exchange_heisenberg(0.5) A-B",
+       "where": "evolution:Scenario.party_connections",
+       "category": 2
+      }
+     ]
+    },
+    {
+     "scenario": "E5c/shared_mode/phi_plus",
+     "expected_category": 2,
+     "category": 2,
+     "nonlocal_elements": [
+      "shared_mode(1, 0.5)"
+     ],
+     "unlabelled": [],
+     "connections": [
+      {
+       "subsystems": [
+        "A",
+        "B",
+        "MS"
+       ],
+       "parties": [
+        "A",
+        "B"
+       ],
+       "via": [
+        "shared_environment:shared_mode(1, 0.5)"
+       ]
+      }
+     ],
+     "channels": [
+      {
+       "kind": "physical_interaction",
+       "direction": "A<->B",
+       "mechanism": "multi-subsystem terms connecting ['A', 'B', 'MS']: shared_environment:shared_mode(1, 0.5)",
+       "where": "evolution:Scenario.party_connections",
+       "category": 2
+      }
+     ]
+    },
+    {
+     "scenario": "E5c/shared_mode/generic_product",
+     "expected_category": 2,
+     "category": 2,
+     "nonlocal_elements": [
+      "shared_mode(1, 0.5)"
+     ],
+     "unlabelled": [],
+     "connections": [
+      {
+       "subsystems": [
+        "A",
+        "B",
+        "MS"
+       ],
+       "parties": [
+        "A",
+        "B"
+       ],
+       "via": [
+        "shared_environment:shared_mode(1, 0.5)"
+       ]
+      }
+     ],
+     "channels": [
+      {
+       "kind": "physical_interaction",
+       "direction": "A<->B",
+       "mechanism": "multi-subsystem terms connecting ['A', 'B', 'MS']: shared_environment:shared_mode(1, 0.5)",
+       "where": "evolution:Scenario.party_connections",
+       "category": 2
+      }
+     ]
+    },
+    {
+     "scenario": "E5d/numerics",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E6/phi_plus/measure_z_vs_x",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E6/phi_plus/pulse_vs_idle",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E6/phi_plus/reset_vs_idle",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E6/phi_plus/local_mode_vs_idle",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E6/phi_plus/monitor_vs_idle",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E6/phi_plus/POSITIVE_coupling_xy_pulse_vs_idle",
+     "expected_category": 2,
+     "category": 2,
+     "nonlocal_elements": [
+      "exchange_xy(0.5) A-B"
+     ],
+     "unlabelled": [],
+     "connections": [
+      {
+       "subsystems": [
+        "A",
+        "B"
+       ],
+       "parties": [
+        "A",
+        "B"
+       ],
+       "via": [
+        "coupling:exchange_xy(0.5) A-B"
+       ]
+      }
+     ],
+     "channels": [
+      {
+       "kind": "physical_interaction",
+       "direction": "A<->B",
+       "mechanism": "multi-subsystem terms connecting ['A', 'B']: coupling:exchange_xy(0.5) A-B",
+       "where": "evolution:Scenario.party_connections",
+       "category": 2
+      }
+     ]
+    },
+    {
+     "scenario": "E6/partial/measure_z_vs_x",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E6/partial/pulse_vs_idle",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E6/partial/reset_vs_idle",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E6/partial/local_mode_vs_idle",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E6/partial/monitor_vs_idle",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "E6/partial/POSITIVE_coupling_xy_pulse_vs_idle",
+     "expected_category": 2,
+     "category": 2,
+     "nonlocal_elements": [
+      "exchange_xy(0.5) A-B"
+     ],
+     "unlabelled": [],
+     "connections": [
+      {
+       "subsystems": [
+        "A",
+        "B"
+       ],
+       "parties": [
+        "A",
+        "B"
+       ],
+       "via": [
+        "coupling:exchange_xy(0.5) A-B"
+       ]
+      }
+     ],
+     "channels": [
+      {
+       "kind": "physical_interaction",
+       "direction": "A<->B",
+       "mechanism": "multi-subsystem terms connecting ['A', 'B']: coupling:exchange_xy(0.5) A-B",
+       "where": "evolution:Scenario.party_connections",
+       "category": 2
+      }
+     ]
+    },
+    {
+     "scenario": "S6/phi_plus__measure_z_vs_measure_x",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "S6/partial__pulse_pi2_y_cosine_vs_idle",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "S6/partial__local_mode_coupling_vs_idle",
+     "expected_category": 1,
+     "category": 1,
+     "nonlocal_elements": [],
+     "unlabelled": [],
+     "connections": [],
+     "channels": []
+    },
+    {
+     "scenario": "S6/partial__pulse_pi_x_square_vs_idle__coupling_xy",
+     "expected_category": 2,
+     "category": 2,
+     "nonlocal_elements": [
+      "exchange_xy(0.5) A-B"
+     ],
+     "unlabelled": [],
+     "connections": [
+      {
+       "subsystems": [
+        "A",
+        "B"
+       ],
+       "parties": [
+        "A",
+        "B"
+       ],
+       "via": [
+        "coupling:exchange_xy(0.5) A-B"
+       ]
+      }
+     ],
+     "channels": [
+      {
+       "kind": "physical_interaction",
+       "direction": "A<->B",
+       "mechanism": "multi-subsystem terms connecting ['A', 'B']: coupling:exchange_xy(0.5) A-B",
+       "where": "evolution:Scenario.party_connections",
+       "category": 2
+      }
+     ]
+    }
+   ],
+   "models": {
+    "standard": {
+     "category": 1,
+     "expected_category": 1,
+     "channels": [],
+     "premises": [
+      "states are density matrices on a tensor product of the parties' and environments' spaces",
+      "between events: GKSL (Lindblad) evolution of the whole space, non-Markovian effects only through explicitly modelled environment modes",
+      "events: quantum instruments (Kraus operators per outcome); Born rule p_k = Tr[K rho K^+]; Lueders-type update rho -> K rho K^+ / p_k",
+      "a party acts only on its own subsystems; any interaction between parties is an explicit, flagged Hamiltonian term or shared environment"
+     ]
+    },
+    "collapse": {
+     "category": 1,
+     "expected_category": 1,
+     "channels": [],
+     "premises": [
+      "universal spontaneous localisation of the pointer states of: A (Gamma = 0.5), B (Gamma = 0.5)",
+      "noise-averaged dynamics is GKSL with L_k = sqrt(Gamma) P_k (pointer projectors)",
+      "otherwise standard quantum mechanics (Born rule, instruments, tensor-product locality)"
+     ]
+    },
+    "nonlinear_branchwise": {
+     "category": 3,
+     "expected_category": 3,
+     "channels": [
+      {
+       "kind": "remote_state_reduction",
+       "direction": "A->B (any party -> the nonlinear system)",
+       "mechanism": "Bob's nonlinear rotation in each branch is computed from the branch-conditional state created by the other party's instrument: the other party's basis choice enters Bob's evolution through the branch decomposition (postulated instantaneous state reduction)",
+       "where": "qhkc_sim.models.nonlinear:NonlinearQM._rotate (branchwise loop) + NonlinearQM.branches (event loop)",
+       "category": 3
+      }
+     ],
+     "premises": [
+      "nonlinear Hamiltonian on B: H_NL = eps <n.sigma> n.sigma, eps = 0.3, n = z",
+      "the nonlinearity acts on the conditional state of every branch of the outcome tree (ensemble members prepared by other parties' measurements are physically real; Gisin 1990)",
+      "otherwise standard quantum mechanics"
+     ]
+    },
+    "nonlinear_reduced": {
+     "category": 1,
+     "expected_category": 1,
+     "channels": [],
+     "premises": [
+      "nonlinear Hamiltonian on B: H_NL = eps <n.sigma> n.sigma, eps = 0.3, n = z",
+      "the nonlinearity acts on the reduced state of the system averaged over all branches (Polchinski-type)",
+      "otherwise standard quantum mechanics"
+     ]
+    },
+    "toner_bacon(bit)": {
+     "category": 3,
+     "expected_category": 3,
+     "channels": [
+      {
+       "kind": "classical_bit",
+       "direction": "A->B",
+       "mechanism": "one classical bit c = sgn(a.l1) sgn(a.l2) per pair, computed from Alice's measurement axis a and used in Bob's output B = sgn(b.(l1 + c l2))",
+       "where": "qhkc_sim.models.hidden_variable:TonerBacon.outcomes (variable c)",
+       "category": 3
+      }
+     ],
+     "premises": [
+      "shared random variables l1, l2 on the sphere fix both outcomes deterministically",
+      "EXPLICIT COMMUNICATION: one classical bit c = sgn(a.l1) sgn(a.l2) is sent from Alice to Bob per pair (category 3 -- not a property of an entangled pair)",
+      "NON-EQUILIBRIUM: l1 has density (1 + 0.6 l1.u)/(4 pi), u = (0.0, 0.0, 1.0) (an assumption beyond quantum mechanics)"
+     ]
+    },
+    "toner_bacon(bit cut)": {
+     "category": 1,
+     "expected_category": 1,
+     "channels": [],
+     "premises": [
+      "shared random variables l1, l2 on the sphere fix both outcomes deterministically",
+      "no communication: the bit is cut (c := +1); local shared-randomness control",
+      "NON-EQUILIBRIUM: l1 has density (1 + 0.6 l1.u)/(4 pi), u = (0.0, 0.0, 1.0) (an assumption beyond quantum mechanics)"
+     ]
+    },
+    "pr_box": {
+     "category": 1,
+     "expected_category": 1,
+     "channels": [],
+     "premises": [
+      "correlations stronger than quantum (CHSH = 4); no state space, no dynamics"
+     ]
+    },
+    "white_noise": {
+     "category": 1,
+     "expected_category": 1,
+     "channels": [],
+     "premises": []
+    },
+    "signalling_box": {
+     "category": 3,
+     "expected_category": 3,
+     "channels": [
+      {
+       "kind": "box_definition",
+       "direction": "A->B",
+       "mechanism": "Bob's outcome copies Alice's setting x with probability `strength` (written into p(a, b | x, y) by hand)",
+       "where": "qhkc_sim.models.gpt:signalling_box",
+       "category": 3
+      }
+     ],
+     "premises": [
+      "Bob's outcome depends on Alice's setting: a signalling channel, put in by hand"
+     ]
+    },
+    "quantum_box": {
+     "category": 1,
+     "expected_category": 1,
+     "channels": [],
+     "premises": [
+      "standard quantum mechanics: Born rule on a two-qubit state"
+     ]
+    }
+   },
+   "collapse_multi_subsystem_terms": [],
+   "collapse_party_connections": []
+  },
+  "AU2": {
+   "instruments": [
+    {
+     "action": "gate_x",
+     "operation": "gate_x",
+     "outcomes": 1,
+     "completeness_error": 0.0,
+     "choi_min_eig": 0.0
+    },
+    {
+     "action": "gate_h",
+     "operation": "gate_h",
+     "outcomes": 1,
+     "completeness_error": 2.220446049250313e-16,
+     "choi_min_eig": -2.2971826326221923e-16
+    },
+    {
+     "action": "channel_depolarizing_0.5",
+     "operation": "depolarizing",
+     "outcomes": 1,
+     "completeness_error": 2.220446049250313e-16,
+     "choi_min_eig": 0.25000000000000006
+    },
+    {
+     "action": "channel_amplitude_damping_0.7",
+     "operation": "amplitude_damping",
+     "outcomes": 1,
+     "completeness_error": 2.220446049250313e-16,
+     "choi_min_eig": 0.0
+    },
+    {
+     "action": "channel_dephasing_0.5",
+     "operation": "dephasing",
+     "outcomes": 1,
+     "completeness_error": 1.1102230246251565e-16,
+     "choi_min_eig": 0.0
+    },
+    {
+     "action": "channel_reset_0",
+     "operation": "reset",
+     "outcomes": 1,
+     "completeness_error": 0.0,
+     "choi_min_eig": 0.0
+    },
+    {
+     "action": "measure_z",
+     "operation": "mz",
+     "outcomes": 2,
+     "completeness_error": 0.0,
+     "choi_min_eig": 0.0
+    },
+    {
+     "action": "measure_x",
+     "operation": "mx",
+     "outcomes": 2,
+     "completeness_error": 0.0,
+     "choi_min_eig": -1.4150003977845598e-16
+    },
+    {
+     "action": "measure_xz45",
+     "operation": "mxz",
+     "outcomes": 2,
+     "completeness_error": 5.551115123125783e-17,
+     "choi_min_eig": -1.0507228051453463e-16
+    },
+    {
+     "action": "weak_z_0.3",
+     "operation": "weak",
+     "outcomes": 2,
+     "completeness_error": 0.0,
+     "choi_min_eig": -1.459721680673409e-16
+    },
+    {
+     "action": "trine",
+     "operation": "trine",
+     "outcomes": 3,
+     "completeness_error": 3.3306690738754696e-16,
+     "choi_min_eig": -5.3199706603205516e-17
+    },
+    {
+     "action": "sic",
+     "operation": "sic",
+     "outcomes": 4,
+     "completeness_error": 4.440892098500626e-16,
+     "choi_min_eig": -5.3547457929496846e-17
+    },
+    {
+     "action": "sequential_zx",
+     "operation": "seq_z",
+     "outcomes": 2,
+     "completeness_error": 0.0,
+     "choi_min_eig": 0.0
+    },
+    {
+     "action": "sequential_zx",
+     "operation": "seq_x",
+     "outcomes": 2,
+     "completeness_error": 0.0,
+     "choi_min_eig": -1.4150003977845598e-16
+    },
+    {
+     "action": "monitor_weak_z",
+     "operation": "monitor0",
+     "outcomes": 2,
+     "completeness_error": 0.0,
+     "choi_min_eig": -1.5499517024160264e-16
+    },
+    {
+     "action": "monitor_weak_z",
+     "operation": "monitor1",
+     "outcomes": 2,
+     "completeness_error": 0.0,
+     "choi_min_eig": -1.5499517024160264e-16
+    },
+    {
+     "action": "monitor_weak_z",
+     "operation": "monitor2",
+     "outcomes": 2,
+     "completeness_error": 0.0,
+     "choi_min_eig": -1.5499517024160264e-16
+    },
+    {
+     "action": "monitor_weak_z",
+     "operation": "monitor3",
+     "outcomes": 2,
+     "completeness_error": 0.0,
+     "choi_min_eig": -1.5499517024160264e-16
+    },
+    {
+     "action": "monitor_weak_z",
+     "operation": "monitor4",
+     "outcomes": 2,
+     "completeness_error": 0.0,
+     "choi_min_eig": -1.5499517024160264e-16
+    },
+    {
+     "action": "monitor_weak_z",
+     "operation": "monitor5",
+     "outcomes": 2,
+     "completeness_error": 0.0,
+     "choi_min_eig": -1.5499517024160264e-16
+    },
+    {
+     "action": "monitor_weak_z",
+     "operation": "monitor6",
+     "outcomes": 2,
+     "completeness_error": 0.0,
+     "choi_min_eig": -1.5499517024160264e-16
+    },
+    {
+     "action": "monitor_weak_z",
+     "operation": "monitor7",
+     "outcomes": 2,
+     "completeness_error": 0.0,
+     "choi_min_eig": -1.5499517024160264e-16
+    },
+    {
+     "action": "monitor_weak_z",
+     "operation": "monitor8",
+     "outcomes": 2,
+     "completeness_error": 0.0,
+     "choi_min_eig": -1.5499517024160264e-16
+    },
+    {
+     "action": "monitor_weak_z",
+     "operation": "monitor9",
+     "outcomes": 2,
+     "completeness_error": 0.0,
+     "choi_min_eig": -1.5499517024160264e-16
+    }
+   ],
+   "max_completeness_error": 4.440892098500626e-16,
+   "min_choi_eig": -2.2971826326221923e-16,
+   "min_gksl_rate": 0.05208333333333333,
+   "n_trajectories": 162,
+   "worst": {
+    "prob_sum_error": 2.842170943040401e-14,
+    "trace_error": 4.440892098500626e-16,
+    "hermiticity_error": 5.0664380287133764e-15,
+    "min_eig": -1.2068396960071068e-14
+   }
+  },
+  "AU3": {
+   "n": 1000000,
+   "by_delta": {
+    "0": {
+     "bit": {
+      "bob_outputs_identical_across_alice_axes": false,
+      "max_signalling": 0.001856,
+      "bob_mean": [
+       [
+        7.4e-05,
+        0.00046,
+        0.000762
+       ],
+       [
+        0.001116,
+        0.000592,
+        -0.000636
+       ],
+       [
+        0.000438,
+        -0.00046,
+        0.000398
+       ],
+       [
+        0.000664,
+        0.001396,
+        -0.000288
+       ],
+       [
+        0.00089,
+        0.001102,
+        0.00035
+       ]
+      ],
+      "chsh": -2.82199,
+      "chsh_se_bound": 0.05366563145999496,
+      "category": 3
+     },
+     "bit_cut": {
+      "bob_outputs_identical_across_alice_axes": true,
+      "max_signalling": 0.0,
+      "bob_mean": [
+       [
+        0.000156,
+        0.001168,
+        -0.00031
+       ],
+       [
+        0.000156,
+        0.001168,
+        -0.00031
+       ],
+       [
+        0.000156,
+        0.001168,
+        -0.00031
+       ],
+       [
+        0.000156,
+        0.001168,
+        -0.00031
+       ],
+       [
+        0.000156,
+        0.001168,
+        -0.00031
+       ]
+      ],
+      "chsh": -1.4092099999999999,
+      "chsh_se_bound": 0.05366563145999496,
+      "category": 1
+     },
+     "se_difference": 0.001414213562373095
+    },
+    "0.2": {
+     "bit": {
+      "bob_outputs_identical_across_alice_axes": false,
+      "max_signalling": 0.045642,
+      "bob_mean": [
+       [
+        0.099576,
+        -0.000832,
+        0.08182
+       ],
+       [
+        0.06508,
+        0.00028,
+        0.036178
+       ],
+       [
+        0.08111,
+        0.032916,
+        0.071074
+       ],
+       [
+        0.064436,
+        0.000478,
+        0.046496
+       ],
+       [
+        0.074622,
+        0.02088,
+        0.062434
+       ]
+      ],
+      "chsh": -2.82687,
+      "chsh_se_bound": 0.05366563145999496,
+      "category": 3
+     },
+     "bit_cut": {
+      "bob_outputs_identical_across_alice_axes": true,
+      "max_signalling": 0.0,
+      "bob_mean": [
+       [
+        0.065916,
+        -0.000652,
+        0.047894
+       ],
+       [
+        0.065916,
+        -0.000652,
+        0.047894
+       ],
+       [
+        0.065916,
+        -0.000652,
+        0.047894
+       ],
+       [
+        0.065916,
+        -0.000652,
+        0.047894
+       ],
+       [
+        0.065916,
+        -0.000652,
+        0.047894
+       ]
+      ],
+      "chsh": -1.4131500000000001,
+      "chsh_se_bound": 0.05366563145999496,
+      "category": 1
+     },
+     "se_difference": 0.001414213562373095
+    },
+    "0.6": {
+     "bit": {
+      "bob_outputs_identical_across_alice_axes": false,
+      "max_signalling": 0.136856,
+      "bob_mean": [
+       [
+        0.301242,
+        0.000672,
+        0.240902
+       ],
+       [
+        0.200428,
+        0.000662,
+        0.104046
+       ],
+       [
+        0.245862,
+        0.097078,
+        0.210314
+       ],
+       [
+        0.199312,
+        -0.00062,
+        0.141474
+       ],
+       [
+        0.230518,
+        0.061066,
+        0.183606
+       ]
+      ],
+      "chsh": -2.8250200000000003,
+      "chsh_se_bound": 0.05366563145999496,
+      "category": 3
+     },
+     "bit_cut": {
+      "bob_outputs_identical_across_alice_axes": true,
+      "max_signalling": 0.0,
+      "bob_mean": [
+       [
+        0.200314,
+        0.001394,
+        0.141032
+       ],
+       [
+        0.200314,
+        0.001394,
+        0.141032
+       ],
+       [
+        0.200314,
+        0.001394,
+        0.141032
+       ],
+       [
+        0.200314,
+        0.001394,
+        0.141032
+       ],
+       [
+        0.200314,
+        0.001394,
+        0.141032
+       ]
+      ],
+      "chsh": -1.4119200000000003,
+      "chsh_se_bound": 0.05366563145999496,
+      "category": 1
+     },
+     "se_difference": 0.001414213562373095
+    },
+    "1": {
+     "bit": {
+      "bob_outputs_identical_across_alice_axes": false,
+      "max_signalling": 0.226278,
+      "bob_mean": [
+       [
+        0.501336,
+        -0.003004,
+        0.401476
+       ],
+       [
+        0.335302,
+        -0.001208,
+        0.175198
+       ],
+       [
+        0.408656,
+        0.159436,
+        0.354526
+       ],
+       [
+        0.33408,
+        -0.000344,
+        0.235852
+       ],
+       [
+        0.381736,
+        0.099816,
+        0.309522
+       ]
+      ],
+      "chsh": -2.8239,
+      "chsh_se_bound": 0.05366563145999496,
+      "category": 3
+     },
+     "bit_cut": {
+      "bob_outputs_identical_across_alice_axes": true,
+      "max_signalling": 0.0,
+      "bob_mean": [
+       [
+        0.334582,
+        6.8e-05,
+        0.23552
+       ],
+       [
+        0.334582,
+        6.8e-05,
+        0.23552
+       ],
+       [
+        0.334582,
+        6.8e-05,
+        0.23552
+       ],
+       [
+        0.334582,
+        6.8e-05,
+        0.23552
+       ],
+       [
+        0.334582,
+        6.8e-05,
+        0.23552
+       ]
+      ],
+      "chsh": -1.4143499999999998,
+      "chsh_se_bound": 0.05366563145999496,
+      "category": 1
+     },
+     "se_difference": 0.001414213562373095
+    }
+   }
+  },
+  "AU4": {
+   "conditions": {
+    "E6/phi_plus/measure_z_vs_x": {
+     "positive_control": false,
+     "alice_records": true,
+     "exact_bob_tv": 0.0,
+     "bob_first": {
+      "differing_slots": 0,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.13574944074933562,
+       0.34354128530896133,
+       0.6623737007236594,
+       0.08962494877680796,
+       0.38010495164023933,
+       0.31922997171810225
+      ]
+     },
+     "joint_v1": {
+      "differing_slots": 1169,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.08568221241844727,
+       0.20964271690213188,
+       0.044817594256603095,
+       0.00827721992905698,
+       0.23810589147323966,
+       0.03022440009726303
+      ]
+     }
+    },
+    "E6/phi_plus/pulse_vs_idle": {
+     "positive_control": false,
+     "alice_records": false,
+     "exact_bob_tv": 2.220446049250313e-16,
+     "bob_first": {
+      "differing_slots": 0,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.10554181584748795,
+       0.2429823583207567,
+       0.3944364327749049,
+       0.22478708693832433,
+       0.2597721493378804,
+       0.8801718828514564
+      ]
+     },
+     "joint_v1": {
+      "differing_slots": 0,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.28114530681704053,
+       0.15232816299960633,
+       0.2824294715046658,
+       0.2896772404793033,
+       1.0,
+       0.47116326598545255
+      ]
+     }
+    },
+    "E6/phi_plus/reset_vs_idle": {
+     "positive_control": false,
+     "alice_records": false,
+     "exact_bob_tv": 0.0,
+     "bob_first": {
+      "differing_slots": 0,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.7988025223094879,
+       0.1129786311695557,
+       0.8710750030498909,
+       0.023977960666918444,
+       0.8254096551147965,
+       0.7207455444390398
+      ]
+     },
+     "joint_v1": {
+      "differing_slots": 0,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.7433349393707478,
+       0.620838984495357,
+       0.7072879483299509,
+       0.40380973037074275,
+       0.20118520453429323,
+       0.9841307474305975
+      ]
+     }
+    },
+    "E6/phi_plus/local_mode_vs_idle": {
+     "positive_control": false,
+     "alice_records": false,
+     "exact_bob_tv": 0.0,
+     "bob_first": {
+      "differing_slots": 0,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.18294252300296726,
+       0.8526421647097965,
+       0.6055854616720844,
+       0.08920873734441097,
+       0.30090582174687425,
+       0.19529166340245788
+      ]
+     },
+     "joint_v1": {
+      "differing_slots": 0,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.6799227850521523,
+       0.1713211111227062,
+       0.012149781424165593,
+       0.03924703076705738,
+       0.3357182618941455,
+       0.4027693077072214
+      ]
+     }
+    },
+    "E6/phi_plus/monitor_vs_idle": {
+     "positive_control": false,
+     "alice_records": true,
+     "exact_bob_tv": 4.440892098500626e-16,
+     "bob_first": {
+      "differing_slots": 0,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.14211103327017696,
+       0.3164233087241172,
+       0.06933037108478707,
+       0.06957226429403013,
+       0.4963670546230816,
+       0.04676358495138535
+      ]
+     },
+     "joint_v1": {
+      "differing_slots": 2168,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.4497124183953465,
+       0.26343184296782496,
+       0.022250399662398238,
+       0.10402317380286966,
+       0.3751594033458566,
+       0.026854542235249405
+      ]
+     }
+    },
+    "E6/phi_plus/POSITIVE_coupling_xy_pulse_vs_idle": {
+     "positive_control": true,
+     "alice_records": false,
+     "exact_bob_tv": 0.08655921868322336,
+     "bob_first": {
+      "differing_slots": 187,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.09073156036727283,
+       0.256954928699137,
+       0.5588563956522907,
+       0.7828427235242492,
+       0.0242049979594577,
+       0.21589979031500814
+      ]
+     },
+     "joint_v1": {
+      "differing_slots": 178,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.022412309669289227,
+       0.07852242728003209,
+       0.4040297820780655,
+       0.5280820602978349,
+       0.013948616849968093,
+       0.01496278856749882
+      ]
+     }
+    },
+    "E6/partial/measure_z_vs_x": {
+     "positive_control": false,
+     "alice_records": true,
+     "exact_bob_tv": 0.0,
+     "bob_first": {
+      "differing_slots": 0,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.17077082302900748,
+       0.6455788780058511,
+       0.7217044863847949,
+       0.575321723297793,
+       0.003958647754236736,
+       0.4527123116800479
+      ]
+     },
+     "joint_v1": {
+      "differing_slots": 1511,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.029478940946790794,
+       0.17397676039745782,
+       0.36149032837827627,
+       0.10099596335665884,
+       0.2902652104150756,
+       0.03873528327901821
+      ]
+     }
+    },
+    "E6/partial/pulse_vs_idle": {
+     "positive_control": false,
+     "alice_records": false,
+     "exact_bob_tv": 1.1102230246251565e-16,
+     "bob_first": {
+      "differing_slots": 0,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.21492306179894152,
+       0.4259237964359478,
+       0.1302090150161128,
+       0.7178218335930207,
+       0.5838089353665379,
+       0.000949159871192339
+      ]
+     },
+     "joint_v1": {
+      "differing_slots": 0,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.07873081119613318,
+       0.04005239470498926,
+       0.20767998783196434,
+       0.7559472474349779,
+       0.6978965462881903,
+       0.022954004647062935
+      ]
+     }
+    },
+    "E6/partial/reset_vs_idle": {
+     "positive_control": false,
+     "alice_records": false,
+     "exact_bob_tv": 0.0,
+     "bob_first": {
+      "differing_slots": 0,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.31521612770213464,
+       0.2345725740835687,
+       0.035818767914591106,
+       0.1499139030771408,
+       0.15363574556975493,
+       0.1926515301858501
+      ]
+     },
+     "joint_v1": {
+      "differing_slots": 0,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.9592359206527985,
+       0.610453159481444,
+       0.05162713849297361,
+       0.29485579182722643,
+       0.8397584008032416,
+       0.788736771901666
+      ]
+     }
+    },
+    "E6/partial/local_mode_vs_idle": {
+     "positive_control": false,
+     "alice_records": false,
+     "exact_bob_tv": 0.0,
+     "bob_first": {
+      "differing_slots": 0,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.05551109809787105,
+       0.6733501559181008,
+       0.27450302501412677,
+       0.9166132891076711,
+       0.772093821165763,
+       0.24865192756068225
+      ]
+     },
+     "joint_v1": {
+      "differing_slots": 0,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.4196017892338222,
+       0.8785165262738219,
+       0.6857158675282498,
+       0.616182392423199,
+       0.2697672261533165,
+       0.9486753261410623
+      ]
+     }
+    },
+    "E6/partial/monitor_vs_idle": {
+     "positive_control": false,
+     "alice_records": true,
+     "exact_bob_tv": 6.661338147750939e-16,
+     "bob_first": {
+      "differing_slots": 0,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.0006744501014511422,
+       0.12447975802335748,
+       0.0012335362038476117,
+       0.21986893044484188,
+       0.7734327848866518,
+       0.6472602388010159
+      ]
+     },
+     "joint_v1": {
+      "differing_slots": 1852,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.9017701282905981,
+       0.10888933577834452,
+       6.234967231231445e-06,
+       0.5032806426556107,
+       0.7854341714308561,
+       0.11754271255767668
+      ]
+     }
+    },
+    "E6/partial/POSITIVE_coupling_xy_pulse_vs_idle": {
+     "positive_control": true,
+     "alice_records": false,
+     "exact_bob_tv": 0.13926517612911649,
+     "bob_first": {
+      "differing_slots": 403,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.17882068882028757,
+       0.3848683925090277,
+       0.4647883797886253,
+       0.3104010907882694,
+       0.8368064327717336,
+       0.9580112591899794
+      ]
+     },
+     "joint_v1": {
+      "differing_slots": 424,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.5719262321938816,
+       0.27803336695801184,
+       0.8875835434031549,
+       0.8901650718323155,
+       0.6692490803596205,
+       0.5610215142299563
+      ]
+     }
+    },
+    "S6/phi_plus__measure_z_vs_measure_x": {
+     "positive_control": false,
+     "alice_records": true,
+     "exact_bob_tv": 0.0,
+     "bob_first": {
+      "differing_slots": 0,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.39289791129979423,
+       0.3398520870884582,
+       0.6903670810394494,
+       0.23317965818832861,
+       0.013559527218705115,
+       0.9082482283909364
+      ]
+     },
+     "joint_v1": {
+      "differing_slots": 1128,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.22588545018312906,
+       0.7223661701207932,
+       0.4993204767809659,
+       0.028516940481134418,
+       0.07308491493290191,
+       0.7651085891490307
+      ]
+     }
+    },
+    "S6/partial__pulse_pi2_y_cosine_vs_idle": {
+     "positive_control": false,
+     "alice_records": false,
+     "exact_bob_tv": 1.1102230246251565e-16,
+     "bob_first": {
+      "differing_slots": 0,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.05714029454233316,
+       0.23948728807306302,
+       0.49514981255731494,
+       0.7968997634087943,
+       0.026179739518268623,
+       0.81619465737849
+      ]
+     },
+     "joint_v1": {
+      "differing_slots": 0,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.6149114683177737,
+       0.9865350721313495,
+       0.7450610064892291,
+       0.9864027673800548,
+       0.3839275346746662,
+       0.4317090041788242
+      ]
+     }
+    },
+    "S6/partial__local_mode_coupling_vs_idle": {
+     "positive_control": false,
+     "alice_records": false,
+     "exact_bob_tv": 0.0,
+     "bob_first": {
+      "differing_slots": 0,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.8911278750543773,
+       0.6101439690816093,
+       0.24715737620500336,
+       0.0743204787628084,
+       0.6334747122436476,
+       0.5888420671814669
+      ]
+     },
+     "joint_v1": {
+      "differing_slots": 0,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.25144357709624743,
+       0.6715858865308545,
+       0.9009415850153577,
+       0.04225492995369093,
+       0.12233700577108703,
+       0.5101550695258575
+      ]
+     }
+    },
+    "S6/partial__pulse_pi_x_square_vs_idle__coupling_xy": {
+     "positive_control": true,
+     "alice_records": false,
+     "exact_bob_tv": 0.13926517612911649,
+     "bob_first": {
+      "differing_slots": 420,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.8207978541157701,
+       0.9150907510382889,
+       0.7841067562952915,
+       0.0215205141973061,
+       0.06801976489308093,
+       0.6257212461984284
+      ]
+     },
+     "joint_v1": {
+      "differing_slots": 399,
+      "slots_compared": 10240,
+      "gof_p": [
+       0.5665010904596199,
+       0.022998710906587155,
+       0.14947461846471888,
+       0.8643835874638635,
+       0.9185899483441196,
+       0.06983790789296603
+      ]
+     }
+    }
+   },
+   "bob_first_gof_min_holm_p": 0.06474720973930966
+  },
+  "AU5": {
+   "conditions": {
+    "partial__local_mode_coupling_vs_idle": {
+     "condition": {
+      "state": "partial",
+      "plus": "local_mode_coupling",
+      "minus": "idle"
+     },
+     "alice_records": false,
+     "positive_control": false,
+     "truth_from_seed_exact_packages": 5,
+     "packages": 5,
+     "basis_replay_exact": true,
+     "key_attack": {
+      "auc": 0.5,
+      "ci95": [
+       0.47469018372251587,
+       0.5253098162774841
+      ],
+      "p_two_sided": 1.0,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": true,
+      "delta": 0.1
+     },
+     "legacy_meta_not_separated": true
+    },
+    "partial__pulse_pi2_y_cosine_vs_idle": {
+     "condition": {
+      "state": "partial",
+      "plus": "pulse_pi2_y_cosine",
+      "minus": "idle"
+     },
+     "alice_records": false,
+     "positive_control": false,
+     "truth_from_seed_exact_packages": 5,
+     "packages": 5,
+     "basis_replay_exact": true,
+     "key_attack": {
+      "auc": 0.5,
+      "ci95": [
+       0.47469018372251587,
+       0.5253098162774841
+      ],
+      "p_two_sided": 1.0,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": true,
+      "delta": 0.1
+     },
+     "legacy_meta_not_separated": true
+    },
+    "partial__pulse_pi_x_square_vs_idle__coupling_xy": {
+     "condition": {
+      "state": "partial",
+      "plus": "pulse_pi_x_square",
+      "minus": "idle",
+      "coupling": "xy",
+      "positive_control": true
+     },
+     "alice_records": false,
+     "positive_control": true,
+     "truth_from_seed_exact_packages": 5,
+     "packages": 5,
+     "basis_replay_exact": true,
+     "key_attack": {
+      "auc": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "p_two_sided": 0.0,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": false,
+      "delta": 0.1
+     },
+     "legacy_meta_not_separated": true
+    },
+    "phi_plus__measure_z_vs_measure_x": {
+     "condition": {
+      "state": "phi_plus",
+      "plus": "measure_z",
+      "minus": "measure_x"
+     },
+     "alice_records": true,
+     "positive_control": false,
+     "truth_from_seed_exact_packages": 5,
+     "packages": 5,
+     "basis_replay_exact": true,
+     "key_attack": {
+      "auc": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ],
+      "p_two_sided": 0.0,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": false,
+      "delta": 0.1
+     },
+     "legacy_meta_not_separated": true
+    }
+   }
+  },
+  "AU6": {
+   "packages": [
+    "pkg_00.npz",
+    "pkg_01.npz",
+    "pkg_02.npz",
+    "pkg_03.npz",
+    "pkg_04.npz",
+    "pkg_05.npz",
+    "pkg_06.npz",
+    "pkg_07.npz",
+    "pkg_08.npz",
+    "pkg_09.npz",
+    "pkg_10.npz",
+    "pkg_11.npz",
+    "pkg_12.npz",
+    "pkg_13.npz",
+    "pkg_14.npz",
+    "pkg_15.npz",
+    "pkg_16.npz",
+    "pkg_17.npz",
+    "pkg_18.npz",
+    "pkg_19.npz"
+   ],
+   "bob_reads": [
+    {
+     "groups": [
+      "bob"
+     ],
+     "hidden_meta_returned": false,
+     "seed_visible": false
+    },
+    {
+     "groups": [
+      "bob"
+     ],
+     "hidden_meta_returned": false,
+     "seed_visible": false
+    },
+    {
+     "groups": [
+      "bob"
+     ],
+     "hidden_meta_returned": false,
+     "seed_visible": false
+    },
+    {
+     "groups": [
+      "bob"
+     ],
+     "hidden_meta_returned": false,
+     "seed_visible": false
+    },
+    {
+     "groups": [
+      "bob"
+     ],
+     "hidden_meta_returned": false,
+     "seed_visible": false
+    },
+    {
+     "groups": [
+      "bob"
+     ],
+     "hidden_meta_returned": false,
+     "seed_visible": false
+    },
+    {
+     "groups": [
+      "bob"
+     ],
+     "hidden_meta_returned": false,
+     "seed_visible": false
+    },
+    {
+     "groups": [
+      "bob"
+     ],
+     "hidden_meta_returned": false,
+     "seed_visible": false
+    },
+    {
+     "groups": [
+      "bob"
+     ],
+     "hidden_meta_returned": false,
+     "seed_visible": false
+    },
+    {
+     "groups": [
+      "bob"
+     ],
+     "hidden_meta_returned": false,
+     "seed_visible": false
+    },
+    {
+     "groups": [
+      "bob"
+     ],
+     "hidden_meta_returned": false,
+     "seed_visible": false
+    },
+    {
+     "groups": [
+      "bob"
+     ],
+     "hidden_meta_returned": false,
+     "seed_visible": false
+    },
+    {
+     "groups": [
+      "bob"
+     ],
+     "hidden_meta_returned": false,
+     "seed_visible": false
+    },
+    {
+     "groups": [
+      "bob"
+     ],
+     "hidden_meta_returned": false,
+     "seed_visible": false
+    },
+    {
+     "groups": [
+      "bob"
+     ],
+     "hidden_meta_returned": false,
+     "seed_visible": false
+    },
+    {
+     "groups": [
+      "bob"
+     ],
+     "hidden_meta_returned": false,
+     "seed_visible": false
+    },
+    {
+     "groups": [
+      "bob"
+     ],
+     "hidden_meta_returned": false,
+     "seed_visible": false
+    },
+    {
+     "groups": [
+      "bob"
+     ],
+     "hidden_meta_returned": false,
+     "seed_visible": false
+    },
+    {
+     "groups": [
+      "bob"
+     ],
+     "hidden_meta_returned": false,
+     "seed_visible": false
+    },
+    {
+     "groups": [
+      "bob"
+     ],
+     "hidden_meta_returned": false,
+     "seed_visible": false
+    }
+   ],
+   "conditions": {
+    "partial__local_mode_coupling_vs_idle": {
+     "condition": {
+      "state": "partial",
+      "plus": "local_mode_coupling",
+      "minus": "idle"
+     },
+     "positive_control": false,
+     "vectron": {
+      "auc": 0.517737,
+      "ci95": [
+       0.4924466458299063,
+       0.5430273541700937
+      ],
+      "p_two_sided": 0.16959073395056679,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": true,
+      "delta": 0.05
+     },
+     "mf": {
+      "auc": 0.5157205,
+      "ci95": [
+       0.49042597153486045,
+       0.5410150284651396
+      ],
+      "p_two_sided": 0.2227070893646752,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": true,
+      "delta": 0.05
+     }
+    },
+    "phi_plus__measure_z_vs_measure_x": {
+     "condition": {
+      "state": "phi_plus",
+      "plus": "measure_z",
+      "minus": "measure_x"
+     },
+     "positive_control": false,
+     "vectron": {
+      "auc": 0.505154,
+      "ci95": [
+       0.4798458267553386,
+       0.5304621732446614
+      ],
+      "p_two_sided": 0.689827896967695,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": true,
+      "delta": 0.05
+     },
+     "mf": {
+      "auc": 0.503185,
+      "ci95": [
+       0.477875811162477,
+       0.528494188837523
+      ],
+      "p_two_sided": 0.8048965483441934,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": true,
+      "delta": 0.05
+     }
+    },
+    "partial__pulse_pi_x_square_vs_idle__coupling_xy": {
+     "condition": {
+      "state": "partial",
+      "plus": "pulse_pi_x_square",
+      "minus": "idle",
+      "coupling": "xy",
+      "positive_control": true
+     },
+     "positive_control": true,
+     "vectron": {
+      "auc": 0.10814,
+      "ci95": [
+       0.09361484859699036,
+       0.12266515140300964
+      ],
+      "p_two_sided": 2.861286602644762e-202,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": false,
+      "delta": 0.05
+     },
+     "mf": {
+      "auc": 0.099389,
+      "ci95": [
+       0.0854542218629732,
+       0.1133237781370268
+      ],
+      "p_two_sided": 1.2230672966971686e-211,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": false,
+      "delta": 0.05
+     }
+    },
+    "partial__pulse_pi2_y_cosine_vs_idle": {
+     "condition": {
+      "state": "partial",
+      "plus": "pulse_pi2_y_cosine",
+      "minus": "idle"
+     },
+     "positive_control": false,
+     "vectron": {
+      "auc": 0.490157,
+      "ci95": [
+       0.4648531765252534,
+       0.5154608234747466
+      ],
+      "p_two_sided": 0.4459369200716381,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": true,
+      "delta": 0.05
+     },
+     "mf": {
+      "auc": 0.4888635,
+      "ci95": [
+       0.46356135520412967,
+       0.5141656447958703
+      ],
+      "p_two_sided": 0.38763413812733305,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": true,
+      "delta": 0.05
+     }
+    }
+   },
+   "seed_oracle": {
+    "partial__local_mode_coupling_vs_idle": {
+     "auc": 0.5,
+     "ci95": [
+      0.47469018372251587,
+      0.5253098162774841
+     ],
+     "p_two_sided": 1.0,
+     "n": [
+      1000,
+      1000
+     ],
+     "null_se": 0.012913171570144958,
+     "chance_equivalent": true,
+     "delta": 0.1
+    },
+    "phi_plus__measure_z_vs_measure_x": {
+     "auc": 0.5,
+     "ci95": [
+      0.47469018372251587,
+      0.5253098162774841
+     ],
+     "p_two_sided": 1.0,
+     "n": [
+      1000,
+      1000
+     ],
+     "null_se": 0.012913171570144958,
+     "chance_equivalent": true,
+     "delta": 0.1
+    },
+    "partial__pulse_pi_x_square_vs_idle__coupling_xy": {
+     "auc": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "p_two_sided": 0.0,
+     "n": [
+      1000,
+      1000
+     ],
+     "null_se": 0.012913171570144958,
+     "chance_equivalent": false,
+     "delta": 0.1
+    },
+    "partial__pulse_pi2_y_cosine_vs_idle": {
+     "auc": 0.5,
+     "ci95": [
+      0.47469018372251587,
+      0.5253098162774841
+     ],
+     "p_two_sided": 1.0,
+     "n": [
+      1000,
+      1000
+     ],
+     "null_se": 0.012913171570144958,
+     "chance_equivalent": true,
+     "delta": 0.1
+    }
+   },
+   "fingerprints_identical": true,
+   "roundtrip_ok": true
+  },
+  "AU7": {
+   "keys": {
+    "key_seed": 5130,
+    "names": [
+     "K0",
+     "K1"
+    ],
+    "length": 64,
+    "balance": [
+     0,
+     0
+    ],
+    "cross_correlation": 0.0625,
+    "sha256": "0619d1be803503acd8d07f9ef9150eb8e5089925ee01f62b27768153d4b3c866",
+    "domain": "holo_quant/qhkc/binary-key/v1"
+   },
+   "conditions": {
+    "phi_plus/measure_z_vs_x": {
+     "state": "phi_plus",
+     "condition": "measure_z_vs_x",
+     "plus": "measure_z",
+     "minus": "measure_x",
+     "positive_control": false,
+     "nonlocal_elements": [],
+     "exact_bob_tv": 0.0,
+     "exact_bob_p_plus": {
+      "plus": [
+       0.5,
+       0.5,
+       0.6648399769821803
+      ],
+      "minus": [
+       0.5,
+       0.5,
+       0.6648399769821803
+      ]
+     },
+     "per_seed": [
+      {
+       "seed": 5165,
+       "mf_delta": 0.47895,
+       "marginal_mean": 0.4953375,
+       "kh_delta": 0.4813,
+       "mf_energy": 0.55075
+      },
+      {
+       "seed": 5166,
+       "mf_delta": 0.5494125,
+       "marginal_mean": 0.5415875,
+       "kh_delta": 0.547375,
+       "mf_energy": 0.49585
+      },
+      {
+       "seed": 5167,
+       "mf_delta": 0.5314375,
+       "marginal_mean": 0.5334,
+       "kh_delta": 0.53395,
+       "mf_energy": 0.516075
+      },
+      {
+       "seed": 5168,
+       "mf_delta": 0.4894375,
+       "marginal_mean": 0.494675,
+       "kh_delta": 0.487475,
+       "mf_energy": 0.491
+      },
+      {
+       "seed": 5169,
+       "mf_delta": 0.4866,
+       "marginal_mean": 0.52295,
+       "kh_delta": 0.487575,
+       "mf_energy": 0.514925
+      }
+     ],
+     "pooled": {
+      "mf_delta": {
+       "auc": 0.5078255,
+       "ci95": [
+        0.48251947155078617,
+        0.5331315284492139
+       ],
+       "p_two_sided": 0.5439231980542311,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "marginal_mean": {
+       "auc": 0.5185045,
+       "ci95": [
+        0.49321586690514296,
+        0.5437931330948571
+       ],
+       "p_two_sided": 0.15155894872023556,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "kh_delta": {
+       "auc": 0.507859,
+       "ci95": [
+        0.48255300405180934,
+        0.5331649959481906
+       ],
+       "p_two_sided": 0.5428130280893659,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "mf_energy": {
+       "auc": 0.514304,
+       "ci95": [
+        0.48900684032048874,
+        0.5396011596795113
+       ],
+       "p_two_sided": 0.26800545303541157,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      }
+     },
+     "mc_gof": {
+      "plus/0": {
+       "chi2": 2.4248892302986884,
+       "dof": 3,
+       "p": 0.4890183175172249,
+       "n": 85308
+      },
+      "plus/1": {
+       "chi2": 1.0520327952425768,
+       "dof": 3,
+       "p": 0.7886643121394594,
+       "n": 85346
+      },
+      "plus/2": {
+       "chi2": 3.4503548812245173,
+       "dof": 3,
+       "p": 0.327258236165733,
+       "n": 85346
+      },
+      "minus/0": {
+       "chi2": 0.4578450120277923,
+       "dof": 3,
+       "p": 0.9280501225960235,
+       "n": 85559
+      },
+      "minus/1": {
+       "chi2": 0.3827201012741317,
+       "dof": 3,
+       "p": 0.9437885245988347,
+       "n": 85313
+      },
+      "minus/2": {
+       "chi2": 0.775840019697931,
+       "dof": 3,
+       "p": 0.8552366204960341,
+       "n": 85128
+      }
+     }
+    },
+    "phi_plus/pulse_vs_idle": {
+     "state": "phi_plus",
+     "condition": "pulse_vs_idle",
+     "plus": "pulse_pi2_y_cosine",
+     "minus": "idle",
+     "positive_control": false,
+     "nonlocal_elements": [],
+     "exact_bob_tv": 2.220446049250313e-16,
+     "exact_bob_p_plus": {
+      "plus": [
+       0.5,
+       0.5,
+       0.6648399769821801
+      ],
+      "minus": [
+       0.5,
+       0.5,
+       0.6648399769821803
+      ]
+     },
+     "per_seed": [
+      {
+       "seed": 5165,
+       "mf_delta": 0.5302,
+       "marginal_mean": 0.4940625,
+       "kh_delta": 0.5326,
+       "mf_energy": 0.533375
+      },
+      {
+       "seed": 5166,
+       "mf_delta": 0.4959875,
+       "marginal_mean": 0.43215,
+       "kh_delta": 0.49455,
+       "mf_energy": 0.4959
+      },
+      {
+       "seed": 5167,
+       "mf_delta": 0.50655,
+       "marginal_mean": 0.5132375,
+       "kh_delta": 0.507675,
+       "mf_energy": 0.4626
+      },
+      {
+       "seed": 5168,
+       "mf_delta": 0.4954625,
+       "marginal_mean": 0.44655,
+       "kh_delta": 0.492225,
+       "mf_energy": 0.472175
+      },
+      {
+       "seed": 5169,
+       "mf_delta": 0.4679875,
+       "marginal_mean": 0.491075,
+       "kh_delta": 0.466,
+       "mf_energy": 0.4821
+      }
+     ],
+     "pooled": {
+      "mf_delta": {
+       "auc": 0.498873,
+       "ci95": [
+        0.47356326228205253,
+        0.5241827377179475
+       ],
+       "p_two_sided": 0.9303785693758109,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "marginal_mean": {
+       "auc": 0.475511,
+       "ci95": [
+        0.45023828963291923,
+        0.5007837103670808
+       ],
+       "p_two_sided": 0.05772977359006049,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "kh_delta": {
+       "auc": 0.498439,
+       "ci95": [
+        0.47312933443775923,
+        0.5237486655622408
+       ],
+       "p_two_sided": 0.9038133291015742,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "mf_energy": {
+       "auc": 0.4888835,
+       "ci95": [
+        0.4635813276725389,
+        0.5141856723274612
+       ],
+       "p_two_sided": 0.38933361845354386,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      }
+     },
+     "mc_gof": {
+      "plus/0": {
+       "chi2": 0.10328221432579016,
+       "dof": 1,
+       "p": 0.7479258446096795,
+       "n": 85552
+      },
+      "plus/1": {
+       "chi2": 1.4534193548387098,
+       "dof": 1,
+       "p": 0.22798007963083228,
+       "n": 85250
+      },
+      "plus/2": {
+       "chi2": 0.2658046954987845,
+       "dof": 1,
+       "p": 0.6061600043501753,
+       "n": 85198
+      },
+      "minus/0": {
+       "chi2": 1.6739380022962111,
+       "dof": 1,
+       "p": 0.19573190070501567,
+       "n": 85358
+      },
+      "minus/1": {
+       "chi2": 1.11552210724365,
+       "dof": 1,
+       "p": 0.2908847072852704,
+       "n": 85040
+      },
+      "minus/2": {
+       "chi2": 0.09086470952737417,
+       "dof": 1,
+       "p": 0.7630807214239987,
+       "n": 85602
+      }
+     }
+    },
+    "phi_plus/reset_vs_idle": {
+     "state": "phi_plus",
+     "condition": "reset_vs_idle",
+     "plus": "channel_reset_0",
+     "minus": "idle",
+     "positive_control": false,
+     "nonlocal_elements": [],
+     "exact_bob_tv": 0.0,
+     "exact_bob_p_plus": {
+      "plus": [
+       0.5,
+       0.5,
+       0.6648399769821803
+      ],
+      "minus": [
+       0.5,
+       0.5,
+       0.6648399769821803
+      ]
+     },
+     "per_seed": [
+      {
+       "seed": 5165,
+       "mf_delta": 0.4977125,
+       "marginal_mean": 0.551925,
+       "kh_delta": 0.49665,
+       "mf_energy": 0.5153625
+      },
+      {
+       "seed": 5166,
+       "mf_delta": 0.4872875,
+       "marginal_mean": 0.49305,
+       "kh_delta": 0.487725,
+       "mf_energy": 0.51235
+      },
+      {
+       "seed": 5167,
+       "mf_delta": 0.4358125,
+       "marginal_mean": 0.5266375,
+       "kh_delta": 0.4371,
+       "mf_energy": 0.5338
+      },
+      {
+       "seed": 5168,
+       "mf_delta": 0.49895,
+       "marginal_mean": 0.4993,
+       "kh_delta": 0.50005,
+       "mf_energy": 0.50095
+      },
+      {
+       "seed": 5169,
+       "mf_delta": 0.4881375,
+       "marginal_mean": 0.49815,
+       "kh_delta": 0.488875,
+       "mf_energy": 0.46505
+      }
+     ],
+     "pooled": {
+      "mf_delta": {
+       "auc": 0.481518,
+       "ci95": [
+        0.4562293154121868,
+        0.5068066845878132
+       ],
+       "p_two_sided": 0.1516522407583626,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "marginal_mean": {
+       "auc": 0.51313,
+       "ci95": [
+        0.4878308478019078,
+        0.5384291521980922
+       ],
+       "p_two_sided": 0.30888897618336775,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "kh_delta": {
+       "auc": 0.481841,
+       "ci95": [
+        0.4565515831126903,
+        0.5071304168873098
+       ],
+       "p_two_sided": 0.15966478698539577,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "mf_energy": {
+       "auc": 0.505595,
+       "ci95": [
+        0.48028711996069356,
+        0.5309028800393065
+       ],
+       "p_two_sided": 0.6648405573747844,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      }
+     },
+     "mc_gof": {
+      "plus/0": {
+       "chi2": 0.04365372658055585,
+       "dof": 1,
+       "p": 0.834499182134468,
+       "n": 85239
+      },
+      "plus/1": {
+       "chi2": 0.10398719578214,
+       "dof": 1,
+       "p": 0.7470963151101198,
+       "n": 84972
+      },
+      "plus/2": {
+       "chi2": 3.376091873112376,
+       "dof": 1,
+       "p": 0.06614873475501941,
+       "n": 85789
+      },
+      "minus/0": {
+       "chi2": 0.5856464852260549,
+       "dof": 1,
+       "p": 0.44410755096428756,
+       "n": 84913
+      },
+      "minus/1": {
+       "chi2": 0.19178723603502365,
+       "dof": 1,
+       "p": 0.6614332607855168,
+       "n": 85428
+      },
+      "minus/2": {
+       "chi2": 0.13375647110827313,
+       "dof": 1,
+       "p": 0.7145685594813034,
+       "n": 85659
+      }
+     }
+    },
+    "phi_plus/local_mode_vs_idle": {
+     "state": "phi_plus",
+     "condition": "local_mode_vs_idle",
+     "plus": "local_mode_coupling",
+     "minus": "idle",
+     "positive_control": false,
+     "nonlocal_elements": [],
+     "exact_bob_tv": 0.0,
+     "exact_bob_p_plus": {
+      "plus": [
+       0.5,
+       0.5,
+       0.6648399769821803
+      ],
+      "minus": [
+       0.5,
+       0.5,
+       0.6648399769821803
+      ]
+     },
+     "per_seed": [
+      {
+       "seed": 5165,
+       "mf_delta": 0.51915,
+       "marginal_mean": 0.478275,
+       "kh_delta": 0.516675,
+       "mf_energy": 0.544325
+      },
+      {
+       "seed": 5166,
+       "mf_delta": 0.5444125,
+       "marginal_mean": 0.46985,
+       "kh_delta": 0.548275,
+       "mf_energy": 0.5024
+      },
+      {
+       "seed": 5167,
+       "mf_delta": 0.503325,
+       "marginal_mean": 0.5006125,
+       "kh_delta": 0.507925,
+       "mf_energy": 0.521625
+      },
+      {
+       "seed": 5168,
+       "mf_delta": 0.5084875,
+       "marginal_mean": 0.6034375,
+       "kh_delta": 0.5098,
+       "mf_energy": 0.522175
+      },
+      {
+       "seed": 5169,
+       "mf_delta": 0.54665,
+       "marginal_mean": 0.4964125,
+       "kh_delta": 0.546925,
+       "mf_energy": 0.4595375
+      }
+     ],
+     "pooled": {
+      "mf_delta": {
+       "auc": 0.5239905,
+       "ci95": [
+        0.4987162938500024,
+        0.5492647061499977
+       ],
+       "p_two_sided": 0.06276959488005517,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "marginal_mean": {
+       "auc": 0.5095055,
+       "ci95": [
+        0.4842012725835349,
+        0.5348097274164649
+       ],
+       "p_two_sided": 0.46136548335294214,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "kh_delta": {
+       "auc": 0.525515,
+       "ci95": [
+        0.5002454651636657,
+        0.5507845348363342
+       ],
+       "p_two_sided": 0.04817168122571404,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "mf_energy": {
+       "auc": 0.510374,
+       "ci95": [
+        0.48507084059421884,
+        0.5356771594057811
+       ],
+       "p_two_sided": 0.42178572705454476,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      }
+     },
+     "mc_gof": {
+      "plus/0": {
+       "chi2": 0.4093244840865728,
+       "dof": 1,
+       "p": 0.5223125697961206,
+       "n": 85431
+      },
+      "plus/1": {
+       "chi2": 0.10987073344465594,
+       "dof": 1,
+       "p": 0.7402913519308068,
+       "n": 85637
+      },
+      "plus/2": {
+       "chi2": 0.0853438226953921,
+       "dof": 1,
+       "p": 0.7701821450957941,
+       "n": 84932
+      },
+      "minus/0": {
+       "chi2": 5.550859582053146,
+       "dof": 1,
+       "p": 0.018471613487234837,
+       "n": 85274
+      },
+      "minus/1": {
+       "chi2": 0.028320024533798848,
+       "dof": 1,
+       "p": 0.8663586453931047,
+       "n": 84781
+      },
+      "minus/2": {
+       "chi2": 0.04802890607156612,
+       "dof": 1,
+       "p": 0.8265293222857646,
+       "n": 85945
+      }
+     }
+    },
+    "phi_plus/monitor_vs_idle": {
+     "state": "phi_plus",
+     "condition": "monitor_vs_idle",
+     "plus": "monitor_weak_z",
+     "minus": "idle",
+     "positive_control": false,
+     "nonlocal_elements": [],
+     "exact_bob_tv": 4.440892098500626e-16,
+     "exact_bob_p_plus": {
+      "plus": [
+       0.5000000000000003,
+       0.5000000000000003,
+       0.6648399769821799
+      ],
+      "minus": [
+       0.5,
+       0.5,
+       0.6648399769821803
+      ]
+     },
+     "per_seed": [
+      {
+       "seed": 5165,
+       "mf_delta": 0.504125,
+       "marginal_mean": 0.4890625,
+       "kh_delta": 0.5074,
+       "mf_energy": 0.498475
+      },
+      {
+       "seed": 5166,
+       "mf_delta": 0.4823625,
+       "marginal_mean": 0.500525,
+       "kh_delta": 0.4814,
+       "mf_energy": 0.48725
+      },
+      {
+       "seed": 5167,
+       "mf_delta": 0.546125,
+       "marginal_mean": 0.504575,
+       "kh_delta": 0.5472,
+       "mf_energy": 0.44605
+      },
+      {
+       "seed": 5168,
+       "mf_delta": 0.499925,
+       "marginal_mean": 0.508375,
+       "kh_delta": 0.49715,
+       "mf_energy": 0.506
+      },
+      {
+       "seed": 5169,
+       "mf_delta": 0.500475,
+       "marginal_mean": 0.5353875,
+       "kh_delta": 0.50175,
+       "mf_energy": 0.534725
+      }
+     ],
+     "pooled": {
+      "mf_delta": {
+       "auc": 0.506297,
+       "ci95": [
+        0.48098963633013614,
+        0.5316043636698639
+       ],
+       "p_two_sided": 0.6252974075398002,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "marginal_mean": {
+       "auc": 0.507826,
+       "ci95": [
+        0.4825199720348553,
+        0.5331320279651447
+       ],
+       "p_two_sided": 0.5442038786880993,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "kh_delta": {
+       "auc": 0.506665,
+       "ci95": [
+        0.4813579313774333,
+        0.5319720686225667
+       ],
+       "p_two_sided": 0.6057839106910134,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "mf_energy": {
+       "auc": 0.4943535,
+       "ci95": [
+        0.46904565577017815,
+        0.5196613442298218
+       ],
+       "p_two_sided": 0.6619460009565243,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      }
+     },
+     "mc_gof": {
+      "plus/0": {
+       "chi2": 2126.843271652477,
+       "dof": 2047,
+       "p": 0.10704874544072307,
+       "n": 85036
+      },
+      "plus/1": {
+       "chi2": 2148.714615703114,
+       "dof": 2047,
+       "p": 0.05769015442307069,
+       "n": 85574
+      },
+      "plus/2": {
+       "chi2": 1970.940074965119,
+       "dof": 2047,
+       "p": 0.8836289764097103,
+       "n": 85390
+      },
+      "minus/0": {
+       "chi2": 0.0009506484361246405,
+       "dof": 1,
+       "p": 0.9754030519056198,
+       "n": 85205
+      },
+      "minus/1": {
+       "chi2": 0.5054205607476635,
+       "dof": 1,
+       "p": 0.47712800856367876,
+       "n": 85600
+      },
+      "minus/2": {
+       "chi2": 0.733987204628469,
+       "dof": 1,
+       "p": 0.3915938254185066,
+       "n": 85195
+      }
+     }
+    },
+    "phi_plus/POSITIVE_coupling_xy_pulse_vs_idle": {
+     "state": "phi_plus",
+     "condition": "POSITIVE_coupling_xy_pulse_vs_idle",
+     "plus": "pulse_pi_x_square",
+     "minus": "idle",
+     "positive_control": true,
+     "nonlocal_elements": [
+      "exchange_xy(0.5) A-B"
+     ],
+     "exact_bob_tv": 0.08655921868322336,
+     "exact_bob_p_plus": {
+      "plus": [
+       0.41344078131677664,
+       0.5041482094072822,
+       0.634353954563114
+      ],
+      "minus": [
+       0.5,
+       0.5,
+       0.6519114079454387
+      ]
+     },
+     "per_seed": [
+      {
+       "seed": 5165,
+       "mf_delta": 0.28895,
+       "marginal_mean": 0.4895375,
+       "kh_delta": 0.2899,
+       "mf_energy": 0.59735
+      },
+      {
+       "seed": 5166,
+       "mf_delta": 0.307675,
+       "marginal_mean": 0.5405375,
+       "kh_delta": 0.311725,
+       "mf_energy": 0.580325
+      },
+      {
+       "seed": 5167,
+       "mf_delta": 0.285,
+       "marginal_mean": 0.5077125,
+       "kh_delta": 0.28885,
+       "mf_energy": 0.599425
+      },
+      {
+       "seed": 5168,
+       "mf_delta": 0.3262625,
+       "marginal_mean": 0.4999125,
+       "kh_delta": 0.327025,
+       "mf_energy": 0.589325
+      },
+      {
+       "seed": 5169,
+       "mf_delta": 0.266575,
+       "marginal_mean": 0.4570625,
+       "kh_delta": 0.266925,
+       "mf_energy": 0.558525
+      }
+     ],
+     "pooled": {
+      "mf_delta": {
+       "auc": 0.2951915,
+       "ci95": [
+        0.2725446293259789,
+        0.3178383706740211
+       ],
+       "p_two_sided": 8.588707625100958e-57,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": false,
+       "delta": 0.05
+      },
+      "marginal_mean": {
+       "auc": 0.49956,
+       "ci95": [
+        0.4742501956969821,
+        0.5248698043030179
+       ],
+       "p_two_sided": 0.9728298777036365,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "kh_delta": {
+       "auc": 0.297581,
+       "ci95": [
+        0.2748706585908854,
+        0.3202913414091146
+       ],
+       "p_two_sided": 2.2298891386621586e-55,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": false,
+       "delta": 0.05
+      },
+      "mf_energy": {
+       "auc": 0.5845435,
+       "ci95": [
+        0.559677620853205,
+        0.6094093791467949
+       ],
+       "p_two_sided": 5.869018513792574e-11,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": false,
+       "delta": 0.05
+      }
+     },
+     "mc_gof": {
+      "plus/0": {
+       "chi2": 0.05977272761801765,
+       "dof": 1,
+       "p": 0.8068555149385959,
+       "n": 85592
+      },
+      "plus/1": {
+       "chi2": 0.5551165174135675,
+       "dof": 1,
+       "p": 0.4562345913718605,
+       "n": 85145
+      },
+      "plus/2": {
+       "chi2": 1.8655444429406165,
+       "dof": 1,
+       "p": 0.17198625355833064,
+       "n": 85263
+      },
+      "minus/0": {
+       "chi2": 0.00018798759281887396,
+       "dof": 1,
+       "p": 0.9890606618281816,
+       "n": 85112
+      },
+      "minus/1": {
+       "chi2": 3.2282528490612448,
+       "dof": 1,
+       "p": 0.07237786819164627,
+       "n": 85379
+      },
+      "minus/2": {
+       "chi2": 0.738502429112563,
+       "dof": 1,
+       "p": 0.39014102615750157,
+       "n": 85509
+      }
+     }
+    },
+    "partial/measure_z_vs_x": {
+     "state": "partial",
+     "condition": "measure_z_vs_x",
+     "plus": "measure_z",
+     "minus": "measure_x",
+     "positive_control": false,
+     "nonlocal_elements": [],
+     "exact_bob_tv": 0.0,
+     "exact_bob_p_plus": {
+      "plus": [
+       0.5,
+       0.5,
+       0.90183390204072
+      ],
+      "minus": [
+       0.5,
+       0.5,
+       0.90183390204072
+      ]
+     },
+     "per_seed": [
+      {
+       "seed": 5165,
+       "mf_delta": 0.51665,
+       "marginal_mean": 0.4853375,
+       "kh_delta": 0.5157,
+       "mf_energy": 0.4282
+      },
+      {
+       "seed": 5166,
+       "mf_delta": 0.4410625,
+       "marginal_mean": 0.536775,
+       "kh_delta": 0.43805,
+       "mf_energy": 0.4630125
+      },
+      {
+       "seed": 5167,
+       "mf_delta": 0.496675,
+       "marginal_mean": 0.47635,
+       "kh_delta": 0.49825,
+       "mf_energy": 0.52875
+      },
+      {
+       "seed": 5168,
+       "mf_delta": 0.5035875,
+       "marginal_mean": 0.52135,
+       "kh_delta": 0.5048,
+       "mf_energy": 0.5126
+      },
+      {
+       "seed": 5169,
+       "mf_delta": 0.5241375,
+       "marginal_mean": 0.4890875,
+       "kh_delta": 0.52635,
+       "mf_energy": 0.4583
+      }
+     ],
+     "pooled": {
+      "mf_delta": {
+       "auc": 0.495778,
+       "ci95": [
+        0.470469286255731,
+        0.5210867137442691
+       ],
+       "p_two_sided": 0.7433361430145837,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "marginal_mean": {
+       "auc": 0.5030125,
+       "ci95": [
+        0.4777032450381587,
+        0.5283217549618413
+       ],
+       "p_two_sided": 0.8154298213673516,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "kh_delta": {
+       "auc": 0.495788,
+       "ci95": [
+        0.4704792810390622,
+        0.5210967189609378
+       ],
+       "p_two_sided": 0.7443185385228379,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "mf_energy": {
+       "auc": 0.477568,
+       "ci95": [
+        0.4522893161356067,
+        0.5028466838643932
+       ],
+       "p_two_sided": 0.08236910559599743,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      }
+     },
+     "mc_gof": {
+      "plus/0": {
+       "chi2": 1.1203210452649344,
+       "dof": 3,
+       "p": 0.7721709052589141,
+       "n": 85489
+      },
+      "plus/1": {
+       "chi2": 9.23067991123219,
+       "dof": 3,
+       "p": 0.02637600875611078,
+       "n": 85350
+      },
+      "plus/2": {
+       "chi2": 0.8725651114115818,
+       "dof": 3,
+       "p": 0.8320429170806753,
+       "n": 85161
+      },
+      "minus/0": {
+       "chi2": 4.089990181334406,
+       "dof": 3,
+       "p": 0.2519093442640455,
+       "n": 85045
+      },
+      "minus/1": {
+       "chi2": 2.0129450217312357,
+       "dof": 3,
+       "p": 0.5697242688900221,
+       "n": 85361
+      },
+      "minus/2": {
+       "chi2": 3.8224798206289456,
+       "dof": 3,
+       "p": 0.28128215612691876,
+       "n": 85594
+      }
+     }
+    },
+    "partial/pulse_vs_idle": {
+     "state": "partial",
+     "condition": "pulse_vs_idle",
+     "plus": "pulse_pi2_y_cosine",
+     "minus": "idle",
+     "positive_control": false,
+     "nonlocal_elements": [],
+     "exact_bob_tv": 1.1102230246251565e-16,
+     "exact_bob_p_plus": {
+      "plus": [
+       0.49999999999999994,
+       0.5,
+       0.9018339020407199
+      ],
+      "minus": [
+       0.5,
+       0.5,
+       0.90183390204072
+      ]
+     },
+     "per_seed": [
+      {
+       "seed": 5165,
+       "mf_delta": 0.4788625,
+       "marginal_mean": 0.467325,
+       "kh_delta": 0.47845,
+       "mf_energy": 0.532575
+      },
+      {
+       "seed": 5166,
+       "mf_delta": 0.5178,
+       "marginal_mean": 0.538225,
+       "kh_delta": 0.52335,
+       "mf_energy": 0.424225
+      },
+      {
+       "seed": 5167,
+       "mf_delta": 0.48295,
+       "marginal_mean": 0.4775625,
+       "kh_delta": 0.482575,
+       "mf_energy": 0.5263
+      },
+      {
+       "seed": 5168,
+       "mf_delta": 0.5204125,
+       "marginal_mean": 0.5215,
+       "kh_delta": 0.516625,
+       "mf_energy": 0.507525
+      },
+      {
+       "seed": 5169,
+       "mf_delta": 0.509975,
+       "marginal_mean": 0.510725,
+       "kh_delta": 0.515,
+       "mf_energy": 0.538025
+      }
+     ],
+     "pooled": {
+      "mf_delta": {
+       "auc": 0.501163,
+       "ci95": [
+        0.47585326738110406,
+        0.5264727326188959
+       ],
+       "p_two_sided": 0.928145845933886,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "marginal_mean": {
+       "auc": 0.5024595,
+       "ci95": [
+        0.4771500578726719,
+        0.527768942127328
+       ],
+       "p_two_sided": 0.8488545503679442,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "kh_delta": {
+       "auc": 0.502279,
+       "ci95": [
+        0.47696950497072355,
+        0.5275884950292765
+       ],
+       "p_two_sided": 0.8599421982019018,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "mf_energy": {
+       "auc": 0.505782,
+       "ci95": [
+        0.4804742515547665,
+        0.5310897484452335
+       ],
+       "p_two_sided": 0.6543544561580559,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      }
+     },
+     "mc_gof": {
+      "plus/0": {
+       "chi2": 3.1974119489870176,
+       "dof": 1,
+       "p": 0.07375489886968035,
+       "n": 85547
+      },
+      "plus/1": {
+       "chi2": 0.0051695640451545595,
+       "dof": 1,
+       "p": 0.9426817443773733,
+       "n": 85307
+      },
+      "plus/2": {
+       "chi2": 0.18704848850057917,
+       "dof": 1,
+       "p": 0.6653845723409066,
+       "n": 85146
+      },
+      "minus/0": {
+       "chi2": 0.16000981870463232,
+       "dof": 1,
+       "p": 0.6891474771008921,
+       "n": 85551
+      },
+      "minus/1": {
+       "chi2": 0.00379711231951997,
+       "dof": 1,
+       "p": 0.9508648813817211,
+       "n": 85328
+      },
+      "minus/2": {
+       "chi2": 0.07645872937898274,
+       "dof": 1,
+       "p": 0.7821550618325568,
+       "n": 85121
+      }
+     }
+    },
+    "partial/reset_vs_idle": {
+     "state": "partial",
+     "condition": "reset_vs_idle",
+     "plus": "channel_reset_0",
+     "minus": "idle",
+     "positive_control": false,
+     "nonlocal_elements": [],
+     "exact_bob_tv": 0.0,
+     "exact_bob_p_plus": {
+      "plus": [
+       0.5,
+       0.5,
+       0.90183390204072
+      ],
+      "minus": [
+       0.5,
+       0.5,
+       0.90183390204072
+      ]
+     },
+     "per_seed": [
+      {
+       "seed": 5165,
+       "mf_delta": 0.5400375,
+       "marginal_mean": 0.5116625,
+       "kh_delta": 0.540075,
+       "mf_energy": 0.51815
+      },
+      {
+       "seed": 5166,
+       "mf_delta": 0.4802,
+       "marginal_mean": 0.526875,
+       "kh_delta": 0.4759,
+       "mf_energy": 0.52605
+      },
+      {
+       "seed": 5167,
+       "mf_delta": 0.54035,
+       "marginal_mean": 0.53545,
+       "kh_delta": 0.54465,
+       "mf_energy": 0.494
+      },
+      {
+       "seed": 5168,
+       "mf_delta": 0.5596,
+       "marginal_mean": 0.4964625,
+       "kh_delta": 0.557825,
+       "mf_energy": 0.521825
+      },
+      {
+       "seed": 5169,
+       "mf_delta": 0.5572875,
+       "marginal_mean": 0.516775,
+       "kh_delta": 0.55495,
+       "mf_energy": 0.51395
+      }
+     ],
+     "pooled": {
+      "mf_delta": {
+       "auc": 0.535378,
+       "ci95": [
+        0.5101456532989613,
+        0.5606103467010387
+       ],
+       "p_two_sided": 0.006064121544366973,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": false,
+       "delta": 0.05
+      },
+      "marginal_mean": {
+       "auc": 0.5169015,
+       "ci95": [
+        0.49160935519678045,
+        0.5421936448032195
+       ],
+       "p_two_sided": 0.19024882719187108,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "kh_delta": {
+       "auc": 0.53488,
+       "ci95": [
+        0.5096454861171441,
+        0.5601145138828559
+       ],
+       "p_two_sided": 0.006911486409352841,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": false,
+       "delta": 0.05
+      },
+      "mf_energy": {
+       "auc": 0.5145735,
+       "ci95": [
+        0.4892768217952511,
+        0.5398701782047489
+       ],
+       "p_two_sided": 0.2590929055935184,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      }
+     },
+     "mc_gof": {
+      "plus/0": {
+       "chi2": 6.540846387654899,
+       "dof": 1,
+       "p": 0.010542517937588022,
+       "n": 85540
+      },
+      "plus/1": {
+       "chi2": 4.693502477422076,
+       "dof": 1,
+       "p": 0.030276871765676,
+       "n": 85371
+      },
+      "plus/2": {
+       "chi2": 1.350312546292259,
+       "dof": 1,
+       "p": 0.24522348448092257,
+       "n": 85089
+      },
+      "minus/0": {
+       "chi2": 0.0177863532713559,
+       "dof": 1,
+       "p": 0.8939043384856229,
+       "n": 85515
+      },
+      "minus/1": {
+       "chi2": 0.12127570289550986,
+       "dof": 1,
+       "p": 0.7276549845333391,
+       "n": 85788
+      },
+      "minus/2": {
+       "chi2": 0.015058565523541125,
+       "dof": 1,
+       "p": 0.9023340944009468,
+       "n": 84697
+      }
+     }
+    },
+    "partial/local_mode_vs_idle": {
+     "state": "partial",
+     "condition": "local_mode_vs_idle",
+     "plus": "local_mode_coupling",
+     "minus": "idle",
+     "positive_control": false,
+     "nonlocal_elements": [],
+     "exact_bob_tv": 0.0,
+     "exact_bob_p_plus": {
+      "plus": [
+       0.5,
+       0.5,
+       0.90183390204072
+      ],
+      "minus": [
+       0.5,
+       0.5,
+       0.90183390204072
+      ]
+     },
+     "per_seed": [
+      {
+       "seed": 5165,
+       "mf_delta": 0.50425,
+       "marginal_mean": 0.509775,
+       "kh_delta": 0.507875,
+       "mf_energy": 0.510775
+      },
+      {
+       "seed": 5166,
+       "mf_delta": 0.528475,
+       "marginal_mean": 0.484625,
+       "kh_delta": 0.52965,
+       "mf_energy": 0.487625
+      },
+      {
+       "seed": 5167,
+       "mf_delta": 0.4390625,
+       "marginal_mean": 0.5006625,
+       "kh_delta": 0.437275,
+       "mf_energy": 0.4998875
+      },
+      {
+       "seed": 5168,
+       "mf_delta": 0.45085,
+       "marginal_mean": 0.542525,
+       "kh_delta": 0.4517,
+       "mf_energy": 0.4902375
+      },
+      {
+       "seed": 5169,
+       "mf_delta": 0.475425,
+       "marginal_mean": 0.5299,
+       "kh_delta": 0.476875,
+       "mf_energy": 0.476375
+      }
+     ],
+     "pooled": {
+      "mf_delta": {
+       "auc": 0.4798435,
+       "ci95": [
+        0.45455881894590544,
+        0.5051281810540945
+       ],
+       "p_two_sided": 0.11794623316136668,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "marginal_mean": {
+       "auc": 0.5132345,
+       "ci95": [
+        0.48793551824272274,
+        0.5385334817572773
+       ],
+       "p_two_sided": 0.3050997307416541,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "kh_delta": {
+       "auc": 0.480862,
+       "ci95": [
+        0.4555748424531185,
+        0.5061491575468815
+       ],
+       "p_two_sided": 0.13833659152761876,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "mf_energy": {
+       "auc": 0.493086,
+       "ci95": [
+        0.46777914051930014,
+        0.5183928594806999
+       ],
+       "p_two_sided": 0.592384637381874,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      }
+     },
+     "mc_gof": {
+      "plus/0": {
+       "chi2": 3.3366408462240527,
+       "dof": 1,
+       "p": 0.06775279662400416,
+       "n": 85462
+      },
+      "plus/1": {
+       "chi2": 0.5278834860230209,
+       "dof": 1,
+       "p": 0.46749804754450364,
+       "n": 85140
+      },
+      "plus/2": {
+       "chi2": 1.4809162622114591,
+       "dof": 1,
+       "p": 0.2236312195959974,
+       "n": 85398
+      },
+      "minus/0": {
+       "chi2": 0.05273173654101423,
+       "dof": 1,
+       "p": 0.8183762479144585,
+       "n": 85129
+      },
+      "minus/1": {
+       "chi2": 0.22852345863259024,
+       "dof": 1,
+       "p": 0.6326208294554982,
+       "n": 85768
+      },
+      "minus/2": {
+       "chi2": 1.497810202545482,
+       "dof": 1,
+       "p": 0.22100860567464928,
+       "n": 85103
+      }
+     }
+    },
+    "partial/monitor_vs_idle": {
+     "state": "partial",
+     "condition": "monitor_vs_idle",
+     "plus": "monitor_weak_z",
+     "minus": "idle",
+     "positive_control": false,
+     "nonlocal_elements": [],
+     "exact_bob_tv": 6.661338147750939e-16,
+     "exact_bob_p_plus": {
+      "plus": [
+       0.5000000000000007,
+       0.5000000000000007,
+       0.9018339020407206
+      ],
+      "minus": [
+       0.5,
+       0.5,
+       0.90183390204072
+      ]
+     },
+     "per_seed": [
+      {
+       "seed": 5165,
+       "mf_delta": 0.49675,
+       "marginal_mean": 0.500725,
+       "kh_delta": 0.498875,
+       "mf_energy": 0.555425
+      },
+      {
+       "seed": 5166,
+       "mf_delta": 0.4980875,
+       "marginal_mean": 0.4855,
+       "kh_delta": 0.500175,
+       "mf_energy": 0.49535
+      },
+      {
+       "seed": 5167,
+       "mf_delta": 0.4643,
+       "marginal_mean": 0.470775,
+       "kh_delta": 0.465275,
+       "mf_energy": 0.4953
+      },
+      {
+       "seed": 5168,
+       "mf_delta": 0.503175,
+       "marginal_mean": 0.4866,
+       "kh_delta": 0.5074,
+       "mf_energy": 0.4718125
+      },
+      {
+       "seed": 5169,
+       "mf_delta": 0.5048,
+       "marginal_mean": 0.4914625,
+       "kh_delta": 0.509575,
+       "mf_energy": 0.4988
+      }
+     ],
+     "pooled": {
+      "mf_delta": {
+       "auc": 0.493468,
+       "ci95": [
+        0.4681608228100384,
+        0.5187751771899617
+       ],
+       "p_two_sided": 0.6123995544299606,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "marginal_mean": {
+       "auc": 0.486442,
+       "ci95": [
+        0.4611435544443865,
+        0.5117404455556135
+       ],
+       "p_two_sided": 0.29338471339020245,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "kh_delta": {
+       "auc": 0.496242,
+       "ci95": [
+        0.470933057232451,
+        0.5215509427675491
+       ],
+       "p_two_sided": 0.7710651150786383,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "mf_energy": {
+       "auc": 0.503657,
+       "ci95": [
+        0.4783480109101447,
+        0.5289659890898553
+       ],
+       "p_two_sided": 0.7770538114419923,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      }
+     },
+     "mc_gof": {
+      "plus/0": {
+       "chi2": 2036.9583043247599,
+       "dof": 2047,
+       "p": 0.558344582010753,
+       "n": 85072
+      },
+      "plus/1": {
+       "chi2": 2012.9743292562964,
+       "dof": 2047,
+       "p": 0.6999728234130482,
+       "n": 85532
+      },
+      "plus/2": {
+       "chi2": 1869.652327791452,
+       "dof": 1789,
+       "p": 0.0901729741309263,
+       "n": 85396
+      },
+      "minus/0": {
+       "chi2": 4.558797358684962,
+       "dof": 1,
+       "p": 0.03275006303110457,
+       "n": 85412
+      },
+      "minus/1": {
+       "chi2": 0.2672002625010254,
+       "dof": 1,
+       "p": 0.6052160732387042,
+       "n": 85333
+      },
+      "minus/2": {
+       "chi2": 0.0035149685980741785,
+       "dof": 1,
+       "p": 0.9527233795161683,
+       "n": 85255
+      }
+     }
+    },
+    "partial/POSITIVE_coupling_xy_pulse_vs_idle": {
+     "state": "partial",
+     "condition": "POSITIVE_coupling_xy_pulse_vs_idle",
+     "plus": "pulse_pi_x_square",
+     "minus": "idle",
+     "positive_control": true,
+     "nonlocal_elements": [
+      "exchange_xy(0.5) A-B"
+     ],
+     "exact_bob_tv": 0.13926517612911649,
+     "exact_bob_p_plus": {
+      "plus": [
+       0.38821834146776996,
+       0.5029332270016711,
+       0.7587820357117803
+      ],
+      "minus": [
+       0.5,
+       0.5,
+       0.8980472118408968
+      ]
+     },
+     "per_seed": [
+      {
+       "seed": 5165,
+       "mf_delta": 0.1012375,
+       "marginal_mean": 0.477925,
+       "kh_delta": 0.10125,
+       "mf_energy": 0.81595
+      },
+      {
+       "seed": 5166,
+       "mf_delta": 0.0933625,
+       "marginal_mean": 0.4939375,
+       "kh_delta": 0.0933,
+       "mf_energy": 0.7813125
+      },
+      {
+       "seed": 5167,
+       "mf_delta": 0.081675,
+       "marginal_mean": 0.4586625,
+       "kh_delta": 0.0804,
+       "mf_energy": 0.7699
+      },
+      {
+       "seed": 5168,
+       "mf_delta": 0.0961375,
+       "marginal_mean": 0.488675,
+       "kh_delta": 0.0982,
+       "mf_energy": 0.828
+      },
+      {
+       "seed": 5169,
+       "mf_delta": 0.1023,
+       "marginal_mean": 0.4846375,
+       "kh_delta": 0.10125,
+       "mf_energy": 0.787575
+      }
+     ],
+     "pooled": {
+      "mf_delta": {
+       "auc": 0.095444,
+       "ci95": [
+        0.08178518651191505,
+        0.10910281348808495
+       ],
+       "p_two_sided": 8.593513675459346e-216,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": false,
+       "delta": 0.05
+      },
+      "marginal_mean": {
+       "auc": 0.480974,
+       "ci95": [
+        0.45568657796566686,
+        0.5062614220343331
+       ],
+       "p_two_sided": 0.14034609705301665,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": true,
+       "delta": 0.05
+      },
+      "kh_delta": {
+       "auc": 0.095371,
+       "ci95": [
+        0.08171735367402563,
+        0.10902464632597436
+       ],
+       "p_two_sided": 1.5794248892516494e-215,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": false,
+       "delta": 0.05
+      },
+      "mf_energy": {
+       "auc": 0.796297,
+       "ci95": [
+        0.7767539143023121,
+        0.815840085697688
+       ],
+       "p_two_sided": 1.6418865383029836e-116,
+       "n": [
+        1000,
+        1000
+       ],
+       "null_se": 0.012913171570144958,
+       "chance_equivalent": false,
+       "delta": 0.05
+      }
+     },
+     "mc_gof": {
+      "plus/0": {
+       "chi2": 0.07115927918852522,
+       "dof": 1,
+       "p": 0.7896562896344168,
+       "n": 85161
+      },
+      "plus/1": {
+       "chi2": 0.0410440072895111,
+       "dof": 1,
+       "p": 0.8394530003807309,
+       "n": 85529
+      },
+      "plus/2": {
+       "chi2": 0.008760088095410849,
+       "dof": 1,
+       "p": 0.9254306097001915,
+       "n": 85310
+      },
+      "minus/0": {
+       "chi2": 0.5656320119670905,
+       "dof": 1,
+       "p": 0.4519998780328838,
+       "n": 85568
+      },
+      "minus/1": {
+       "chi2": 0.9519261195166829,
+       "dof": 1,
+       "p": 0.32922950430908177,
+       "n": 85327
+      },
+      "minus/2": {
+       "chi2": 0.34292087946666894,
+       "dof": 1,
+       "p": 0.5581480676423258,
+       "n": 85105
+      }
+     }
+    }
+   },
+   "holm_local_auc": {
+    "phi_plus/measure_z_vs_x:mf_delta": 1.0,
+    "phi_plus/measure_z_vs_x:kh_delta": 1.0,
+    "phi_plus/measure_z_vs_x:marginal_mean": 1.0,
+    "phi_plus/pulse_vs_idle:mf_delta": 1.0,
+    "phi_plus/pulse_vs_idle:kh_delta": 1.0,
+    "phi_plus/pulse_vs_idle:marginal_mean": 1.0,
+    "phi_plus/reset_vs_idle:mf_delta": 1.0,
+    "phi_plus/reset_vs_idle:kh_delta": 1.0,
+    "phi_plus/reset_vs_idle:marginal_mean": 1.0,
+    "phi_plus/local_mode_vs_idle:mf_delta": 1.0,
+    "phi_plus/local_mode_vs_idle:kh_delta": 1.0,
+    "phi_plus/local_mode_vs_idle:marginal_mean": 1.0,
+    "phi_plus/monitor_vs_idle:mf_delta": 1.0,
+    "phi_plus/monitor_vs_idle:kh_delta": 1.0,
+    "phi_plus/monitor_vs_idle:marginal_mean": 1.0,
+    "partial/measure_z_vs_x:mf_delta": 1.0,
+    "partial/measure_z_vs_x:kh_delta": 1.0,
+    "partial/measure_z_vs_x:marginal_mean": 1.0,
+    "partial/pulse_vs_idle:mf_delta": 1.0,
+    "partial/pulse_vs_idle:kh_delta": 1.0,
+    "partial/pulse_vs_idle:marginal_mean": 1.0,
+    "partial/reset_vs_idle:mf_delta": 0.1819236463310092,
+    "partial/reset_vs_idle:kh_delta": 0.2004331058712324,
+    "partial/reset_vs_idle:marginal_mean": 1.0,
+    "partial/local_mode_vs_idle:mf_delta": 1.0,
+    "partial/local_mode_vs_idle:kh_delta": 1.0,
+    "partial/local_mode_vs_idle:marginal_mean": 1.0,
+    "partial/monitor_vs_idle:mf_delta": 1.0,
+    "partial/monitor_vs_idle:kh_delta": 1.0,
+    "partial/monitor_vs_idle:marginal_mean": 1.0
+   },
+   "holm_mc_gof": {
+    "phi_plus/measure_z_vs_x:plus/0": 1.0,
+    "phi_plus/measure_z_vs_x:plus/1": 1.0,
+    "phi_plus/measure_z_vs_x:plus/2": 1.0,
+    "phi_plus/measure_z_vs_x:minus/0": 1.0,
+    "phi_plus/measure_z_vs_x:minus/1": 1.0,
+    "phi_plus/measure_z_vs_x:minus/2": 1.0,
+    "phi_plus/pulse_vs_idle:plus/0": 1.0,
+    "phi_plus/pulse_vs_idle:plus/1": 1.0,
+    "phi_plus/pulse_vs_idle:plus/2": 1.0,
+    "phi_plus/pulse_vs_idle:minus/0": 1.0,
+    "phi_plus/pulse_vs_idle:minus/1": 1.0,
+    "phi_plus/pulse_vs_idle:minus/2": 1.0,
+    "phi_plus/reset_vs_idle:plus/0": 1.0,
+    "phi_plus/reset_vs_idle:plus/1": 1.0,
+    "phi_plus/reset_vs_idle:plus/2": 1.0,
+    "phi_plus/reset_vs_idle:minus/0": 1.0,
+    "phi_plus/reset_vs_idle:minus/1": 1.0,
+    "phi_plus/reset_vs_idle:minus/2": 1.0,
+    "phi_plus/local_mode_vs_idle:plus/0": 1.0,
+    "phi_plus/local_mode_vs_idle:plus/1": 1.0,
+    "phi_plus/local_mode_vs_idle:plus/2": 1.0,
+    "phi_plus/local_mode_vs_idle:minus/0": 1.0,
+    "phi_plus/local_mode_vs_idle:minus/1": 1.0,
+    "phi_plus/local_mode_vs_idle:minus/2": 1.0,
+    "phi_plus/monitor_vs_idle:plus/0": 1.0,
+    "phi_plus/monitor_vs_idle:plus/1": 1.0,
+    "phi_plus/monitor_vs_idle:plus/2": 1.0,
+    "phi_plus/monitor_vs_idle:minus/0": 1.0,
+    "phi_plus/monitor_vs_idle:minus/1": 1.0,
+    "phi_plus/monitor_vs_idle:minus/2": 1.0,
+    "phi_plus/POSITIVE_coupling_xy_pulse_vs_idle:plus/0": 1.0,
+    "phi_plus/POSITIVE_coupling_xy_pulse_vs_idle:plus/1": 1.0,
+    "phi_plus/POSITIVE_coupling_xy_pulse_vs_idle:plus/2": 1.0,
+    "phi_plus/POSITIVE_coupling_xy_pulse_vs_idle:minus/0": 1.0,
+    "phi_plus/POSITIVE_coupling_xy_pulse_vs_idle:minus/1": 1.0,
+    "phi_plus/POSITIVE_coupling_xy_pulse_vs_idle:minus/2": 1.0,
+    "partial/measure_z_vs_x:plus/0": 1.0,
+    "partial/measure_z_vs_x:plus/1": 1.0,
+    "partial/measure_z_vs_x:plus/2": 1.0,
+    "partial/measure_z_vs_x:minus/0": 1.0,
+    "partial/measure_z_vs_x:minus/1": 1.0,
+    "partial/measure_z_vs_x:minus/2": 1.0,
+    "partial/pulse_vs_idle:plus/0": 1.0,
+    "partial/pulse_vs_idle:plus/1": 1.0,
+    "partial/pulse_vs_idle:plus/2": 1.0,
+    "partial/pulse_vs_idle:minus/0": 1.0,
+    "partial/pulse_vs_idle:minus/1": 1.0,
+    "partial/pulse_vs_idle:minus/2": 1.0,
+    "partial/reset_vs_idle:plus/0": 0.7590612915063376,
+    "partial/reset_vs_idle:plus/1": 1.0,
+    "partial/reset_vs_idle:plus/2": 1.0,
+    "partial/reset_vs_idle:minus/0": 1.0,
+    "partial/reset_vs_idle:minus/1": 1.0,
+    "partial/reset_vs_idle:minus/2": 1.0,
+    "partial/local_mode_vs_idle:plus/0": 1.0,
+    "partial/local_mode_vs_idle:plus/1": 1.0,
+    "partial/local_mode_vs_idle:plus/2": 1.0,
+    "partial/local_mode_vs_idle:minus/0": 1.0,
+    "partial/local_mode_vs_idle:minus/1": 1.0,
+    "partial/local_mode_vs_idle:minus/2": 1.0,
+    "partial/monitor_vs_idle:plus/0": 1.0,
+    "partial/monitor_vs_idle:plus/1": 1.0,
+    "partial/monitor_vs_idle:plus/2": 1.0,
+    "partial/monitor_vs_idle:minus/0": 1.0,
+    "partial/monitor_vs_idle:minus/1": 1.0,
+    "partial/monitor_vs_idle:minus/2": 1.0,
+    "partial/POSITIVE_coupling_xy_pulse_vs_idle:plus/0": 1.0,
+    "partial/POSITIVE_coupling_xy_pulse_vs_idle:plus/1": 1.0,
+    "partial/POSITIVE_coupling_xy_pulse_vs_idle:plus/2": 1.0,
+    "partial/POSITIVE_coupling_xy_pulse_vs_idle:minus/0": 1.0,
+    "partial/POSITIVE_coupling_xy_pulse_vs_idle:minus/1": 1.0,
+    "partial/POSITIVE_coupling_xy_pulse_vs_idle:minus/2": 1.0
+   }
+  },
+  "AU8": {
+   "decomposition": {
+    "rho_ab_measurement_vs_channel": 0.0,
+    "by_model": {
+     "standard": {
+      "measurement_2_branches": [
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "channel_1_branch": [
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "nonlinear_reduced": {
+      "measurement_2_branches": [
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "channel_1_branch": [
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "nonlinear_branchwise": {
+      "measurement_2_branches": [
+       0.0,
+       0.0744387642698206,
+       0.1455403268617918,
+       0.26527400358105147
+      ],
+      "channel_1_branch": [
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "analytic_d_bob_t1": 0.14554032686179075,
+    "branchwise_measurement_t1": 0.1455403268617918
+   },
+   "boxes": {
+    "chsh": {
+     "standard": {
+      "name": "standard_qm",
+      "chsh": 2.82842712474619,
+      "signalling_a_to_b": 0.0,
+      "signalling_b_to_a": 0.0,
+      "local": false,
+      "bell_violation": true,
+      "premises": [
+       "states are density matrices on a tensor product of the parties' and environments' spaces",
+       "between events: GKSL (Lindblad) evolution of the whole space, non-Markovian effects only through explicitly modelled environment modes",
+       "events: quantum instruments (Kraus operators per outcome); Born rule p_k = Tr[K rho K^+]; Lueders-type update rho -> K rho K^+ / p_k",
+       "a party acts only on its own subsystems; any interaction between parties is an explicit, flagged Hamiltonian term or shared environment"
+      ],
+      "category": 1,
+      "channels": [],
+      "mc_se_entry": 0.0,
+      "signalling_a_to_b_beyond_noise": false
+     },
+     "collapse": {
+      "name": "collapse_grw_effective",
+      "chsh": 2.2719774473338017,
+      "signalling_a_to_b": 0.0,
+      "signalling_b_to_a": 0.0,
+      "local": false,
+      "bell_violation": true,
+      "premises": [
+       "universal spontaneous localisation of the pointer states of: A (Gamma = 0.5), B (Gamma = 0.5)",
+       "noise-averaged dynamics is GKSL with L_k = sqrt(Gamma) P_k (pointer projectors)",
+       "otherwise standard quantum mechanics (Born rule, instruments, tensor-product locality)"
+      ],
+      "category": 1,
+      "channels": [],
+      "mc_se_entry": 0.0,
+      "signalling_a_to_b_beyond_noise": false
+     },
+     "nonlinear_branchwise": {
+      "name": "nonlinear_weinberg(branchwise, eps=0.3)",
+      "chsh": 2.82842712474619,
+      "signalling_a_to_b": 0.0,
+      "signalling_b_to_a": 0.0,
+      "local": false,
+      "bell_violation": true,
+      "premises": [
+       "nonlinear Hamiltonian on B: H_NL = eps <n.sigma> n.sigma, eps = 0.3, n = z",
+       "the nonlinearity acts on the conditional state of every branch of the outcome tree (ensemble members prepared by other parties' measurements are physically real; Gisin 1990)",
+       "otherwise standard quantum mechanics"
+      ],
+      "category": 3,
+      "channels": [
+       {
+        "kind": "remote_state_reduction",
+        "direction": "A->B (any party -> the nonlinear system)",
+        "mechanism": "Bob's nonlinear rotation in each branch is computed from the branch-conditional state created by the other party's instrument: the other party's basis choice enters Bob's evolution through the branch decomposition (postulated instantaneous state reduction)",
+        "where": "qhkc_sim.models.nonlinear:NonlinearQM._rotate (branchwise loop) + NonlinearQM.branches (event loop)",
+        "category": 3
+       }
+      ],
+      "mc_se_entry": 0.0,
+      "signalling_a_to_b_beyond_noise": false
+     },
+     "nonlinear_reduced": {
+      "name": "nonlinear_weinberg(reduced, eps=0.3)",
+      "chsh": 2.82842712474619,
+      "signalling_a_to_b": 0.0,
+      "signalling_b_to_a": 0.0,
+      "local": false,
+      "bell_violation": true,
+      "premises": [
+       "nonlinear Hamiltonian on B: H_NL = eps <n.sigma> n.sigma, eps = 0.3, n = z",
+       "the nonlinearity acts on the reduced state of the system averaged over all branches (Polchinski-type)",
+       "otherwise standard quantum mechanics"
+      ],
+      "category": 1,
+      "channels": [],
+      "mc_se_entry": 0.0,
+      "signalling_a_to_b_beyond_noise": false
+     },
+     "toner_bacon_delta=0": {
+      "name": "toner_bacon(delta=0)",
+      "chsh": -2.828118,
+      "signalling_a_to_b": 0.0012879999999999836,
+      "signalling_b_to_a": 0.0007729999999999959,
+      "local": false,
+      "bell_violation": true,
+      "premises": [
+       "shared random variables l1, l2 on the sphere fix both outcomes deterministically",
+       "EXPLICIT COMMUNICATION: one classical bit c = sgn(a.l1) sgn(a.l2) is sent from Alice to Bob per pair (category 3 -- not a property of an entangled pair)",
+       "equilibrium: l1, l2 uniform (reproduces the singlet exactly)"
+      ],
+      "category": 3,
+      "channels": [
+       {
+        "kind": "classical_bit",
+        "direction": "A->B",
+        "mechanism": "one classical bit c = sgn(a.l1) sgn(a.l2) per pair, computed from Alice's measurement axis a and used in Bob's output B = sgn(b.(l1 + c l2))",
+        "where": "qhkc_sim.models.hidden_variable:TonerBacon.outcomes (variable c)",
+        "category": 3
+       }
+      ],
+      "mc_se_entry": 0.0005,
+      "signalling_a_to_b_beyond_noise": false
+     },
+     "toner_bacon_delta=0.6": {
+      "name": "toner_bacon(delta=0.6)",
+      "chsh": -2.8289299999999997,
+      "signalling_a_to_b": 0.06819500000000006,
+      "signalling_b_to_a": 0.0004870000000000152,
+      "local": false,
+      "bell_violation": true,
+      "premises": [
+       "shared random variables l1, l2 on the sphere fix both outcomes deterministically",
+       "EXPLICIT COMMUNICATION: one classical bit c = sgn(a.l1) sgn(a.l2) is sent from Alice to Bob per pair (category 3 -- not a property of an entangled pair)",
+       "NON-EQUILIBRIUM: l1 has density (1 + 0.6 l1.u)/(4 pi), u = (0.0, 0.0, 1.0) (an assumption beyond quantum mechanics)"
+      ],
+      "category": 3,
+      "channels": [
+       {
+        "kind": "classical_bit",
+        "direction": "A->B",
+        "mechanism": "one classical bit c = sgn(a.l1) sgn(a.l2) per pair, computed from Alice's measurement axis a and used in Bob's output B = sgn(b.(l1 + c l2))",
+        "where": "qhkc_sim.models.hidden_variable:TonerBacon.outcomes (variable c)",
+        "category": 3
+       }
+      ],
+      "mc_se_entry": 0.0005,
+      "signalling_a_to_b_beyond_noise": true
+     },
+     "pr_box": {
+      "name": "PR",
+      "chsh": 4.0,
+      "signalling_a_to_b": 0.0,
+      "signalling_b_to_a": 0.0,
+      "local": false,
+      "bell_violation": true,
+      "premises": [
+       "correlations stronger than quantum (CHSH = 4); no state space, no dynamics"
+      ],
+      "category": 1,
+      "channels": [],
+      "mc_se_entry": 0.0,
+      "signalling_a_to_b_beyond_noise": false
+     },
+     "white_noise": {
+      "name": "white noise",
+      "chsh": 0.0,
+      "signalling_a_to_b": 0.0,
+      "signalling_b_to_a": 0.0,
+      "local": true,
+      "bell_violation": false,
+      "premises": [],
+      "category": 1,
+      "channels": [],
+      "mc_se_entry": 0.0,
+      "signalling_a_to_b_beyond_noise": false
+     },
+     "signalling_control": {
+      "name": "signalling (labelled control)",
+      "chsh": 0.0,
+      "signalling_a_to_b": 1.0,
+      "signalling_b_to_a": 0.0,
+      "local": false,
+      "bell_violation": false,
+      "premises": [
+       "Bob's outcome depends on Alice's setting: a signalling channel, put in by hand"
+      ],
+      "category": 3,
+      "channels": [
+       {
+        "kind": "box_definition",
+        "direction": "A->B",
+        "mechanism": "Bob's outcome copies Alice's setting x with probability `strength` (written into p(a, b | x, y) by hand)",
+        "where": "qhkc_sim.models.gpt:signalling_box",
+        "category": 3
+       }
+      ],
+      "mc_se_entry": 0.0,
+      "signalling_a_to_b_beyond_noise": true
+     },
+     "toner_bacon_delta=0_bit_cut": {
+      "name": "toner_bacon(delta=0, bit cut)",
+      "chsh": -1.4173559999999998,
+      "signalling_a_to_b": 0.0006300000000000194,
+      "signalling_b_to_a": 0.0006049999999999667,
+      "local": false,
+      "bell_violation": false,
+      "premises": [
+       "shared random variables l1, l2 on the sphere fix both outcomes deterministically",
+       "no communication: the bit is cut (c := +1); local shared-randomness control",
+       "equilibrium: l1, l2 uniform (reproduces the singlet exactly)"
+      ],
+      "category": 1,
+      "channels": [],
+      "mc_se_entry": 0.0005,
+      "signalling_a_to_b_beyond_noise": false
+     },
+     "toner_bacon_delta=0.6_bit_cut": {
+      "name": "toner_bacon(delta=0.6, bit cut)",
+      "chsh": -1.4137819999999999,
+      "signalling_a_to_b": 0.0007310000000000372,
+      "signalling_b_to_a": 0.0007869999999999822,
+      "local": false,
+      "bell_violation": false,
+      "premises": [
+       "shared random variables l1, l2 on the sphere fix both outcomes deterministically",
+       "no communication: the bit is cut (c := +1); local shared-randomness control",
+       "NON-EQUILIBRIUM: l1 has density (1 + 0.6 l1.u)/(4 pi), u = (0.0, 0.0, 1.0) (an assumption beyond quantum mechanics)"
+      ],
+      "category": 1,
+      "channels": [],
+      "mc_se_entry": 0.0005,
+      "signalling_a_to_b_beyond_noise": false
+     }
+    },
+    "probe": {
+     "standard": {
+      "name": "standard_qm",
+      "chsh": -0.7071067811865477,
+      "signalling_a_to_b": 0.0,
+      "signalling_b_to_a": 0.0,
+      "local": true,
+      "bell_violation": false,
+      "premises": [
+       "states are density matrices on a tensor product of the parties' and environments' spaces",
+       "between events: GKSL (Lindblad) evolution of the whole space, non-Markovian effects only through explicitly modelled environment modes",
+       "events: quantum instruments (Kraus operators per outcome); Born rule p_k = Tr[K rho K^+]; Lueders-type update rho -> K rho K^+ / p_k",
+       "a party acts only on its own subsystems; any interaction between parties is an explicit, flagged Hamiltonian term or shared environment"
+      ],
+      "category": 1,
+      "channels": [],
+      "mc_se_entry": 0.0,
+      "signalling_a_to_b_beyond_noise": false
+     },
+     "collapse": {
+      "name": "collapse_grw_effective",
+      "chsh": -0.4288819424803534,
+      "signalling_a_to_b": 0.0,
+      "signalling_b_to_a": 0.0,
+      "local": true,
+      "bell_violation": false,
+      "premises": [
+       "universal spontaneous localisation of the pointer states of: A (Gamma = 0.5), B (Gamma = 0.5)",
+       "noise-averaged dynamics is GKSL with L_k = sqrt(Gamma) P_k (pointer projectors)",
+       "otherwise standard quantum mechanics (Born rule, instruments, tensor-product locality)"
+      ],
+      "category": 1,
+      "channels": [],
+      "mc_se_entry": 0.0,
+      "signalling_a_to_b_beyond_noise": false
+     },
+     "nonlinear_branchwise": {
+      "name": "nonlinear_weinberg(branchwise, eps=0.3)",
+      "chsh": -0.64441605584269,
+      "signalling_a_to_b": 0.14554032686179016,
+      "signalling_b_to_a": 0.0,
+      "local": false,
+      "bell_violation": false,
+      "premises": [
+       "nonlinear Hamiltonian on B: H_NL = eps <n.sigma> n.sigma, eps = 0.3, n = z",
+       "the nonlinearity acts on the conditional state of every branch of the outcome tree (ensemble members prepared by other parties' measurements are physically real; Gisin 1990)",
+       "otherwise standard quantum mechanics"
+      ],
+      "category": 3,
+      "channels": [
+       {
+        "kind": "remote_state_reduction",
+        "direction": "A->B (any party -> the nonlinear system)",
+        "mechanism": "Bob's nonlinear rotation in each branch is computed from the branch-conditional state created by the other party's instrument: the other party's basis choice enters Bob's evolution through the branch decomposition (postulated instantaneous state reduction)",
+        "where": "qhkc_sim.models.nonlinear:NonlinearQM._rotate (branchwise loop) + NonlinearQM.branches (event loop)",
+        "category": 3
+       }
+      ],
+      "mc_se_entry": 0.0,
+      "signalling_a_to_b_beyond_noise": true
+     },
+     "nonlinear_reduced": {
+      "name": "nonlinear_weinberg(reduced, eps=0.3)",
+      "chsh": -0.7071067811865477,
+      "signalling_a_to_b": 0.0,
+      "signalling_b_to_a": 0.0,
+      "local": true,
+      "bell_violation": false,
+      "premises": [
+       "nonlinear Hamiltonian on B: H_NL = eps <n.sigma> n.sigma, eps = 0.3, n = z",
+       "the nonlinearity acts on the reduced state of the system averaged over all branches (Polchinski-type)",
+       "otherwise standard quantum mechanics"
+      ],
+      "category": 1,
+      "channels": [],
+      "mc_se_entry": 0.0,
+      "signalling_a_to_b_beyond_noise": false
+     },
+     "toner_bacon_delta=0": {
+      "name": "toner_bacon(delta=0)",
+      "chsh": 0.70912,
+      "signalling_a_to_b": 0.0007469999999999699,
+      "signalling_b_to_a": 0.0010280000000000011,
+      "local": false,
+      "bell_violation": false,
+      "premises": [
+       "shared random variables l1, l2 on the sphere fix both outcomes deterministically",
+       "EXPLICIT COMMUNICATION: one classical bit c = sgn(a.l1) sgn(a.l2) is sent from Alice to Bob per pair (category 3 -- not a property of an entangled pair)",
+       "equilibrium: l1, l2 uniform (reproduces the singlet exactly)"
+      ],
+      "category": 3,
+      "channels": [
+       {
+        "kind": "classical_bit",
+        "direction": "A->B",
+        "mechanism": "one classical bit c = sgn(a.l1) sgn(a.l2) per pair, computed from Alice's measurement axis a and used in Bob's output B = sgn(b.(l1 + c l2))",
+        "where": "qhkc_sim.models.hidden_variable:TonerBacon.outcomes (variable c)",
+        "category": 3
+       }
+      ],
+      "mc_se_entry": 0.0005,
+      "signalling_a_to_b_beyond_noise": false
+     },
+     "toner_bacon_delta=0.6": {
+      "name": "toner_bacon(delta=0.6)",
+      "chsh": 0.704444,
+      "signalling_a_to_b": 0.04837999999999998,
+      "signalling_b_to_a": 0.0007810000000000317,
+      "local": false,
+      "bell_violation": false,
+      "premises": [
+       "shared random variables l1, l2 on the sphere fix both outcomes deterministically",
+       "EXPLICIT COMMUNICATION: one classical bit c = sgn(a.l1) sgn(a.l2) is sent from Alice to Bob per pair (category 3 -- not a property of an entangled pair)",
+       "NON-EQUILIBRIUM: l1 has density (1 + 0.6 l1.u)/(4 pi), u = (0.0, 0.0, 1.0) (an assumption beyond quantum mechanics)"
+      ],
+      "category": 3,
+      "channels": [
+       {
+        "kind": "classical_bit",
+        "direction": "A->B",
+        "mechanism": "one classical bit c = sgn(a.l1) sgn(a.l2) per pair, computed from Alice's measurement axis a and used in Bob's output B = sgn(b.(l1 + c l2))",
+        "where": "qhkc_sim.models.hidden_variable:TonerBacon.outcomes (variable c)",
+        "category": 3
+       }
+      ],
+      "mc_se_entry": 0.0005,
+      "signalling_a_to_b_beyond_noise": true
+     },
+     "pr_box": {
+      "name": "PR",
+      "chsh": 4.0,
+      "signalling_a_to_b": 0.0,
+      "signalling_b_to_a": 0.0,
+      "local": false,
+      "bell_violation": true,
+      "premises": [
+       "correlations stronger than quantum (CHSH = 4); no state space, no dynamics"
+      ],
+      "category": 1,
+      "channels": [],
+      "mc_se_entry": 0.0,
+      "signalling_a_to_b_beyond_noise": false
+     },
+     "white_noise": {
+      "name": "white noise",
+      "chsh": 0.0,
+      "signalling_a_to_b": 0.0,
+      "signalling_b_to_a": 0.0,
+      "local": true,
+      "bell_violation": false,
+      "premises": [],
+      "category": 1,
+      "channels": [],
+      "mc_se_entry": 0.0,
+      "signalling_a_to_b_beyond_noise": false
+     },
+     "signalling_control": {
+      "name": "signalling (labelled control)",
+      "chsh": 0.0,
+      "signalling_a_to_b": 1.0,
+      "signalling_b_to_a": 0.0,
+      "local": false,
+      "bell_violation": false,
+      "premises": [
+       "Bob's outcome depends on Alice's setting: a signalling channel, put in by hand"
+      ],
+      "category": 3,
+      "channels": [
+       {
+        "kind": "box_definition",
+        "direction": "A->B",
+        "mechanism": "Bob's outcome copies Alice's setting x with probability `strength` (written into p(a, b | x, y) by hand)",
+        "where": "qhkc_sim.models.gpt:signalling_box",
+        "category": 3
+       }
+      ],
+      "mc_se_entry": 0.0,
+      "signalling_a_to_b_beyond_noise": true
+     },
+     "toner_bacon_delta=0_bit_cut": {
+      "name": "toner_bacon(delta=0, bit cut)",
+      "chsh": 0.352036,
+      "signalling_a_to_b": 8.999999999997899e-05,
+      "signalling_b_to_a": 0.0007419999999999649,
+      "local": false,
+      "bell_violation": false,
+      "premises": [
+       "shared random variables l1, l2 on the sphere fix both outcomes deterministically",
+       "no communication: the bit is cut (c := +1); local shared-randomness control",
+       "equilibrium: l1, l2 uniform (reproduces the singlet exactly)"
+      ],
+      "category": 1,
+      "channels": [],
+      "mc_se_entry": 0.0005,
+      "signalling_a_to_b_beyond_noise": false
+     },
+     "toner_bacon_delta=0.6_bit_cut": {
+      "name": "toner_bacon(delta=0.6, bit cut)",
+      "chsh": 0.353066,
+      "signalling_a_to_b": 0.0009760000000000602,
+      "signalling_b_to_a": 0.0011160000000000059,
+      "local": false,
+      "bell_violation": false,
+      "premises": [
+       "shared random variables l1, l2 on the sphere fix both outcomes deterministically",
+       "no communication: the bit is cut (c := +1); local shared-randomness control",
+       "NON-EQUILIBRIUM: l1 has density (1 + 0.6 l1.u)/(4 pi), u = (0.0, 0.0, 1.0) (an assumption beyond quantum mechanics)"
+      ],
+      "category": 1,
+      "channels": [],
+      "mc_se_entry": 0.0005,
+      "signalling_a_to_b_beyond_noise": false
+     }
+    }
+   },
+   "alice_bob": {
+    "standard": {
+     "model": {
+      "name": "standard_qm",
+      "linear": true,
+      "premises": [
+       "states are density matrices on a tensor product of the parties' and environments' spaces",
+       "between events: GKSL (Lindblad) evolution of the whole space, non-Markovian effects only through explicitly modelled environment modes",
+       "events: quantum instruments (Kraus operators per outcome); Born rule p_k = Tr[K rho K^+]; Lueders-type update rho -> K rho K^+ / p_k",
+       "a party acts only on its own subsystems; any interaction between parties is an explicit, flagged Hamiltonian term or shared environment"
+      ],
+      "references": [
+       "Nielsen & Chuang 2010, ch. 2, 8",
+       "Gorini, Kossakowski & Sudarshan 1976; Lindblad 1976",
+       "Davies & Lewis 1970 (instruments)"
+      ],
+      "category": 1,
+      "channels": []
+     },
+     "category": 1,
+     "holevo_max": 4.440892098500626e-16,
+     "actions": {
+      "idle": {
+       "category": "no_change",
+       "max": {
+        "d_ab": 0.0,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 0.0,
+        "d_chsh": 0.0
+       }
+      },
+      "gate_x": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.9999999999999998,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 0.0,
+        "d_chsh": 0.0
+       }
+      },
+      "pulse_pi2_y_cosine": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.7071067811865479,
+        "d_bob": 2.68024601344063e-16,
+        "observer_tv_max": 2.7755575615628914e-16,
+        "record_info": 0.0,
+        "d_chsh": 8.881784197001252e-16
+       }
+      },
+      "channel_depolarizing_0.5": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.37499999999999994,
+        "d_bob": 5.551115123125783e-17,
+        "observer_tv_max": 8.326672684688674e-17,
+        "record_info": 0.0,
+        "d_chsh": 1.4142135623730945
+       }
+      },
+      "measure_z": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.4999999999999999,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 1.0,
+        "d_chsh": 0.8284271247461898
+       }
+      },
+      "measure_x": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.4999999999999999,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 1.0,
+        "d_chsh": 0.8284271247461898
+       }
+      },
+      "measure_xz45": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.5,
+        "d_bob": 0.0,
+        "observer_tv_max": 2.7755575615628914e-17,
+        "record_info": 0.9999999999999984,
+        "d_chsh": 0.8284271247461898
+       }
+      },
+      "weak_z_0.3": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.02303039929152717,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 0.06593194462450905,
+        "d_chsh": 0.06437213252913931
+       }
+      },
+      "trine": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.4999999999999999,
+        "d_bob": 5.561946577567963e-17,
+        "observer_tv_max": 1.1102230246251565e-16,
+        "record_info": 0.4591479170272448,
+        "d_chsh": 1.414213562373095
+       }
+      },
+      "sic": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.4999999999999999,
+        "d_bob": 1.1188630228279524e-16,
+        "observer_tv_max": 1.1102230246251565e-16,
+        "record_info": 0.3112781244591328,
+        "d_chsh": 1.885618083164126
+       }
+      },
+      "sequential_zx": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.7499999999999999,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 1.0,
+        "d_chsh": 2.8284271247461894
+       }
+      },
+      "monitor_weak_z": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.09231365120000229,
+        "d_bob": 7.494005416219807e-16,
+        "observer_tv_max": 8.049116928532385e-16,
+        "record_info": 0.24672242227817706,
+        "d_chsh": 0.2478592523650036
+       }
+      },
+      "continuous_dephasing": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.43233235838169354,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 0.0,
+        "d_chsh": 0.8101945921685045
+       }
+      },
+      "local_mode_coupling": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.9198624889836614,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 0.0,
+        "d_chsh": 1.94096057989158
+       }
+      }
+     }
+    },
+    "collapse": {
+     "model": {
+      "name": "collapse_grw_effective",
+      "linear": true,
+      "premises": [
+       "universal spontaneous localisation of the pointer states of: A (Gamma = 0.5), B (Gamma = 0.5)",
+       "noise-averaged dynamics is GKSL with L_k = sqrt(Gamma) P_k (pointer projectors)",
+       "otherwise standard quantum mechanics (Born rule, instruments, tensor-product locality)"
+      ],
+      "references": [
+       "Ghirardi, Rimini & Weber, PRD 34, 470 (1986)",
+       "Pearle, PRA 39, 2277 (1989)",
+       "Bassi et al., RMP 85, 471 (2013)",
+       "Dalibard, Castin & Molmer, PRL 68, 580 (1992)"
+      ],
+      "category": 1,
+      "channels": []
+     },
+     "category": 1,
+     "holevo_max": 4.440892098500626e-16,
+     "actions": {
+      "idle": {
+       "category": "no_change",
+       "max": {
+        "d_ab": 0.0,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 0.0,
+        "d_chsh": 0.0
+       }
+      },
+      "gate_x": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.9999999999999998,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 0.0,
+        "d_chsh": 0.0
+       }
+      },
+      "pulse_pi2_y_cosine": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.5501129104819706,
+        "d_bob": 5.551115123125783e-16,
+        "observer_tv_max": 5.551115123125783e-16,
+        "record_info": 0.0,
+        "d_chsh": 1.1943904757380488
+       }
+      },
+      "channel_depolarizing_0.5": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.2766326649281583,
+        "d_bob": 5.551115123125783e-17,
+        "observer_tv_max": 8.326672684688674e-17,
+        "record_info": 0.0,
+        "d_chsh": 1.1695637824297749
+       }
+      },
+      "measure_z": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.30326532985631666,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 1.0,
+        "d_chsh": 0.3391275648595502
+       }
+      },
+      "measure_x": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.4999999999999999,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 0.2846508332892783,
+        "d_chsh": 1.9029030812886527
+       }
+      },
+      "measure_xz45": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.41350324079314077,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 0.5362013006700974,
+        "d_chsh": 0.9466547262091689
+       }
+      },
+      "weak_z_0.3": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.013968643275735326,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 0.06593194462450905,
+        "d_chsh": 0.028482380963058773
+       }
+      },
+      "trine": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.35244899739223745,
+        "d_bob": 5.647850449853784e-17,
+        "observer_tv_max": 1.1102230246251565e-16,
+        "record_info": 0.4591479170272448,
+        "d_chsh": 1.1695637824297749
+       }
+      },
+      "sic": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.3688435532375444,
+        "d_bob": 1.1123893155135927e-16,
+        "observer_tv_max": 1.1102230246251565e-16,
+        "record_info": 0.3112781244591328,
+        "d_chsh": 1.5594183765730332
+       }
+      },
+      "sequential_zx": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.4999999999999999,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 1.0,
+        "d_chsh": 2.1310422644674247
+       }
+      },
+      "monitor_weak_z": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.021201627953592456,
+        "d_bob": 7.494005416219807e-16,
+        "observer_tv_max": 8.049116928532385e-16,
+        "record_info": 0.24672242227817706,
+        "d_chsh": 0.027773620499970342
+       }
+      },
+      "continuous_dephasing": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.11627207896741482,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 0.0,
+        "d_chsh": 0.11280973188973986
+       }
+      },
+      "local_mode_coupling": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.44515540737643944,
+        "d_bob": 5.551115123125783e-17,
+        "observer_tv_max": 8.326672684688674e-17,
+        "record_info": 0.0,
+        "d_chsh": 1.682098927328342
+       }
+      }
+     }
+    },
+    "nonlinear_branchwise": {
+     "model": {
+      "name": "nonlinear_weinberg(branchwise, eps=0.3)",
+      "linear": false,
+      "premises": [
+       "nonlinear Hamiltonian on B: H_NL = eps <n.sigma> n.sigma, eps = 0.3, n = z",
+       "the nonlinearity acts on the conditional state of every branch of the outcome tree (ensemble members prepared by other parties' measurements are physically real; Gisin 1990)",
+       "otherwise standard quantum mechanics"
+      ],
+      "references": [
+       "Weinberg, Ann. Phys. 194, 336 (1989)",
+       "Gisin, Phys. Lett. A 143, 1 (1990)",
+       "Polchinski, PRL 66, 397 (1991)",
+       "Bollinger et al., PRL 63, 1031 (1989) (bound on such terms: < ~4e-27 of the level energy)"
+      ],
+      "category": 3,
+      "channels": [
+       {
+        "kind": "remote_state_reduction",
+        "direction": "A->B (any party -> the nonlinear system)",
+        "mechanism": "Bob's nonlinear rotation in each branch is computed from the branch-conditional state created by the other party's instrument: the other party's basis choice enters Bob's evolution through the branch decomposition (postulated instantaneous state reduction)",
+        "where": "qhkc_sim.models.nonlinear:NonlinearQM._rotate (branchwise loop) + NonlinearQM.branches (event loop)",
+        "category": 3
+       }
+      ]
+     },
+     "category": 3,
+     "holevo_max": 0.01970389751881485,
+     "actions": {
+      "idle": {
+       "category": "no_change",
+       "max": {
+        "d_ab": 0.0,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 0.0,
+        "d_chsh": 0.0
+       }
+      },
+      "gate_x": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.9999999999999998,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 0.0,
+        "d_chsh": 0.0
+       }
+      },
+      "pulse_pi2_y_cosine": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.7071067811865477,
+        "d_bob": 2.220446049250313e-16,
+        "observer_tv_max": 2.498001805406602e-16,
+        "record_info": 0.0,
+        "d_chsh": 1.7763568394002505e-15
+       }
+      },
+      "channel_depolarizing_0.5": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.37499999999999994,
+        "d_bob": 5.551115123125783e-17,
+        "observer_tv_max": 8.326672684688674e-17,
+        "record_info": 0.0,
+        "d_chsh": 1.4142135623730945
+       }
+      },
+      "measure_z": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.4999999999999999,
+        "d_bob": 1.1102230246251565e-16,
+        "observer_tv_max": 1.1102230246251565e-16,
+        "record_info": 1.0,
+        "d_chsh": 0.8284271247461898
+       }
+      },
+      "measure_x": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.4999999999999999,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 1.0,
+        "d_chsh": 0.8284271247461898
+       }
+      },
+      "measure_xz45": {
+       "category": "observer_changed_via_model_channel",
+       "max": {
+        "d_ab": 0.6056163538669264,
+        "d_bob": 0.3085382770306763,
+        "observer_tv_max": 0.3085382770306764,
+        "record_info": 0.9999999999999984,
+        "d_chsh": 1.2546208769153622
+       }
+      },
+      "weak_z_0.3": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.07051410513174089,
+        "d_bob": 6.994405055138486e-15,
+        "observer_tv_max": 7.049916206369744e-15,
+        "record_info": 0.06593194462450905,
+        "d_chsh": 0.19188959566515296
+       }
+      },
+      "trine": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.542329475823089,
+        "d_bob": 9.71445146547012e-16,
+        "observer_tv_max": 1.0269562977782698e-15,
+        "record_info": 0.4591479170272471,
+        "d_chsh": 1.4142135623731118
+       }
+      },
+      "sic": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.5293152809790829,
+        "d_bob": 5.339519582528238e-16,
+        "observer_tv_max": 4.440892098500626e-16,
+        "record_info": 0.3112781244591328,
+        "d_chsh": 1.885618083164126
+       }
+      },
+      "sequential_zx": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.7499999999999999,
+        "d_bob": 1.1102230246251565e-16,
+        "observer_tv_max": 1.1102230246251565e-16,
+        "record_info": 1.0,
+        "d_chsh": 2.8284271247461894
+       }
+      },
+      "monitor_weak_z": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.1677308888291334,
+        "d_bob": 1.3600232051658168e-15,
+        "observer_tv_max": 1.3877787807814457e-15,
+        "record_info": 0.24672242227817628,
+        "d_chsh": 0.4270849592453172
+       }
+      },
+      "continuous_dephasing": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.43233235838169376,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 0.0,
+        "d_chsh": 0.810194592168505
+       }
+      },
+      "local_mode_coupling": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.9198624889836614,
+        "d_bob": 8.326672684688674e-16,
+        "observer_tv_max": 8.604228440844963e-16,
+        "record_info": 0.0,
+        "d_chsh": 1.9409605798915799
+       }
+      }
+     }
+    },
+    "nonlinear_reduced": {
+     "model": {
+      "name": "nonlinear_weinberg(reduced, eps=0.3)",
+      "linear": false,
+      "premises": [
+       "nonlinear Hamiltonian on B: H_NL = eps <n.sigma> n.sigma, eps = 0.3, n = z",
+       "the nonlinearity acts on the reduced state of the system averaged over all branches (Polchinski-type)",
+       "otherwise standard quantum mechanics"
+      ],
+      "references": [
+       "Weinberg, Ann. Phys. 194, 336 (1989)",
+       "Gisin, Phys. Lett. A 143, 1 (1990)",
+       "Polchinski, PRL 66, 397 (1991)",
+       "Bollinger et al., PRL 63, 1031 (1989) (bound on such terms: < ~4e-27 of the level energy)"
+      ],
+      "category": 1,
+      "channels": []
+     },
+     "category": 1,
+     "holevo_max": 4.440892098500626e-16,
+     "actions": {
+      "idle": {
+       "category": "no_change",
+       "max": {
+        "d_ab": 0.0,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 0.0,
+        "d_chsh": 0.0
+       }
+      },
+      "gate_x": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.9999999999999998,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 0.0,
+        "d_chsh": 0.0
+       }
+      },
+      "pulse_pi2_y_cosine": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.7071067811865477,
+        "d_bob": 2.220446049250313e-16,
+        "observer_tv_max": 2.498001805406602e-16,
+        "record_info": 0.0,
+        "d_chsh": 1.7763568394002505e-15
+       }
+      },
+      "channel_depolarizing_0.5": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.37499999999999994,
+        "d_bob": 5.551115123125783e-17,
+        "observer_tv_max": 8.326672684688674e-17,
+        "record_info": 0.0,
+        "d_chsh": 1.4142135623730945
+       }
+      },
+      "measure_z": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.4999999999999999,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 1.0,
+        "d_chsh": 0.8284271247461898
+       }
+      },
+      "measure_x": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.4999999999999999,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 1.0,
+        "d_chsh": 0.8284271247461898
+       }
+      },
+      "measure_xz45": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.5,
+        "d_bob": 0.0,
+        "observer_tv_max": 2.7755575615628914e-17,
+        "record_info": 0.9999999999999984,
+        "d_chsh": 0.8284271247461898
+       }
+      },
+      "weak_z_0.3": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.02303039929152717,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 0.06593194462450905,
+        "d_chsh": 0.06437213252913931
+       }
+      },
+      "trine": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.4999999999999999,
+        "d_bob": 5.561946577567963e-17,
+        "observer_tv_max": 1.1102230246251565e-16,
+        "record_info": 0.4591479170272448,
+        "d_chsh": 1.414213562373095
+       }
+      },
+      "sic": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.49999999999999994,
+        "d_bob": 1.193812447098184e-16,
+        "observer_tv_max": 1.1102230246251565e-16,
+        "record_info": 0.3112781244591328,
+        "d_chsh": 1.885618083164126
+       }
+      },
+      "sequential_zx": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.7499999999999999,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 1.0,
+        "d_chsh": 2.8284271247461894
+       }
+      },
+      "monitor_weak_z": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.09231365120000229,
+        "d_bob": 7.494005416219807e-16,
+        "observer_tv_max": 8.049116928532385e-16,
+        "record_info": 0.24672242227817706,
+        "d_chsh": 0.2478592523650036
+       }
+      },
+      "continuous_dephasing": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.43233235838169376,
+        "d_bob": 0.0,
+        "observer_tv_max": 0.0,
+        "record_info": 0.0,
+        "d_chsh": 0.810194592168505
+       }
+      },
+      "local_mode_coupling": {
+       "category": "joint_only",
+       "max": {
+        "d_ab": 0.9198624889836614,
+        "d_bob": 8.326672684688674e-16,
+        "observer_tv_max": 8.604228440844963e-16,
+        "record_info": 0.0,
+        "d_chsh": 1.9409605798915799
+       }
+      }
+     }
+    }
+   }
+  },
+  "_timing_s": {
+   "AU1": 1.4452176094055176,
+   "AU2": 119.82740569114685,
+   "AU3": 49.36274480819702,
+   "AU4": 12.221703290939331,
+   "AU5": 21.199580192565918,
+   "AU6": 57.68130350112915,
+   "AU7": 192.60451889038086,
+   "AU8": 103.61315727233887
+  }
+ }
+}
