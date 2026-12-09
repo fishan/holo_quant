@@ -1,0 +1,167 @@
+{
+ "format": "holo_quant/qhkc_sim/export/v1",
+ "meta": {
+  "kind": "time_series",
+  "state": "phi_plus",
+  "setting": "noisy",
+  "model": {
+   "name": "standard_qm",
+   "linear": true,
+   "premises": [
+    "states are density matrices on a tensor product of the parties' and environments' spaces",
+    "between events: GKSL (Lindblad) evolution of the whole space, non-Markovian effects only through explicitly modelled environment modes",
+    "events: quantum instruments (Kraus operators per outcome); Born rule p_k = Tr[K rho K^+]; Lueders-type update rho -> K rho K^+ / p_k",
+    "a party acts only on its own subsystems; any interaction between parties is an explicit, flagged Hamiltonian term or shared environment"
+   ],
+   "references": [
+    "Nielsen & Chuang 2010, ch. 2, 8",
+    "Gorini, Kossakowski & Sudarshan 1976; Lindblad 1976",
+    "Davies & Lewis 1970 (instruments)"
+   ]
+  },
+  "actions": [
+   "idle",
+   "measure_z",
+   "pulse_pi2_y_cosine",
+   "local_mode_coupling"
+  ]
+ },
+ "arrays": {
+  "series/times": {
+   "dtype": "float64",
+   "shape": [
+    9
+   ],
+   "sha256": "9508b4b0720e4b554cf2b5d4b61a2614e67fe16ebcb8acd3f6690a0a7d871f23"
+  },
+  "series/idle__bob_bloch": {
+   "dtype": "float64",
+   "shape": [
+    9,
+    3
+   ],
+   "sha256": "bc8baae967f8f571ecd579db7ad671c179c4d6fc337dfe39616aefed9de73d1b"
+  },
+  "series/idle__alice_bloch": {
+   "dtype": "float64",
+   "shape": [
+    9,
+    3
+   ],
+   "sha256": "4c3a8ad6e3f009b8c0c8ff51c4c7d65741728aee681adb85df711a96a8e78b5f"
+  },
+  "series/idle__correlation_tensor": {
+   "dtype": "float64",
+   "shape": [
+    9,
+    3,
+    3
+   ],
+   "sha256": "96b1b55b5908281a81474fa387599a5998297ed66f55d8d656e4ed29980a1b53"
+  },
+  "series/idle__chsh_max": {
+   "dtype": "float64",
+   "shape": [
+    9
+   ],
+   "sha256": "9f1c316d9b590186ca0a3dbbc0182787a1cbba5add16341514901921d5c175ad"
+  },
+  "series/measure_z__bob_bloch": {
+   "dtype": "float64",
+   "shape": [
+    9,
+    3
+   ],
+   "sha256": "bc8baae967f8f571ecd579db7ad671c179c4d6fc337dfe39616aefed9de73d1b"
+  },
+  "series/measure_z__alice_bloch": {
+   "dtype": "float64",
+   "shape": [
+    9,
+    3
+   ],
+   "sha256": "4c3a8ad6e3f009b8c0c8ff51c4c7d65741728aee681adb85df711a96a8e78b5f"
+  },
+  "series/measure_z__correlation_tensor": {
+   "dtype": "float64",
+   "shape": [
+    9,
+    3,
+    3
+   ],
+   "sha256": "03d8a11f971a896815e45260299f539448fa0e18d6c329b21b116f23df6f80fd"
+  },
+  "series/measure_z__chsh_max": {
+   "dtype": "float64",
+   "shape": [
+    9
+   ],
+   "sha256": "76f011337e35f5da4ca7ce49dcdb3cff2f59498545c90efef67a2848c9412ddf"
+  },
+  "series/pulse_pi2_y_cosine__bob_bloch": {
+   "dtype": "float64",
+   "shape": [
+    9,
+    3
+   ],
+   "sha256": "ee19f83a0cc0cb9a4ea42e911b0d207d53015238d9c1ecaadae93e8de3a8d581"
+  },
+  "series/pulse_pi2_y_cosine__alice_bloch": {
+   "dtype": "float64",
+   "shape": [
+    9,
+    3
+   ],
+   "sha256": "21734704fa7078941f871c3dfe537eca53645437a8500016eeffae8967279c4b"
+  },
+  "series/pulse_pi2_y_cosine__correlation_tensor": {
+   "dtype": "float64",
+   "shape": [
+    9,
+    3,
+    3
+   ],
+   "sha256": "7dd94bbf9615b6431cc5a7679197604223c949df95280d75a37231b4d23b7cb8"
+  },
+  "series/pulse_pi2_y_cosine__chsh_max": {
+   "dtype": "float64",
+   "shape": [
+    9
+   ],
+   "sha256": "f2b515cae8351206fbb2b6ec10db263641f78e70978a91363c46c745105fb0c1"
+  },
+  "series/local_mode_coupling__bob_bloch": {
+   "dtype": "float64",
+   "shape": [
+    9,
+    3
+   ],
+   "sha256": "bc8baae967f8f571ecd579db7ad671c179c4d6fc337dfe39616aefed9de73d1b"
+  },
+  "series/local_mode_coupling__alice_bloch": {
+   "dtype": "float64",
+   "shape": [
+    9,
+    3
+   ],
+   "sha256": "76326bb5383f53522dc0e9b1e224dd018e389f3360d348ff54ea8ebb6b1a7582"
+  },
+  "series/local_mode_coupling__correlation_tensor": {
+   "dtype": "float64",
+   "shape": [
+    9,
+    3,
+    3
+   ],
+   "sha256": "4e8b6f15a2a4f8f44cccb31ebf5a84ed0376f65e6f81f199fd53cc377c48d6c2"
+  },
+  "series/local_mode_coupling__chsh_max": {
+   "dtype": "float64",
+   "shape": [
+    9
+   ],
+   "sha256": "85059daa181ae1a64f9d06ef0ff4294e601c50fe92fdf356d8d9211eeffca99c"
+  }
+ },
+ "npz_sha256": "c587e5919b49b8c530601ddca9175b7eb7336c1cecc2f040eb0b6d99484d74b3"
+}

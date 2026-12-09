@@ -1,0 +1,100 @@
+{
+ "format": "holo_quant/qhkc_sim/export/v1",
+ "meta": {
+  "kind": "keyed_pair_stream",
+  "condition": {
+   "state": "partial",
+   "plus": "local_mode_coupling",
+   "minus": "idle"
+  },
+  "seed": 5150,
+  "model": {
+   "name": "standard_qm",
+   "linear": true,
+   "premises": [
+    "states are density matrices on a tensor product of the parties' and environments' spaces",
+    "between events: GKSL (Lindblad) evolution of the whole space, non-Markovian effects only through explicitly modelled environment modes",
+    "events: quantum instruments (Kraus operators per outcome); Born rule p_k = Tr[K rho K^+]; Lueders-type update rho -> K rho K^+ / p_k",
+    "a party acts only on its own subsystems; any interaction between parties is an explicit, flagged Hamiltonian term or shared environment"
+   ],
+   "references": [
+    "Nielsen & Chuang 2010, ch. 2, 8",
+    "Gorini, Kossakowski & Sudarshan 1976; Lindblad 1976",
+    "Davies & Lewis 1970 (instruments)"
+   ]
+  },
+  "scenario": "base",
+  "nonlocal_elements": [],
+  "basis_catalog": [
+   "X",
+   "Y",
+   "Z"
+  ],
+  "keys": {
+   "key_seed": 5130,
+   "names": [
+    "K0",
+    "K1"
+   ],
+   "length": 64,
+   "balance": [
+    0,
+    0
+   ],
+   "cross_correlation": 0.0625,
+   "sha256": "0619d1be803503acd8d07f9ef9150eb8e5089925ee01f62b27768153d4b3c866",
+   "domain": "holo_quant/qhkc/binary-key/v1"
+  },
+  "t_bob": 2.0
+ },
+ "arrays": {
+  "bob/slot": {
+   "dtype": "int32",
+   "shape": [
+    400,
+    256
+   ],
+   "sha256": "5f5327d777843e8d1683af21be253d4dcf784f019319a0c92e60e1b14f452321"
+  },
+  "bob/basis": {
+   "dtype": "uint8",
+   "shape": [
+    400,
+    256
+   ],
+   "sha256": "cdccaab3d96771f91ac0079bff6b95015fe3c889ec14b5219c0d4311708960a2"
+  },
+  "bob/outcome": {
+   "dtype": "int8",
+   "shape": [
+    400,
+    256
+   ],
+   "sha256": "21e883a4e48c92d6af5a4f1de9e63e997f4184897eddb1ff3dfb0da072b45b24"
+  },
+  "alice_hidden/action_plus": {
+   "dtype": "uint8",
+   "shape": [
+    400,
+    256
+   ],
+   "sha256": "70b98e5f0185e7d22167499b6e7a8ab7c305e547dfc051d61e24951712c42069"
+  },
+  "alice_hidden/joint_index": {
+   "dtype": "int32",
+   "shape": [
+    400,
+    256
+   ],
+   "sha256": "fffac4c94500f966797ca79c3093dad7c78788c3be826fa7ff28820654b693f8"
+  },
+  "truth/symbol": {
+   "dtype": "uint8",
+   "shape": [
+    400
+   ],
+   "sha256": "db3086907751ab81c5316b19f937a1759e3d0111e73e78284dd5a1ea23e2a98e"
+  }
+ },
+ "npz_sha256": "189267325d55af1a4e98e4a9f6149bf128f9f00b0b391c49c096884687eaaa97"
+}

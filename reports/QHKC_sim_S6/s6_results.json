@@ -1,0 +1,365 @@
+{
+ "meta": {
+  "config": "configs/qhkc_sim_s6.json",
+  "config_sha256": "88a3f67b08e3a69cf5eb4f072618cdfe1d27b41c6a9431ad87aeae62043c6821",
+  "git_commit": "5c10550",
+  "elapsed_s": 9.39876914024353,
+  "python": "3.13.5",
+  "numpy": "2.2.6",
+  "platform": "Windows-10-10.0.19045-SP0"
+ },
+ "predictions": [
+  {
+   "id": "V1",
+   "statement": "Every exported package reads back bit-identically (all array checksums and the file checksum verify) and a Bob-side read returns only the bob group.",
+   "passed": true,
+   "values": {
+    "packages": 21,
+    "roundtrip_ok": true,
+    "bob_only_reads": true
+   }
+  },
+  {
+   "id": "V2",
+   "statement": "One-way: the exact slot laws recomputed after all Vectron analyses are bit-identical (SHA-256) to those computed before the export.",
+   "passed": true,
+   "values": {
+    "identical": true
+   }
+  },
+  {
+   "id": "V3",
+   "statement": "Vectron analysis (phase-only binding) of Bob's records: in the three local conditions the pooled AUC is chance-equivalent (TOST +-0.05) and not Holm-significant at 0.05; in the positive control |AUC - 0.5| > 0.2 (sign not predicted).",
+   "passed": true,
+   "values": {
+    "local_auc": [
+     0.51986,
+     0.496618,
+     0.496791
+    ],
+    "local_min_holm_p": 0.372200258557395,
+    "positive_auc": [
+     0.107616
+    ]
+   }
+  },
+  {
+   "id": "V4",
+   "statement": "The Vectron score agrees with the v1 matched filter: |AUC_Vectron - AUC_MF| <= 0.03 pooled, in every condition.",
+   "passed": true,
+   "values": {
+    "max_abs_auc_difference": 0.006500000000000006
+   }
+  }
+ ],
+ "results": {
+  "fingerprints_before": {
+   "phi_plus__measure_z_vs_measure_x": "ccff4d0e3fc6dbd8465a56507ef1e39b15f799f59bebc3f77efedc26f9092a3f",
+   "partial__pulse_pi2_y_cosine_vs_idle": "7e220a33906abf2602bf43f28873110842b0ef423be609f3f0e4805b2a20f002",
+   "partial__local_mode_coupling_vs_idle": "a4429624686371d99e5ccfb09fe50653919394cd76bc1e6929e8602cbb0039a0",
+   "partial__pulse_pi_x_square_vs_idle__coupling_xy": "851610d3dedf23f2a30d5f0586663299bc0d6573816f24149cb820ecea837acc"
+  },
+  "fingerprints_after": {
+   "phi_plus__measure_z_vs_measure_x": "ccff4d0e3fc6dbd8465a56507ef1e39b15f799f59bebc3f77efedc26f9092a3f",
+   "partial__pulse_pi2_y_cosine_vs_idle": "7e220a33906abf2602bf43f28873110842b0ef423be609f3f0e4805b2a20f002",
+   "partial__local_mode_coupling_vs_idle": "a4429624686371d99e5ccfb09fe50653919394cd76bc1e6929e8602cbb0039a0",
+   "partial__pulse_pi_x_square_vs_idle__coupling_xy": "851610d3dedf23f2a30d5f0586663299bc0d6573816f24149cb820ecea837acc"
+  },
+  "roundtrip_ok": true,
+  "analysis": {
+   "conditions": {
+    "phi_plus__measure_z_vs_measure_x": {
+     "condition": {
+      "state": "phi_plus",
+      "plus": "measure_z",
+      "minus": "measure_x"
+     },
+     "positive_control": false,
+     "vectron": {
+      "auc": 0.51986,
+      "ci95": [
+       0.494574584744647,
+       0.545145415255353
+      ],
+      "p_two_sided": 0.124066752852465,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": true,
+      "delta": 0.05
+     },
+     "mf": {
+      "auc": 0.518759,
+      "ci95": [
+       0.4934709537132248,
+       0.5440470462867751
+      ],
+      "p_two_sided": 0.1457054008859262,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": true,
+      "delta": 0.05
+     },
+     "per_seed": [
+      {
+       "seed": 5150,
+       "vectron": 0.53065,
+       "mf": 0.5376875
+      },
+      {
+       "seed": 5151,
+       "vectron": 0.56925,
+       "mf": 0.5614125
+      },
+      {
+       "seed": 5152,
+       "vectron": 0.502175,
+       "mf": 0.499125
+      },
+      {
+       "seed": 5153,
+       "vectron": 0.48655,
+       "mf": 0.4787
+      },
+      {
+       "seed": 5154,
+       "vectron": 0.5087,
+       "mf": 0.5155625
+      }
+     ],
+     "score_correlation": 0.9767483123765136
+    },
+    "partial__pulse_pi2_y_cosine_vs_idle": {
+     "condition": {
+      "state": "partial",
+      "plus": "pulse_pi2_y_cosine",
+      "minus": "idle"
+     },
+     "positive_control": false,
+     "vectron": {
+      "auc": 0.496618,
+      "ci95": [
+       0.4713088911807929,
+       0.5219271088192071
+      ],
+      "p_two_sided": 0.7934259823306651,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": true,
+      "delta": 0.05
+     },
+     "mf": {
+      "auc": 0.491439,
+      "ci95": [
+       0.4661337170605119,
+       0.5167442829394882
+      ],
+      "p_two_sided": 0.5067004216317053,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": true,
+      "delta": 0.05
+     },
+     "per_seed": [
+      {
+       "seed": 5150,
+       "vectron": 0.5102,
+       "mf": 0.5076875
+      },
+      {
+       "seed": 5151,
+       "vectron": 0.4961,
+       "mf": 0.48805
+      },
+      {
+       "seed": 5152,
+       "vectron": 0.435525,
+       "mf": 0.4341
+      },
+      {
+       "seed": 5153,
+       "vectron": 0.5261,
+       "mf": 0.5064625
+      },
+      {
+       "seed": 5154,
+       "vectron": 0.51635,
+       "mf": 0.5169
+      }
+     ],
+     "score_correlation": 0.9747489777666766
+    },
+    "partial__local_mode_coupling_vs_idle": {
+     "condition": {
+      "state": "partial",
+      "plus": "local_mode_coupling",
+      "minus": "idle"
+     },
+     "positive_control": false,
+     "vectron": {
+      "auc": 0.496791,
+      "ci95": [
+       0.4714818206540841,
+       0.5221001793459159
+      ],
+      "p_two_sided": 0.8037729201211975,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": true,
+      "delta": 0.05
+     },
+     "mf": {
+      "auc": 0.498006,
+      "ci95": [
+       0.47269642964716824,
+       0.5233155703528318
+      ],
+      "p_two_sided": 0.8771142446935059,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": true,
+      "delta": 0.05
+     },
+     "per_seed": [
+      {
+       "seed": 5150,
+       "vectron": 0.51205,
+       "mf": 0.5121625
+      },
+      {
+       "seed": 5151,
+       "vectron": 0.547925,
+       "mf": 0.55195
+      },
+      {
+       "seed": 5152,
+       "vectron": 0.495375,
+       "mf": 0.4861875
+      },
+      {
+       "seed": 5153,
+       "vectron": 0.471625,
+       "mf": 0.4764875
+      },
+      {
+       "seed": 5154,
+       "vectron": 0.4577,
+       "mf": 0.4641625
+      }
+     ],
+     "score_correlation": 0.9740987306200118
+    },
+    "partial__pulse_pi_x_square_vs_idle__coupling_xy": {
+     "condition": {
+      "state": "partial",
+      "plus": "pulse_pi_x_square",
+      "minus": "idle",
+      "coupling": "xy",
+      "positive_control": true
+     },
+     "positive_control": true,
+     "vectron": {
+      "auc": 0.107616,
+      "ci95": [
+       0.09312539405385312,
+       0.12210660594614689
+      ],
+      "p_two_sided": 8.333713463940358e-203,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": false,
+      "delta": 0.05
+     },
+     "mf": {
+      "auc": 0.101116,
+      "ci95": [
+       0.08706238821976357,
+       0.11516961178023642
+      ],
+      "p_two_sided": 7.489245302051349e-210,
+      "n": [
+       1000,
+       1000
+      ],
+      "null_se": 0.012913171570144958,
+      "chance_equivalent": false,
+      "delta": 0.05
+     },
+     "per_seed": [
+      {
+       "seed": 5150,
+       "vectron": 0.118175,
+       "mf": 0.119725
+      },
+      {
+       "seed": 5151,
+       "vectron": 0.14025,
+       "mf": 0.1323875
+      },
+      {
+       "seed": 5152,
+       "vectron": 0.093775,
+       "mf": 0.0867625
+      },
+      {
+       "seed": 5153,
+       "vectron": 0.0869,
+       "mf": 0.0756125
+      },
+      {
+       "seed": 5154,
+       "vectron": 0.0967,
+       "mf": 0.0896625
+      }
+     ],
+     "score_correlation": 0.9854269286038614
+    }
+   },
+   "bob_only_reads": true,
+   "n_packages": 20
+  },
+  "packages": [
+   "packages/phi_plus__measure_z_vs_measure_x__s5150.npz",
+   "packages/phi_plus__measure_z_vs_measure_x__s5151.npz",
+   "packages/phi_plus__measure_z_vs_measure_x__s5152.npz",
+   "packages/phi_plus__measure_z_vs_measure_x__s5153.npz",
+   "packages/phi_plus__measure_z_vs_measure_x__s5154.npz",
+   "packages/partial__pulse_pi2_y_cosine_vs_idle__s5150.npz",
+   "packages/partial__pulse_pi2_y_cosine_vs_idle__s5151.npz",
+   "packages/partial__pulse_pi2_y_cosine_vs_idle__s5152.npz",
+   "packages/partial__pulse_pi2_y_cosine_vs_idle__s5153.npz",
+   "packages/partial__pulse_pi2_y_cosine_vs_idle__s5154.npz",
+   "packages/partial__local_mode_coupling_vs_idle__s5150.npz",
+   "packages/partial__local_mode_coupling_vs_idle__s5151.npz",
+   "packages/partial__local_mode_coupling_vs_idle__s5152.npz",
+   "packages/partial__local_mode_coupling_vs_idle__s5153.npz",
+   "packages/partial__local_mode_coupling_vs_idle__s5154.npz",
+   "packages/partial__pulse_pi_x_square_vs_idle__coupling_xy__s5150.npz",
+   "packages/partial__pulse_pi_x_square_vs_idle__coupling_xy__s5151.npz",
+   "packages/partial__pulse_pi_x_square_vs_idle__coupling_xy__s5152.npz",
+   "packages/partial__pulse_pi_x_square_vs_idle__coupling_xy__s5153.npz",
+   "packages/partial__pulse_pi_x_square_vs_idle__coupling_xy__s5154.npz",
+   "packages/series_phi_plus_noisy.npz"
+  ]
+ }
+}

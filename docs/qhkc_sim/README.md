@@ -26,13 +26,14 @@
 | [FORMALISMS.md](FORMALISMS.md) | матрица плотности, каналы, открытые системы, процесс-тензор, GPT, Бом / GRW / CSL, нелинейная КМ, физические каналы; сводная таблица «линейность / отличие от КМ / сигнал / предпосылка» |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | принципы, соглашения, модули и интерфейсы, уравнения в коде с источниками, план Alice → Bob, интерфейс альтернативных моделей, Vectron, производительность |
 | [PLAN.md](PLAN.md) | этапы S0–S7 и их статус |
+| [FINAL_REPORT.md](FINAL_REPORT.md) | **итоговый отчёт**: главный результат, где что из §10, эффекты по моделям, гипотезы, непроверяемые без лаборатории |
 | [REFERENCES.md](REFERENCES.md) | первоисточники |
 
-## Состояние: S0–S4 выполнены
+## Состояние: S0–S4, S6, S7 выполнены (S5 не потребовался)
 
 ```bash
 python -m pytest tests/test_qhkc_sim_core.py tests/test_qhkc_sim_dynamics.py tests/test_qhkc_sim_s3.py \
-    tests/test_qhkc_sim_models.py
+    tests/test_qhkc_sim_models.py tests/test_qhkc_sim_export.py      # 73 теста
 ```
 
 Что реализовано:
@@ -72,6 +73,12 @@ python -m pytest tests/test_qhkc_sim_core.py tests/test_qhkc_sim_dynamics.py tes
   - `ModelComparator`.
 
   Результаты — [reports/QHKC_sim_S4/README.md](../../reports/QHKC_sim_S4/README.md).
+- **S6, экспорт для Vectron:**
+  - пакеты с группами `bob/`, `alice_hidden/`, `truth/`, `series/` и контрольными суммами;
+  - анализ Vectron только по группе Боба;
+  - однонаправленность проверена тестами и пересчётом законов.
+
+  Результаты — [reports/QHKC_sim_S6/README.md](../../reports/QHKC_sim_S6/README.md).
 
 ## Что проверено (тесты; это проверки модели, а не эксперименты)
 
@@ -92,9 +99,6 @@ python -m pytest tests/test_qhkc_sim_core.py tests/test_qhkc_sim_dynamics.py tes
 | локальные операции Алисы (каналы, инструменты, импульсы с расстройкой, измерения) при раздельных окружениях | ρ_B и закон исходов Боба не меняются (10⁻¹²), хотя ρ_AB меняется (D > 0.3) — **вычислено, не задано** |
 | физические каналы (обмен ZZ / XY, общая мода) | ρ_B зависит от действий Алисы (D > 10⁻²), **и при произведении состояний** — это канал, а не запутанность; сценарий помечает их как нелокальные |
 
-## Следующие этапы
+## Итог
 
-- **S6** — экспорт для Vectron (только анализ, без обратной связи).
-- **S7** — итоговый отчёт: какие эффекты исследуемы в какой модели; гипотезы, непроверяемые без лаборатории.
-
-Подробности — [PLAN.md](PLAN.md).
+См. [FINAL_REPORT.md](FINAL_REPORT.md).
