@@ -30,6 +30,10 @@
 - W. K. Wootters. Entanglement of formation of an arbitrary state of two qubits. *Phys. Rev. Lett.* **80**, 2245 (1998).
 - A. Peres. Separability criterion for density matrices. *Phys. Rev. Lett.* **77**, 1413 (1996).
 - G. Vidal, R. F. Werner. Computable measure of entanglement. *Phys. Rev. A* **65**, 032314 (2002).
+- А. С. Холево. Некоторые оценки для количества информации, передаваемого квантовым каналом связи.
+  *Пробл. передачи информ.* **9**(3), 3 (1973) (граница Холево, используется в S3).
+- E. Schrödinger. Probability relations between separated systems. *Proc. Camb. Phil. Soc.* **32**, 446 (1936)
+  (steering: условные состояния Боба при исходе Алисы).
 
 ## No-signalling
 
