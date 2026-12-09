@@ -51,8 +51,84 @@ class Scenario:
         return self.initial.space
 
     def nonlocal_elements(self) -> list[str]:
-        """Physical channels between parties present in the model (couplings, shared environments)."""
-        return [c.label for c in self.couplings] + [e.label for e in self.environments if e.shared]
+        """Physical channels between parties present in the model: labelled couplings and shared
+        environments, plus every OTHER multi-subsystem term that connects different parties'
+        subsystems (found from the dynamics by ``party_connections``; audit 2026-12 -- before it,
+        an A-B term placed in ``hamiltonian`` / ``dissipators`` would not have been flagged)."""
+        labelled = [c.label for c in self.couplings] + [e.label for e in self.environments if e.shared]
+        # parties connected through UNLABELLED terms alone (local environments next to a labelled coupling
+        # are not reported: they connect nothing by themselves)
+        extra = [f"unlabelled:{src}" for conn in self.party_connections(labelled=False) for src in conn["via"]]
+        return labelled + sorted(set(extra))
+
+    def physical_links(self) -> list[tuple[str, tuple[str, ...]]]:
+        """(source, subsystems) of every term of the dynamics acting on more than one subsystem."""
+        out = []
+
+        def add(src, on):
+            names = as_names(on)
+            if len(set(names)) > 1:
+                out.append((src, tuple(names)))
+
+        for i, t in enumerate(self.hamiltonian):
+            add(f"hamiltonian[{i}]" + (f":{t[4]}" if len(t) > 4 else ""), t[2])
+        for i, d in enumerate(self.dissipators):
+            add(f"dissipator[{i}]", d[2])
+        for c in self.couplings:
+            for t in c.terms:
+                add(f"coupling:{c.label}", t[2])
+        for e in self.environments:
+            src = f"shared_environment:{e.label}" if e.shared else f"environment:{e.label}"
+            for t in e.terms:
+                add(src, t[2])
+            for d in e.dissipators:
+                add(src, d[2])
+        for p in self.protocols:                      # local by check_locality; listed for completeness
+            for t in list(p.hamiltonian) + list(p.dissipators):
+                add(f"protocol:{p.party}", t[2])
+            for pulse, on in p.pulses:
+                add(f"protocol:{p.party}", on)
+        return out
+
+    def party_connections(self, labelled: bool = True) -> list[dict]:
+        """Connected components of the interaction graph (subsystems = nodes, multi-subsystem terms
+        = edges) that contain subsystems of two or more parties. Entanglement of the initial state
+        is NOT an edge: only dynamics can carry a signal. ``labelled=False``: ignore the labelled
+        couplings and shared environments (finds paths made of unlabelled terms only)."""
+        parent: dict[str, str] = {n: n for n in self.space.names}
+
+        def find(x):
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+
+        links = self.physical_links()
+        if not labelled:
+            links = [(src, on) for src, on in links if not src.startswith(("coupling:", "shared_environment:"))]
+        for _, on in links:
+            for n in on[1:]:
+                parent[find(n)] = find(on[0])
+        owner = {s: p.party for p in self.protocols for s in p.subsystems}
+        comps: dict[str, dict] = {}
+        for n in self.space.names:
+            comps.setdefault(find(n), {"subsystems": [], "parties": set(), "via": set()})
+            comps[find(n)]["subsystems"].append(n)
+            if n in owner:
+                comps[find(n)]["parties"].add(owner[n])
+        for src, on in links:
+            comps[find(on[0])]["via"].add(src)
+        return [{"subsystems": c["subsystems"], "parties": sorted(c["parties"]), "via": sorted(c["via"])}
+                for c in comps.values() if len(c["parties"]) > 1]
+
+    def channels(self):
+        """Category-2 channels (``categories.Channel``) found from the dynamics."""
+        from .categories import PHYSICAL_INTERACTION, Channel
+
+        return [Channel("physical_interaction", "A<->B" if len(c["parties"]) == 2 else "<->".join(c["parties"]),
+                        f"multi-subsystem terms connecting {c['subsystems']}: {', '.join(c['via'])}",
+                        "evolution:Scenario.party_connections", PHYSICAL_INTERACTION)
+                for c in self.party_connections()]
 
     def hamiltonian_operator(self) -> Hamiltonian:
         h = Hamiltonian(self.space)

@@ -24,6 +24,21 @@ What "rho_S" is must be postulated -- this is where the physics differs:
 Everything else is standard QM (GKSL between events, instruments at events). The executor is the
 standard outcome tree with Lie–Trotter splitting: linear propagation for h <= max_step, then the
 nonlinear rotation for h.
+
+Audit (2026-12) -- what carries the signal of the "branchwise" rule and how it is classified:
+* In ``_rotate`` the rotation of Bob's qubit in each branch is computed from that branch's
+  conditional state; the branches are created by ALICE's instrument (``branches``, event loop).
+  So Alice's choice of basis enters Bob's evolution through the branch decomposition -- a
+  postulated remote state reduction (Alice's measurement instantaneously sets the state that
+  Bob's local nonlinear law reads). This is an explicit nonlocal mechanism of the model, declared
+  in ``channels`` (category 3, ``categories.EXPLICIT_CHANNEL``), not a property of entanglement.
+* The result depends on how the ensemble is split into branches: Alice's measurement (two branches)
+  and the same measurement without a record (one branch, the identical non-selective channel, the
+  identical rho_AB) give different Bob statistics. Linear QM gives the same for both. Checked in
+  the audit study and in tests.
+* The signal is the property of THIS nonlinear law combined with THIS branch rule; it is not a
+  universal consequence of nonlinear quantum mechanics (the "reduced" rule of the same law gives
+  none).
 """
 from __future__ import annotations
 
@@ -32,6 +47,7 @@ from typing import Sequence
 import numpy as np
 from scipy.linalg import expm
 
+from ..categories import EXPLICIT_CHANNEL, Channel
 from ..evolution import Branch, Scenario, _finalize, _timeline
 from ..operators import pauli_vector
 from ..state import DensityMatrix
@@ -61,6 +77,14 @@ class NonlinearQM(PhysicalModel):
              "(Polchinski-type)"),
             "otherwise standard quantum mechanics",
         )
+        self.channels = (
+            (Channel("remote_state_reduction", "A->B (any party -> the nonlinear system)",
+                     "Bob's nonlinear rotation in each branch is computed from the branch-conditional state "
+                     "created by the other party's instrument: the other party's basis choice enters Bob's "
+                     "evolution through the branch decomposition (postulated instantaneous state reduction)",
+                     "qhkc_sim.models.nonlinear:NonlinearQM._rotate (branchwise loop) + NonlinearQM.branches "
+                     "(event loop)", EXPLICIT_CHANNEL),)
+            if rule == "branchwise" else ())
 
     def _rotate(self, vecs: list[np.ndarray], space, h: float) -> list[np.ndarray]:
         d = space.dim

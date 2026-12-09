@@ -83,7 +83,7 @@ def export_streams(cfg: dict, out: Path) -> tuple[list[Path], dict]:
             rb, rs = stream(seed, "bob", name), stream(seed, "source", name)
             slot, basis, outcome, action, index = [], [], [], [], []
             for y in symbols:
-                v, audit = keyed_series(laws, protocol.keys, int(y), e6["n_slots"], rb, rs)
+                v, audit = keyed_series(laws, protocol.keys, int(y), e6["n_slots"], rb, rs, sampler="joint_v1")
                 slot.append(v.slot)
                 basis.append(v.basis)
                 outcome.append(v.outcome)

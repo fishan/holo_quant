@@ -15,6 +15,11 @@ polytope (convex hull of the 16 deterministic strategies). CHSH = E00 + E01 + E1
 ``local_decomposition`` tests membership of the local polytope by a linear programme: is p a convex
 combination of the 16 deterministic boxes? ``signalling_box`` is a labelled control: Bob's outcome
 copies Alice's setting.
+
+Audit (2026-12): violating a Bell inequality and signalling are DIFFERENT properties and are
+reported separately (``describe``: ``bell_violation`` and ``signalling``). The PR box violates CHSH
+maximally and does not signal; a box can signal without violating CHSH. A Bell violation is never
+evidence of information transfer. ``signalling_box`` is category 3 (explicit channel by definition).
 """
 from __future__ import annotations
 
@@ -33,6 +38,7 @@ class Box:
     p: np.ndarray            # p[a, b, x, y]
     name: str = "box"
     premises: tuple[str, ...] = ()
+    channels: tuple = ()             # categories.Channel declared by the box's definition (audit 2026-12)
 
     def __post_init__(self) -> None:
         p = np.asarray(self.p, dtype=float)
@@ -75,9 +81,12 @@ class Box:
         return local_decomposition(self, tol) is not None
 
     def describe(self) -> dict:
+        from ..categories import category_of
+
         return {"name": self.name, "chsh": self.chsh(), "signalling_a_to_b": self.signalling_a_to_b(),
                 "signalling_b_to_a": self.signalling_b_to_a(), "local": self.is_local(),
-                "premises": list(self.premises)}
+                "bell_violation": abs(self.chsh()) > 2 + 1e-9, "premises": list(self.premises),
+                "category": category_of(self.channels), "channels": [c.describe() for c in self.channels]}
 
 
 def deterministic_boxes() -> list[np.ndarray]:
@@ -114,7 +123,8 @@ def pr_box(name: str = "PR") -> Box:
 
 def mixture(boxes, weights, name: str = "mixture") -> Box:
     p = sum(w * b.p for b, w in zip(boxes, weights))
-    return Box(p, name)
+    chans = tuple(dict.fromkeys(c for b, w in zip(boxes, weights) if w > 0 for c in b.channels))
+    return Box(p, name, (), chans)
 
 
 def white_noise(name: str = "white noise") -> Box:
@@ -148,4 +158,8 @@ def signalling_box(strength: float = 1.0, name: str = "signalling (labelled cont
     for a, b, x, y in itertools.product((0, 1), repeat=4):
         pb = q * (1.0 if b == x else 0.0) + (1 - q) * 0.5
         p[a, b, x, y] = 0.5 * pb
-    return Box(p, name, ("Bob's outcome depends on Alice's setting: a signalling channel, put in by hand",))
+    from ..categories import EXPLICIT_CHANNEL, Channel
+
+    ch = Channel("box_definition", "A->B", "Bob's outcome copies Alice's setting x with probability `strength` "
+                 "(written into p(a, b | x, y) by hand)", "qhkc_sim.models.gpt:signalling_box", EXPLICIT_CHANNEL)
+    return Box(p, name, ("Bob's outcome depends on Alice's setting: a signalling channel, put in by hand",), (ch,))

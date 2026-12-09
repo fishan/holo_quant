@@ -80,12 +80,16 @@ def test_nonlinear_rules_differ_only_where_the_premise_differs():
         NonlinearQM(0.1, rule="other")
 
 
-def test_nonlinear_model_in_the_analyser_is_flagged_as_unexplained_signal():
+def test_nonlinear_branchwise_signal_is_attributed_to_the_model_channel():
+    # audit 2026-12: the branchwise rule postulates remote state reduction (category 3); it used to be
+    # classified as "observer_changed_WITHOUT_flagged_channel", which hid where the signal comes from
     acts = {"idle": Protocol("A", ("A",)),
             "m45": Protocol("A", ("A",), operations=[(0.2, pauli_measurement((1, 0, 1)), "A", "m")]),
             "mz": Protocol("A", ("A",), operations=[(0.2, pauli_measurement("z"), "A", "m")])}
     res = AliceBobStudy(_pair(), acts, reference="idle", times=[0.0, 1.0, 2.0], model=NonlinearQM(0.4)).analyze()
-    assert res["actions"]["m45"]["classification"]["category"] == "observer_changed_WITHOUT_flagged_channel"
+    c = res["actions"]["m45"]["classification"]
+    assert c["category"] == "observer_changed_via_model_channel" and c["experiment_category"] == 3
+    assert c["model_channels"][0]["kind"] == "remote_state_reduction"
     assert res["actions"]["mz"]["classification"]["category"] == "joint_only"
     assert max(res["holevo_over_actions"]) > 1e-3
 
@@ -151,7 +155,8 @@ def test_comparator_boxes_and_states():
     acts = {"idle": Protocol("A", ("A",)), "m": Protocol("A", ("A",), operations=[(0.1, pauli_measurement((1, 0, 1)), "A", "m")])}
     res = compare_states(_pair(), acts, "idle", [0.0, 1.0], {"std": StandardQM(), "nl": NonlinearQM(0.3)})
     assert res["std"]["actions"]["m"]["category"] == "joint_only"
-    assert res["nl"]["actions"]["m"]["category"] == "observer_changed_WITHOUT_flagged_channel"
+    assert res["nl"]["actions"]["m"]["category"] == "observer_changed_via_model_channel"
+    assert res["nl"]["category"] == 3 and res["std"]["category"] == 1
 
 
 def test_s4_config_and_guards(tmp_path):

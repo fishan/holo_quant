@@ -241,7 +241,11 @@ def evaluate(cfg: dict, R: dict) -> list[dict]:
         lin = max(a["max"]["d_bob"] for k in ("standard", "collapse", "nonlinear_reduced") for a in M[k]["actions"].values())
         cats = {a["category"] for k in ("standard", "collapse", "nonlinear_reduced") for a in M[k]["actions"].values()}
         nb = M["nonlinear_branchwise"]["actions"]
-        sig = sorted(n for n, a in nb.items() if a["category"] == "observer_changed_WITHOUT_flagged_channel")
+        # audit 2026-12: the branchwise model now declares its channel, so its signalling actions are classified
+        # "observer_changed_via_model_channel" (the run at 4a22c7e called them "..._WITHOUT_flagged_channel");
+        # the substance of Q4 (which actions change Bob's state) is unchanged
+        sig = sorted(n for n, a in nb.items() if a["category"] in ("observer_changed_WITHOUT_flagged_channel",
+                                                                    "observer_changed_via_model_channel"))
         rest = max(a["max"]["d_bob"] for n, a in nb.items() if n not in sig) if len(sig) < len(nb) else 0.0
         v = {"linear_models_max_d_bob": lin, "linear_models_categories": sorted(cats), "branchwise_signalling_actions": sig,
              "branchwise_signal_d_bob": {n: nb[n]["max"]["d_bob"] for n in sig}, "branchwise_others_max_d_bob": rest}

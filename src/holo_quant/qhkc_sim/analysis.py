@@ -219,6 +219,7 @@ class AliceBobStudy:
                  "visible_only_jointly": mx("record_info") > tol or mx("readout_tv") > tol,
                  "information_without_classical_channel": mx("d_observer") > tol}
         nonlocal_ = self.scenario.nonlocal_elements()
+        model_channels = [c.describe() for c in getattr(self.model, "channels", ())]
         if not flags["joint_state_changed"]:
             cat = "no_change"
         elif not flags["observer_state_changed"]:
@@ -227,13 +228,22 @@ class AliceBobStudy:
             cat = "observer_own_action"
         elif nonlocal_:
             cat = "observer_changed_via_flagged_channel"
+        elif model_channels:                         # audit 2026-12: a channel postulated by the model itself
+            cat = "observer_changed_via_model_channel"
         else:
             cat = "observer_changed_WITHOUT_flagged_channel"
         maxima = {k: mx(k) for k in ("d_full", "d_ab", "d_alice", "d_bob", "d_observer", "observer_tv_max",
                                       "readout_tv", "d_T", "d_chsh", "d_mi", "d_concurrence", "record_info",
                                       "steering", "steering_max", "record_holevo", "consistency")}
         return {"category": cat, "flags": flags, "max": maxima, "nonlocal_elements": nonlocal_,
+                "model_channels": model_channels, "experiment_category": self.experiment_category(),
                 "helstrom_max": 0.5 * (1 + maxima["d_observer"])}
+
+    def experiment_category(self) -> int:
+        """1 / 2 / 3 (``categories``): from the scenario's dynamics and the model's declared channels."""
+        from .categories import category_of
+
+        return category_of(list(self.scenario.channels()) + list(getattr(self.model, "channels", ())))
 
     def holevo_over_actions(self) -> list[float]:
         """chi of the observer's states over all actions (uniform prior), at every time."""
@@ -245,7 +255,8 @@ class AliceBobStudy:
         names = list(names or self.actions)
         out = {"label": self.label, "model": self.model.describe(), "acting": self.acting,
                "observer": self.observer, "reference": self.reference, "times": self.times, "tol": self.tol,
-               "nonlocal_elements": self.scenario.nonlocal_elements(), "catalog": list(self.catalog), "actions": {}}
+               "nonlocal_elements": self.scenario.nonlocal_elements(), "category": self.experiment_category(),
+               "catalog": list(self.catalog), "actions": {}}
         for n in names:
             rows = self.compare(n)
             out["actions"][n] = {"classification": self.classify(rows), "per_time": rows,

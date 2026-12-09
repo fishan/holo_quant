@@ -1,0 +1,31 @@
+{
+  "name": "qhkc_sim_audit",
+  "version": 1,
+  "status": "exploratory audit of S3, S4, S6 (no preregistration, no lock). Predictions and detection criteria written before the audit run; the analytic expectations follow from the code review in docs/qhkc_sim/AUDIT.md. Old results are not modified; reruns go to reports/QHKC_sim_audit/.",
+  "s3_config": "configs/qhkc_sim_s3.json",
+  "s4_config": "configs/qhkc_sim_s4.json",
+  "s6_config": "configs/qhkc_sim_s6.json",
+  "old_s6_packages": "reports/QHKC_sim_S6/packages",
+  "seeds": [5160, 5161, 5162, 5163, 5164, 5165, 5166, 5167, 5168, 5169],
+  "seeds_s6_rerun": [5160, 5161, 5162, 5163, 5164],
+  "seeds_e6_rerun": [5165, 5166, 5167, 5168, 5169],
+  "tol": 1e-9,
+  "physicality_tol": 1e-10,
+  "toner_bacon": {"deltas": [0.0, 0.2, 0.6, 1.0], "n_per_seed": 200000,
+                  "alice_axes": [[0, 0, 1], [1, 0, 0], [0.7071067811865476, 0, 0.7071067811865476], [0, 1, 0], [1, 1, 1]],
+                  "bob_axes": [[0, 0, 1], [1, 0, 0], [0.7071067811865476, 0, 0.7071067811865476]]},
+  "sampler_taint": {"n_series": 40},
+  "nonlinear_decomposition": {"epsilon": 0.3, "angle_deg": 45, "times": [0.0, 0.5, 1.0, 2.0]},
+  "detection": {"positive_control_min_abs_auc_shift": 0.2, "tost_delta": 0.05, "holm_alpha": 0.05,
+                "note": "two-sided: a positive control counts as detected when |AUC - 0.5| > 0.2, whatever the sign (defined before the audit run; S3 P9(b) used a one-sided criterion and stays failed)"},
+  "predictions": [
+    {"id": "AU1", "experiment": "inventory", "statement": "Every scenario family of S3 (E1-E6) and S6 has no unlabelled multi-subsystem term connecting the parties (graph check); category 1 for scenarios without couplings / shared modes, category 2 for every scenario with a coupling or a shared mode. Models: standard QM, collapse, nonlinear-reduced, Toner-Bacon with the bit cut, PR box, white noise, quantum box: category 1 (no channel declared); nonlinear-branchwise, Toner-Bacon with the bit, signalling box: category 3. Collapse dissipators act on single subsystems only."},
+    {"id": "AU2", "experiment": "physicality", "statement": "All 20 Alice actions: instrument effects sum to the identity within 1e-12, every branch is completely positive (Choi min eigenvalue >= -1e-12), every GKSL rate >= 0. For E1 (3 states x ideal/noisy x 20 actions) under standard QM and for the 14 S4 actions on phi_plus under collapse and both nonlinear rules: at every time the branch probabilities sum to 1 within 1e-10 and every conditional state is Hermitian, of trace 1, with min eigenvalue >= -1e-10."},
+    {"id": "AU3", "experiment": "Toner-Bacon taint", "statement": "With identical random streams, Bob's outputs for 5 different Alice axes are bit-for-bit identical when the bit is cut, for every delta (0, 0.2, 0.6, 1), so Bob's marginal does not depend on Alice's axis at all; with the bit they differ. With the bit: delta = 0 dependence within 6 SE, delta > 0 above 6 SE and growing (as in S4 Q7). Cut model: |CHSH| <= 2 + 6 x 4 SE (local)."},
+    {"id": "AU4", "experiment": "sampler taint", "statement": "For every S3-E6 and S6 condition, Bob's records generated for symbol 0 and symbol 1 from identical streams: with the bob_first sampler 0 differing slots in every condition without an A-B coupling and > 0 in the positive controls; with the old joint_v1 sampler > 0 differing slots in every local condition where Alice's action produces a record (measure_z vs measure_x, monitor vs idle) and 0 where neither action produces a record. bob_first joint counts agree with the exact joint law (min Holm-p > 0.01)."},
+    {"id": "AU5", "experiment": "seed oracle on the S6 v1 packages", "statement": "Using only a Bob-side read of the existing S6 packages (bob arrays + the manifest it returns) and public code/config: the series order (truth) is regenerated exactly from the manifest seed for all 20 keyed packages (Bob's basis series also replays exactly); the key attack (replaying the source uniforms) reaches AUC >= 0.99 in the measure_z vs measure_x condition and AUC = 0.5 exactly in the two local conditions without Alice records."},
+    {"id": "AU6", "experiment": "S6 rerun (export v2, bob_first)", "statement": "All packages read back with verified checksums; Bob-side reads return no hidden_meta and no seed; package file names carry no condition; slot laws bit-identical before / after the analysis. Vectron and MF: local conditions chance-equivalent (TOST +-0.05), min Holm-p > 0.05; positive control |AUC - 0.5| > 0.2 for both; |AUC_Vectron - AUC_MF| <= 0.03. Seed oracle on the new packages (given the hidden seeds): AUC = 0.5 exactly in every local condition."},
+    {"id": "AU7", "experiment": "S3 E6 rerun (bob_first)", "statement": "Local conditions (2 states x 5): mf_delta, kh_delta and marginal_mean pooled AUC chance-equivalent (TOST +-0.05) and min Holm-p > 0.05. Positive control (xy coupling): |AUC - 0.5| > 0.2 for mf_delta and kh_delta in both states (two-sided). MC goodness of fit min Holm-p > 0.01."},
+    {"id": "AU8", "experiment": "S4 reclassified", "statement": "(a) Nonlinear branchwise, phi_plus, eps 0.3, Alice along 45 deg at t = 0: the measurement (2 branches) changes Bob's state (d_bob at t = 1 equals |sin(pi/4) sin(2 eps cos(pi/4))| / 2 within 1e-9), the same projectors as a non-selective channel (1 branch, identical rho_AB within 1e-12) change nothing (<= 1e-12); standard QM and the reduced rule: <= 1e-12 for both. (b) Every category-1 model: no Bob-side change from Alice's choice (exact models <= 1e-10; Monte Carlo within 6 SE). (c) Every non-zero A -> B signalling found in S4 belongs to a category-3 model. (d) PR box violates CHSH (= 4) without signalling; the signalling box signals (= 1) without violating CHSH."}
+  ]
+}

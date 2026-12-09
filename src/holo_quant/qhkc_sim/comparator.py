@@ -29,7 +29,7 @@ def compare_states(scenario: Scenario, actions: Mapping[str, Protocol], referenc
     out = {}
     for key, model in models.items():
         res = AliceBobStudy(scenario, actions, reference=reference, times=times, model=model, **kw).analyze()
-        out[key] = {"model": model.describe(), "holevo_max": max(res["holevo_over_actions"]),
+        out[key] = {"model": model.describe(), "category": res.get("category"), "holevo_max": max(res["holevo_over_actions"]),
                     "actions": {n: {"category": a["classification"]["category"],
                                     "max": {k: a["classification"]["max"][k]
                                             for k in ("d_ab", "d_bob", "observer_tv_max", "record_info", "d_chsh")}}
@@ -51,7 +51,8 @@ def scenario_box(model: PhysicalModel, scenario: Scenario, alice_axes, bob_axes,
             keys, probs = joint_law(tree, [alice, bob])
             for (ra, rb), q in zip(keys, probs):
                 p[ra[0], rb[0], x, y] += q
-    return Box(p, name or model.name, tuple(model.premises))
+    chans = tuple(model.channels) + tuple(scenario.channels())        # model + scenario channels (audit 2026-12)
+    return Box(p, name or model.name, tuple(model.premises), chans)
 
 
 def compare_boxes(boxes: Mapping[str, tuple[Box, float]]) -> dict:

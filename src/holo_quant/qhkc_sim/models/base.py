@@ -9,7 +9,10 @@ Each model declares:
 * ``premises``  -- the physical assumptions it adds or changes (standard QM declares its own);
 * ``linear``    -- whether the state update is linear in the density matrix (no-signalling
                    theorems need linearity + tensor-product locality + Born rule);
-* ``references``-- where the equations come from.
+* ``references``-- where the equations come from;
+* ``channels``  -- every mechanism of the model (beyond the scenario's own dynamics) by which one
+                   party's choice can reach another party's results (``categories.Channel``);
+                   empty for models that add none. ``category`` follows from it (audit 2026-12).
 """
 from __future__ import annotations
 
@@ -24,6 +27,13 @@ class PhysicalModel(ABC):
     premises: tuple[str, ...] = ()
     linear: bool = True
     references: tuple[str, ...] = ()
+    channels: tuple = ()
+
+    @property
+    def category(self) -> int:
+        from ..categories import category_of
+
+        return category_of(self.channels)
 
     @abstractmethod
     def branches(self, scenario: Scenario, times: Sequence[float], *, max_step: float = 1e-2) -> list[list[Branch]]:
@@ -31,4 +41,5 @@ class PhysicalModel(ABC):
 
     def describe(self) -> dict:
         return {"name": self.name, "linear": self.linear, "premises": list(self.premises),
-                "references": list(self.references)}
+                "references": list(self.references), "category": self.category,
+                "channels": [c.describe() for c in self.channels]}

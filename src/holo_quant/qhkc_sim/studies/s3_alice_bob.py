@@ -489,7 +489,8 @@ def e6(cfg: dict) -> dict:
                 rb, rs = stream(seed, "bob", *tag), stream(seed, "source", *tag)
                 views = []
                 for y in symbols:
-                    v, audit = keyed_series(laws, protocol.keys, int(y), c["n_slots"], rb, rs)
+                    v, audit = keyed_series(laws, protocol.keys, int(y), c["n_slots"], rb, rs,
+                                            sampler=c.get("sampler", "joint_v1"))   # S3 run used joint_v1
                     views.append(v)
                     for k in ("plus", "minus"):
                         for b in range(3):

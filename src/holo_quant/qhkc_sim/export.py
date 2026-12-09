@@ -9,7 +9,15 @@ A package is a set of named arrays in three groups plus a JSON manifest:
     series/*       optional time series of the model (rho_B Bloch vector, correlation tensor, ...).
 
 The manifest holds the model's description and premises, the scenario metadata, the SHA-256 of
-every array, and the package format. The simulator never imports this module's consumers and
+every array, and the package format.
+
+Format v2 (audit 2026-12): the metadata are split into ``meta`` (public: what Bob may know -- the
+agreed keys, basis catalogue, timing, model description) and ``hidden_meta`` (seeds, the
+condition with Alice's action names and control flags, ...). A read that does not request
+``alice_hidden`` or ``truth`` gets the manifest WITHOUT ``hidden_meta``. In format v1 (S6 run at
+057abe6) everything was in ``meta`` and was returned to Bob-side reads -- including the seed, from
+which the series order (truth) and the source uniforms can be regenerated (docs/qhkc_sim/AUDIT.md).
+v1 packages remain readable; their Bob-side manifests are marked ``legacy_meta_not_separated``. The simulator never imports this module's consumers and
 nothing here imports an analysis engine: analysis results cannot flow back into the physics
 (checked by tests: physics modules import neither ``export`` nor ``holographic``).
 """
@@ -24,7 +32,9 @@ from typing import Mapping
 import numpy as np
 
 FORMAT = "holo_quant/qhkc_sim/export/v1"
+FORMAT_V2 = "holo_quant/qhkc_sim/export/v2"
 GROUPS = ("bob", "alice_hidden", "truth", "series")
+HIDDEN_READERS = ("alice_hidden", "truth")      # groups whose readers may see hidden_meta
 
 
 def _sha(a: np.ndarray) -> str:
@@ -35,8 +45,9 @@ def _sha(a: np.ndarray) -> str:
     return h.hexdigest()
 
 
-def make_package(arrays: Mapping[str, np.ndarray], meta: Mapping) -> dict:
-    """``arrays``: {"group/name": array}; every group must be one of GROUPS."""
+def make_package(arrays: Mapping[str, np.ndarray], meta: Mapping, hidden_meta: Mapping | None = None) -> dict:
+    """``arrays``: {"group/name": array}; every group must be one of GROUPS. With ``hidden_meta``
+    the package is format v2 (public / hidden metadata separated); without it, format v1."""
     out = {}
     for key, a in arrays.items():
         group = key.split("/", 1)[0]
@@ -47,8 +58,11 @@ def make_package(arrays: Mapping[str, np.ndarray], meta: Mapping) -> dict:
             raise ValueError(f"{key}: object arrays are not exportable")
         arr.setflags(write=False)
         out[key] = arr
-    manifest = {"format": FORMAT, "meta": json.loads(json.dumps(dict(meta), default=str)),
+    manifest = {"format": FORMAT if hidden_meta is None else FORMAT_V2,
+                "meta": json.loads(json.dumps(dict(meta), default=str)),
                 "arrays": {k: {"dtype": str(v.dtype), "shape": list(v.shape), "sha256": _sha(v)} for k, v in out.items()}}
+    if hidden_meta is not None:
+        manifest["hidden_meta"] = json.loads(json.dumps(dict(hidden_meta), default=str))
     return {"arrays": out, "manifest": manifest}
 
 
@@ -73,7 +87,7 @@ def read_package(path, groups=GROUPS) -> dict:
     base = Path(path)
     npz, js = base.with_suffix(".npz"), base.with_suffix(".json")
     manifest = json.loads(js.read_text(encoding="utf-8"))
-    if manifest.get("format") != FORMAT:
+    if manifest.get("format") not in (FORMAT, FORMAT_V2):
         raise ValueError("unknown package format")
     raw = npz.read_bytes()
     if hashlib.sha256(raw).hexdigest() != manifest["npz_sha256"]:
@@ -89,4 +103,9 @@ def read_package(path, groups=GROUPS) -> dict:
                 raise ValueError(f"{key}: checksum mismatch")
             a.setflags(write=False)
             arrays[key] = a
+    if not set(groups) & set(HIDDEN_READERS):
+        if manifest["format"] == FORMAT_V2:
+            manifest = {k: v for k, v in manifest.items() if k != "hidden_meta"}
+        else:
+            manifest = dict(manifest, legacy_meta_not_separated=True)
     return {"arrays": arrays, "manifest": manifest}
