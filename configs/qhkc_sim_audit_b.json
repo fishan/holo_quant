@@ -1,0 +1,16 @@
+{
+  "name": "qhkc_sim_audit_b",
+  "version": 1,
+  "status": "exploratory audit, part B: checks requested before publishing the audit branch (no preregistration, no lock). Predictions written before the run. B1 is a POST HOC analysis of AU7 without a prediction; AU7 stays NOT confirmed.",
+  "audit_config": "configs/qhkc_sim_audit.json",
+  "au6_packages": "reports/QHKC_sim_audit/packages",
+  "seeds": [5175, 5170, 5171, 5172, 5173, 5174],
+  "seeds_s6_split": [5170, 5171, 5172, 5173, 5174],
+  "generator": {"n_series": 300},
+  "tost_delta": 0.05,
+  "predictions": [
+    {"id": "AB2", "experiment": "AU6 packages on disk", "statement": "The 20 AU6 packages: names pkg_NN, one identical public metadata block, one identical structure of Bob's arrays, no hidden key names in the public part -- names, structure and metadata do not reveal the condition. BUT every package file physically contains hidden_meta (JSON) and the alice_hidden / truth arrays (npz), and its manifest lists the checksums of the hidden arrays: in format v2 the separation is enforced only by the reader (read_package now returns neither hidden_meta nor hidden array entries to a Bob-side read). Expected: this structural defect is present in all 20 packages."},
+    {"id": "AB3", "experiment": "Bob's generator, distributions", "statement": "bob_first, all-plus vs all-minus runs with INDEPENDENT random streams (300 series x 256 slots per arm): in every condition without an A-B coupling (13) and every basis the chi-square homogeneity test of Bob's outcomes has min Holm-p > 0.01 over the 39 tests; every arm and basis agrees with the exact marginal (|z| <= 5); in the positive controls the homogeneity p < 1e-10 in at least one basis. Replacing the source stream (which carries Alice's record) leaves Bob's records bit-identical with bob_first in every condition and changes them with the old joint_v1 in every condition."},
+    {"id": "AB4", "experiment": "S6 rerun, split packages (v3)", "statement": "The public directory contains no hidden_meta, no alice_hidden / truth arrays or their checksums, no hidden key names; names pkg_NN; one identical public metadata block and one Bob-array structure. Slot laws bit-identical before / after. Vectron and MF on the public directory: local conditions chance-equivalent (TOST +-0.05), min Holm-p > 0.05; positive control |AUC - 0.5| > 0.2 for both; |AUC_Vectron - AUC_MF| <= 0.03."}
+  ]
+}

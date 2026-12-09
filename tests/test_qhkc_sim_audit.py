@@ -204,3 +204,37 @@ def test_audit_config_seed_guard(tmp_path):
     with pytest.raises(ValueError):
         audit.load_config(p)
     assert s3.RESERVED_SEEDS
+
+
+# --------------------------------------------------------------------------- audit part B
+def test_bob_first_records_do_not_depend_on_the_source_stream():
+    laws = _laws(0.7)
+    keys = key_protocol(5160, 16, 64).keys
+    for y in (0, 1):
+        a, _ = keyed_series(laws, keys, y, 64, np.random.default_rng(1), np.random.default_rng(2))
+        b, _ = keyed_series(laws, keys, y, 64, np.random.default_rng(1), np.random.default_rng(99))
+        assert np.array_equal(a.outcome, b.outcome)
+        c, _ = keyed_series(laws, keys, y, 64, np.random.default_rng(1), np.random.default_rng(2), sampler="joint_v1")
+        d, _ = keyed_series(laws, keys, y, 64, np.random.default_rng(1), np.random.default_rng(99), sampler="joint_v1")
+        assert not np.array_equal(c.outcome, d.outcome)          # control: the old sampler used the shared variable
+
+
+def test_split_package_keeps_hidden_data_out_of_the_public_directory(tmp_path):
+    from holo_quant.qhkc_sim.export import write_split_package
+    from holo_quant.qhkc_sim.studies.audit_b import disclosure
+
+    arrays = {"bob/outcome": np.array([[1, -1]], dtype=np.int8), "alice_hidden/action": np.array([[1, 0]]),
+              "truth/symbol": np.array([1], dtype=np.uint8)}
+    pkg = make_package(arrays, {"keys": "agreed"}, hidden_meta={"seed": 5170, "condition": {"positive_control": True}})
+    write_split_package(pkg, tmp_path / "public" / "pkg_00", tmp_path / "hidden" / "pkg_00")
+    d = disclosure(tmp_path / "public")
+    assert d["files_with_hidden_meta"] == 0 and d["npz_with_hidden_arrays"] == 0 and d["manifests_listing_hidden_arrays"] == 0
+    assert not d["hidden_keys_in_public_part"] and d["names_opaque"]
+    assert "5170" not in (tmp_path / "public" / "pkg_00.json").read_text(encoding="utf-8")
+    h = read_package(tmp_path / "hidden" / "pkg_00", groups=("alice_hidden", "truth"))
+    assert h["manifest"]["hidden_meta"]["seed"] == 5170 and set(h["arrays"]) == {"alice_hidden/action", "truth/symbol"}
+    # control: a v2 package on disk does contain the hidden data (protection by the reader only)
+    write_package(pkg, tmp_path / "v2" / "pkg_00")
+    d2 = disclosure(tmp_path / "v2")
+    assert d2["files_with_hidden_meta"] == 1 and d2["npz_with_hidden_arrays"] == 1
+    assert d2["api_hidden_meta_returned"] == 0 and d2["api_non_bob_entries"] == 0

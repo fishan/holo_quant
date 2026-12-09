@@ -17,7 +17,14 @@ condition with Alice's action names and control flags, ...). A read that does no
 ``alice_hidden`` or ``truth`` gets the manifest WITHOUT ``hidden_meta``. In format v1 (S6 run at
 057abe6) everything was in ``meta`` and was returned to Bob-side reads -- including the seed, from
 which the series order (truth) and the source uniforms can be regenerated (docs/qhkc_sim/AUDIT.md).
-v1 packages remain readable; their Bob-side manifests are marked ``legacy_meta_not_separated``. The simulator never imports this module's consumers and
+v1 packages remain readable; their Bob-side manifests are marked ``legacy_meta_not_separated``.
+
+Format v2 keeps the hidden metadata and the hidden arrays IN THE SAME FILES as Bob's arrays: they are
+withheld only by ``read_package``; anyone with file access sees them (audit part B). Format v3
+(``write_split_package``) writes two separate packages: the PUBLIC one (``bob`` / ``series`` arrays,
+public metadata, checksums of these arrays only) and the HIDDEN one (``alice_hidden`` / ``truth``
+arrays, ``hidden_meta``) into a different directory. A Bob-side analysis is given the public
+directory only. The simulator never imports this module's consumers and
 nothing here imports an analysis engine: analysis results cannot flow back into the physics
 (checked by tests: physics modules import neither ``export`` nor ``holographic``).
 """
@@ -33,6 +40,9 @@ import numpy as np
 
 FORMAT = "holo_quant/qhkc_sim/export/v1"
 FORMAT_V2 = "holo_quant/qhkc_sim/export/v2"
+FORMAT_V3 = "holo_quant/qhkc_sim/export/v3"
+FORMAT_V3_HIDDEN = "holo_quant/qhkc_sim/export/v3-hidden"
+PUBLIC_GROUPS = ("bob", "series")
 GROUPS = ("bob", "alice_hidden", "truth", "series")
 HIDDEN_READERS = ("alice_hidden", "truth")      # groups whose readers may see hidden_meta
 
@@ -87,7 +97,7 @@ def read_package(path, groups=GROUPS) -> dict:
     base = Path(path)
     npz, js = base.with_suffix(".npz"), base.with_suffix(".json")
     manifest = json.loads(js.read_text(encoding="utf-8"))
-    if manifest.get("format") not in (FORMAT, FORMAT_V2):
+    if manifest.get("format") not in (FORMAT, FORMAT_V2, FORMAT_V3, FORMAT_V3_HIDDEN):
         raise ValueError("unknown package format")
     raw = npz.read_bytes()
     if hashlib.sha256(raw).hexdigest() != manifest["npz_sha256"]:
@@ -106,6 +116,33 @@ def read_package(path, groups=GROUPS) -> dict:
     if not set(groups) & set(HIDDEN_READERS):
         if manifest["format"] == FORMAT_V2:
             manifest = {k: v for k, v in manifest.items() if k != "hidden_meta"}
-        else:
+            manifest["arrays"] = {k: v for k, v in manifest["arrays"].items() if k.split("/", 1)[0] in groups}
+        elif manifest["format"] == FORMAT:
             manifest = dict(manifest, legacy_meta_not_separated=True)
     return {"arrays": arrays, "manifest": manifest}
+
+
+def _write(arrays: dict, manifest: dict, base: Path) -> Path:
+    npz, js = base.with_suffix(".npz"), base.with_suffix(".json")
+    if npz.exists() or js.exists():
+        raise FileExistsError(f"{base} already exists")
+    buf = io.BytesIO()
+    np.savez_compressed(buf, **{k.replace("/", "__"): v for k, v in arrays.items()})
+    base.parent.mkdir(parents=True, exist_ok=True)
+    npz.write_bytes(buf.getvalue())
+    js.write_text(json.dumps(dict(manifest, npz_sha256=hashlib.sha256(buf.getvalue()).hexdigest()), indent=1,
+                             ensure_ascii=False), encoding="utf-8", newline="\n")
+    return npz
+
+
+def write_split_package(package: dict, public_path, hidden_path) -> tuple[Path, Path]:
+    """Format v3: public file (bob / series arrays, public meta) and hidden file (alice_hidden / truth
+    arrays, hidden_meta) in different places. Refuses to overwrite."""
+    m = package["manifest"]
+    pub = {k: v for k, v in package["arrays"].items() if k.split("/", 1)[0] in PUBLIC_GROUPS}
+    hid = {k: v for k, v in package["arrays"].items() if k.split("/", 1)[0] not in PUBLIC_GROUPS}
+    p = _write(pub, {"format": FORMAT_V3, "meta": m["meta"], "arrays": {k: m["arrays"][k] for k in pub}}, Path(public_path))
+    h = _write(hid, {"format": FORMAT_V3_HIDDEN, "hidden_meta": m.get("hidden_meta", {}),
+                     "arrays": {k: m["arrays"][k] for k in hid},
+                     "public_npz_sha256": hashlib.sha256(p.read_bytes()).hexdigest()}, Path(hidden_path))
+    return p, h
