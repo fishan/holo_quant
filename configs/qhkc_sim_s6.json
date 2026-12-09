@@ -1,0 +1,23 @@
+{
+  "name": "qhkc_sim_s6",
+  "version": 1,
+  "status": "exploratory (no preregistration, no lock); predictions written before the S6 run",
+  "catalog_config": "configs/qhkc_sim_s3.json",
+  "seeds": [5150, 5151, 5152, 5153, 5154],
+  "n_series_per_symbol": 200,
+  "conditions": [
+    {"state": "phi_plus", "plus": "measure_z", "minus": "measure_x"},
+    {"state": "partial", "plus": "pulse_pi2_y_cosine", "minus": "idle"},
+    {"state": "partial", "plus": "local_mode_coupling", "minus": "idle"},
+    {"state": "partial", "plus": "pulse_pi_x_square", "minus": "idle", "coupling": "xy", "positive_control": true}
+  ],
+  "series_export": {"state": "phi_plus", "setting": "noisy", "actions": ["idle", "measure_z", "pulse_pi2_y_cosine", "local_mode_coupling"]},
+  "vectron": {"dimension": 4096, "codebook_seed": 5150, "engine": "ported"},
+  "tost_delta": 0.05,
+  "predictions": [
+    {"id": "V1", "statement": "Every exported package reads back bit-identically (all array checksums and the file checksum verify) and a Bob-side read returns only the bob group."},
+    {"id": "V2", "statement": "One-way: the exact slot laws recomputed after all Vectron analyses are bit-identical (SHA-256) to those computed before the export."},
+    {"id": "V3", "statement": "Vectron analysis (phase-only binding) of Bob's records: in the three local conditions the pooled AUC is chance-equivalent (TOST +-0.05) and not Holm-significant at 0.05; in the positive control |AUC - 0.5| > 0.2 (sign not predicted)."},
+    {"id": "V4", "statement": "The Vectron score agrees with the v1 matched filter: |AUC_Vectron - AUC_MF| <= 0.03 pooled, in every condition."}
+  ]
+}
