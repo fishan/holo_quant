@@ -28,10 +28,11 @@
 | [PLAN.md](PLAN.md) | этапы S0–S7 и их статус |
 | [REFERENCES.md](REFERENCES.md) | первоисточники |
 
-## Состояние: S0–S3 выполнены
+## Состояние: S0–S4 выполнены
 
 ```bash
-python -m pytest tests/test_qhkc_sim_core.py tests/test_qhkc_sim_dynamics.py tests/test_qhkc_sim_s3.py
+python -m pytest tests/test_qhkc_sim_core.py tests/test_qhkc_sim_dynamics.py tests/test_qhkc_sim_s3.py \
+    tests/test_qhkc_sim_models.py
 ```
 
 Что реализовано:
@@ -63,6 +64,14 @@ python -m pytest tests/test_qhkc_sim_core.py tests/test_qhkc_sim_dynamics.py tes
   - Монте-Карло и мост к декодерам v1.
 
   Результаты и ответы на вопросы §4 — [reports/QHKC_sim_S3/README.md](../../reports/QHKC_sim_S3/README.md).
+- **S4, альтернативные модели** с явными предпосылками:
+  - GPT-ящики;
+  - эффективный коллапс с раскруткой скачками;
+  - нелинейная КМ вайнберговского типа с двумя правилами;
+  - Тонер–Бейкон вне равновесия;
+  - `ModelComparator`.
+
+  Результаты — [reports/QHKC_sim_S4/README.md](../../reports/QHKC_sim_S4/README.md).
 
 ## Что проверено (тесты; это проверки модели, а не эксперименты)
 
@@ -85,7 +94,7 @@ python -m pytest tests/test_qhkc_sim_core.py tests/test_qhkc_sim_dynamics.py tes
 
 ## Следующие этапы
 
-- **S4** — альтернативные модели с явными предпосылками (GPT, коллапс, нелинейная КМ, скрытые параметры вне
-  равновесия).
+- **S6** — экспорт для Vectron (только анализ, без обратной связи).
+- **S7** — итоговый отчёт: какие эффекты исследуемы в какой модели; гипотезы, непроверяемые без лаборатории.
 
 Подробности — [PLAN.md](PLAN.md).

@@ -1,0 +1,2337 @@
+{
+ "meta": {
+  "config": "configs/qhkc_sim_s4.json",
+  "config_sha256": "6d3769079dd21497a35072e7aab9b586e811c2b876627dc229967e1c7086e449",
+  "git_commit": "4a22c7e",
+  "elapsed_s": 203.49786138534546,
+  "python": "3.13.5",
+  "numpy": "2.2.6",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "only": [
+   "M1",
+   "M2",
+   "M3",
+   "M4",
+   "M5",
+   "M6"
+  ],
+  "models": {
+   "standard": {
+    "name": "standard_qm",
+    "linear": true,
+    "premises": [
+     "states are density matrices on a tensor product of the parties' and environments' spaces",
+     "between events: GKSL (Lindblad) evolution of the whole space, non-Markovian effects only through explicitly modelled environment modes",
+     "events: quantum instruments (Kraus operators per outcome); Born rule p_k = Tr[K rho K^+]; Lueders-type update rho -> K rho K^+ / p_k",
+     "a party acts only on its own subsystems; any interaction between parties is an explicit, flagged Hamiltonian term or shared environment"
+    ],
+    "references": [
+     "Nielsen & Chuang 2010, ch. 2, 8",
+     "Gorini, Kossakowski & Sudarshan 1976; Lindblad 1976",
+     "Davies & Lewis 1970 (instruments)"
+    ]
+   },
+   "collapse": {
+    "name": "collapse_grw_effective",
+    "linear": true,
+    "premises": [
+     "universal spontaneous localisation of the pointer states of: A (Gamma = 0.5), B (Gamma = 0.5)",
+     "noise-averaged dynamics is GKSL with L_k = sqrt(Gamma) P_k (pointer projectors)",
+     "otherwise standard quantum mechanics (Born rule, instruments, tensor-product locality)"
+    ],
+    "references": [
+     "Ghirardi, Rimini & Weber, PRD 34, 470 (1986)",
+     "Pearle, PRA 39, 2277 (1989)",
+     "Bassi et al., RMP 85, 471 (2013)",
+     "Dalibard, Castin & Molmer, PRL 68, 580 (1992)"
+    ]
+   },
+   "nonlinear_branchwise": {
+    "name": "nonlinear_weinberg(branchwise, eps=0.3)",
+    "linear": false,
+    "premises": [
+     "nonlinear Hamiltonian on B: H_NL = eps <n.sigma> n.sigma, eps = 0.3, n = z",
+     "the nonlinearity acts on the conditional state of every branch of the outcome tree (ensemble members prepared by other parties' measurements are physically real; Gisin 1990)",
+     "otherwise standard quantum mechanics"
+    ],
+    "references": [
+     "Weinberg, Ann. Phys. 194, 336 (1989)",
+     "Gisin, Phys. Lett. A 143, 1 (1990)",
+     "Polchinski, PRL 66, 397 (1991)",
+     "Bollinger et al., PRL 63, 1031 (1989) (bound on such terms: < ~4e-27 of the level energy)"
+    ]
+   },
+   "nonlinear_reduced": {
+    "name": "nonlinear_weinberg(reduced, eps=0.3)",
+    "linear": false,
+    "premises": [
+     "nonlinear Hamiltonian on B: H_NL = eps <n.sigma> n.sigma, eps = 0.3, n = z",
+     "the nonlinearity acts on the reduced state of the system averaged over all branches (Polchinski-type)",
+     "otherwise standard quantum mechanics"
+    ],
+    "references": [
+     "Weinberg, Ann. Phys. 194, 336 (1989)",
+     "Gisin, Phys. Lett. A 143, 1 (1990)",
+     "Polchinski, PRL 66, 397 (1991)",
+     "Bollinger et al., PRL 63, 1031 (1989) (bound on such terms: < ~4e-27 of the level energy)"
+    ]
+   }
+  }
+ },
+ "predictions": [
+  {
+   "id": "Q1",
+   "experiment": "M1",
+   "statement": "Boxes (Alice at t=0, Bob at t=1). Standard QM on phi_plus: CHSH (chsh family) = 2 sqrt 2 within 1e-9, not local, no-signalling in both directions and both families <= 1e-12. Collapse (Gamma = 0.5 on A and B): CHSH = sqrt 2 (1 + exp(-Gamma)) within 1e-9, no-signalling <= 1e-12. Nonlinear, reduced rule: no-signalling <= 1e-12 in both families.",
+   "passed": true,
+   "values": {
+    "standard_chsh": 2.82842712474619,
+    "standard_local": false,
+    "standard_ns": 0.0,
+    "collapse_chsh": 2.2719774473338017,
+    "collapse_chsh_analytic": 2.271977447333802,
+    "collapse_ns": 0.0,
+    "nonlinear_reduced_ns": 0.0
+   }
+  },
+  {
+   "id": "Q2",
+   "experiment": "M1",
+   "statement": "Nonlinear, branchwise rule (eps = 0.3, n = z): chsh family (Alice z / x) no-signalling <= 1e-12 (the Gisin signal vanishes at 0 and 90 degrees); probe family (Alice z / 45 deg, Bob y): A -> B signalling = sin(pi/4) sin(2 eps cos(pi/4) t) / 2 = 0.1456 within 1e-6; B -> A no-signalling <= 1e-12.",
+   "passed": true,
+   "values": {
+    "chsh_family_ns": 0.0,
+    "probe_a_to_b": 0.14554032686179016,
+    "analytic": 0.14554032686179075,
+    "probe_b_to_a": 0.0,
+    "chsh_family_chsh": 2.82842712474619
+   }
+  },
+  {
+   "id": "Q3",
+   "experiment": "M1",
+   "statement": "Toner-Bacon: equilibrium box no-signalling within 6 SE and |CHSH| within 6 x 4 SE of 2 sqrt 2; non-equilibrium (delta = 0.6) box signals A -> B by more than 6 SE in the chsh family. PR box: CHSH = 4, no-signalling, not local. White noise: local. Labelled signalling box: A -> B signalling equals its strength.",
+   "passed": true,
+   "values": {
+    "tb_eq_ns": 0.0012879999999999836,
+    "tb_eq_6se": 0.006,
+    "tb_eq_chsh": -2.828118,
+    "tb_noneq_a_to_b": 0.06819500000000006,
+    "pr_chsh": 4.0,
+    "pr_ns": 0.0,
+    "pr_local": false,
+    "white_local": true,
+    "signalling_control": 1.0
+   }
+  },
+  {
+   "id": "Q4",
+   "experiment": "M2",
+   "statement": "Alice -> Bob analyser (phi_plus, ideal) for standard QM, collapse and nonlinear-reduced: every action is no_change or joint_only, max d(rho_B) <= 1e-10. Nonlinear-branchwise: exactly the action measure_xz45 is observer_changed_WITHOUT_flagged_channel (d(rho_B) > 1e-3); all other actions, including trine and SIC (their conditional Bob states with transverse components share one <sigma_z> and rotate together, so the transverse parts still cancel), have d(rho_B) <= 1e-10.",
+   "passed": true,
+   "values": {
+    "linear_models_max_d_bob": 8.326672684688674e-16,
+    "linear_models_categories": [
+     "joint_only",
+     "no_change"
+    ],
+    "branchwise_signalling_actions": [
+     "measure_xz45"
+    ],
+    "branchwise_signal_d_bob": {
+     "measure_xz45": 0.3085382770306763
+    },
+    "branchwise_others_max_d_bob": 6.994405055138486e-15
+   }
+  },
+  {
+   "id": "Q5",
+   "experiment": "M3",
+   "statement": "Nonlinear dose-response: Bob's <sigma_y>(t) equals sin(th) sin(2 eps cos(th) t) for every eps, angle and time within 1e-9; it is zero at 0 and 90 degrees and for eps = 0.",
+   "passed": true,
+   "values": {
+    "max_error": 5.10702591327572e-14,
+    "max_at_zero_cases": 4.4408920985006015e-16
+   }
+  },
+  {
+   "id": "Q6",
+   "experiment": "M4",
+   "statement": "Collapse: (a) the average of 2000 jump trajectories agrees with the GKSL solution within 6 / sqrt(2000) in trace distance; (b) Alice's premeasurement with a collapsing pointer leaves d(rho_B) <= 1e-10 while changing the joint state (d_ab > 1e-3).",
+   "passed": true,
+   "values": {
+    "unravel_distance": 0.008231799071325216,
+    "bound": 0.13416407864998736,
+    "premeasure_max_d_bob": 2.220446049250313e-16,
+    "premeasure_min_d_ab": 0.4999999999999999
+   }
+  },
+  {
+   "id": "Q7",
+   "experiment": "M5",
+   "statement": "Toner-Bacon sweep: correlator |E(a, b) + a.b| <= 6 SE for every delta and setting; Bob's marginal independent of Alice's axis within 6 SE at delta = 0; at delta = 0.2, 0.6, 1.0 the largest dependence exceeds 6 SE and grows with delta.",
+   "passed": true,
+   "values": {
+    "max_correlator_z": 2.6626546889965397,
+    "signalling_by_delta": {
+     "0": 0.0029259999999999998,
+     "0.2": 0.042749999999999996,
+     "0.6": 0.135718,
+     "1": 0.22851600000000002
+    },
+    "six_se": 0.00848528137423857
+   }
+  },
+  {
+   "id": "Q8",
+   "experiment": "M6",
+   "statement": "Noisy PR boxes v PR + (1 - v) white: CHSH = 4 v within 1e-12, no-signalling, local iff v <= 1/2 (linear programme).",
+   "passed": true,
+   "values": {
+    "rows": [
+     {
+      "v": 0.0,
+      "chsh": 0.0,
+      "signalling": 0.0,
+      "local": true
+     },
+     {
+      "v": 0.25,
+      "chsh": 1.0,
+      "signalling": 0.0,
+      "local": true
+     },
+     {
+      "v": 0.45,
+      "chsh": 1.8000000000000003,
+      "signalling": 0.0,
+      "local": true
+     },
+     {
+      "v": 0.5,
+      "chsh": 2.0,
+      "signalling": 0.0,
+      "local": true
+     },
+     {
+      "v": 0.55,
+      "chsh": 2.2,
+      "signalling": 0.0,
+      "local": false
+     },
+     {
+      "v": 0.75,
+      "chsh": 3.0,
+      "signalling": 0.0,
+      "local": false
+     },
+     {
+      "v": 1.0,
+      "chsh": 4.0,
+      "signalling": 0.0,
+      "local": false
+     }
+    ]
+   }
+  }
+ ],
+ "results": {
+  "M1": {
+   "chsh": {
+    "standard": {
+     "name": "standard_qm",
+     "chsh": 2.82842712474619,
+     "signalling_a_to_b": 0.0,
+     "signalling_b_to_a": 0.0,
+     "local": false,
+     "premises": [
+      "states are density matrices on a tensor product of the parties' and environments' spaces",
+      "between events: GKSL (Lindblad) evolution of the whole space, non-Markovian effects only through explicitly modelled environment modes",
+      "events: quantum instruments (Kraus operators per outcome); Born rule p_k = Tr[K rho K^+]; Lueders-type update rho -> K rho K^+ / p_k",
+      "a party acts only on its own subsystems; any interaction between parties is an explicit, flagged Hamiltonian term or shared environment"
+     ],
+     "mc_se_entry": 0.0,
+     "signalling_a_to_b_beyond_noise": false
+    },
+    "collapse": {
+     "name": "collapse_grw_effective",
+     "chsh": 2.2719774473338017,
+     "signalling_a_to_b": 0.0,
+     "signalling_b_to_a": 0.0,
+     "local": false,
+     "premises": [
+      "universal spontaneous localisation of the pointer states of: A (Gamma = 0.5), B (Gamma = 0.5)",
+      "noise-averaged dynamics is GKSL with L_k = sqrt(Gamma) P_k (pointer projectors)",
+      "otherwise standard quantum mechanics (Born rule, instruments, tensor-product locality)"
+     ],
+     "mc_se_entry": 0.0,
+     "signalling_a_to_b_beyond_noise": false
+    },
+    "nonlinear_branchwise": {
+     "name": "nonlinear_weinberg(branchwise, eps=0.3)",
+     "chsh": 2.82842712474619,
+     "signalling_a_to_b": 0.0,
+     "signalling_b_to_a": 0.0,
+     "local": false,
+     "premises": [
+      "nonlinear Hamiltonian on B: H_NL = eps <n.sigma> n.sigma, eps = 0.3, n = z",
+      "the nonlinearity acts on the conditional state of every branch of the outcome tree (ensemble members prepared by other parties' measurements are physically real; Gisin 1990)",
+      "otherwise standard quantum mechanics"
+     ],
+     "mc_se_entry": 0.0,
+     "signalling_a_to_b_beyond_noise": false
+    },
+    "nonlinear_reduced": {
+     "name": "nonlinear_weinberg(reduced, eps=0.3)",
+     "chsh": 2.82842712474619,
+     "signalling_a_to_b": 0.0,
+     "signalling_b_to_a": 0.0,
+     "local": false,
+     "premises": [
+      "nonlinear Hamiltonian on B: H_NL = eps <n.sigma> n.sigma, eps = 0.3, n = z",
+      "the nonlinearity acts on the reduced state of the system averaged over all branches (Polchinski-type)",
+      "otherwise standard quantum mechanics"
+     ],
+     "mc_se_entry": 0.0,
+     "signalling_a_to_b_beyond_noise": false
+    },
+    "toner_bacon_delta=0": {
+     "name": "toner_bacon(delta=0)",
+     "chsh": -2.828118,
+     "signalling_a_to_b": 0.0012879999999999836,
+     "signalling_b_to_a": 0.0007729999999999959,
+     "local": false,
+     "premises": [
+      "hidden variables l1, l2 on the sphere fix both outcomes deterministically",
+      "one classical bit c = sgn(a.l1) sgn(a.l2) is sent from Alice to Bob per pair (a non-local channel built into the model)",
+      "equilibrium: l1, l2 uniform (reproduces the singlet exactly)"
+     ],
+     "mc_se_entry": 0.0005,
+     "signalling_a_to_b_beyond_noise": false
+    },
+    "toner_bacon_delta=0.6": {
+     "name": "toner_bacon(delta=0.6)",
+     "chsh": -2.8289299999999997,
+     "signalling_a_to_b": 0.06819500000000006,
+     "signalling_b_to_a": 0.0004870000000000152,
+     "local": false,
+     "premises": [
+      "hidden variables l1, l2 on the sphere fix both outcomes deterministically",
+      "one classical bit c = sgn(a.l1) sgn(a.l2) is sent from Alice to Bob per pair (a non-local channel built into the model)",
+      "NON-EQUILIBRIUM: l1 has density (1 + 0.6 l1.u)/(4 pi), u = (0.0, 0.0, 1.0) (an assumption beyond quantum mechanics)"
+     ],
+     "mc_se_entry": 0.0005,
+     "signalling_a_to_b_beyond_noise": true
+    },
+    "pr_box": {
+     "name": "PR",
+     "chsh": 4.0,
+     "signalling_a_to_b": 0.0,
+     "signalling_b_to_a": 0.0,
+     "local": false,
+     "premises": [
+      "correlations stronger than quantum (CHSH = 4); no state space, no dynamics"
+     ],
+     "mc_se_entry": 0.0,
+     "signalling_a_to_b_beyond_noise": false
+    },
+    "white_noise": {
+     "name": "white noise",
+     "chsh": 0.0,
+     "signalling_a_to_b": 0.0,
+     "signalling_b_to_a": 0.0,
+     "local": true,
+     "premises": [],
+     "mc_se_entry": 0.0,
+     "signalling_a_to_b_beyond_noise": false
+    },
+    "signalling_control": {
+     "name": "signalling (labelled control)",
+     "chsh": 0.0,
+     "signalling_a_to_b": 1.0,
+     "signalling_b_to_a": 0.0,
+     "local": false,
+     "premises": [
+      "Bob's outcome depends on Alice's setting: a signalling channel, put in by hand"
+     ],
+     "mc_se_entry": 0.0,
+     "signalling_a_to_b_beyond_noise": true
+    }
+   },
+   "probe": {
+    "standard": {
+     "name": "standard_qm",
+     "chsh": -0.7071067811865477,
+     "signalling_a_to_b": 0.0,
+     "signalling_b_to_a": 0.0,
+     "local": true,
+     "premises": [
+      "states are density matrices on a tensor product of the parties' and environments' spaces",
+      "between events: GKSL (Lindblad) evolution of the whole space, non-Markovian effects only through explicitly modelled environment modes",
+      "events: quantum instruments (Kraus operators per outcome); Born rule p_k = Tr[K rho K^+]; Lueders-type update rho -> K rho K^+ / p_k",
+      "a party acts only on its own subsystems; any interaction between parties is an explicit, flagged Hamiltonian term or shared environment"
+     ],
+     "mc_se_entry": 0.0,
+     "signalling_a_to_b_beyond_noise": false
+    },
+    "collapse": {
+     "name": "collapse_grw_effective",
+     "chsh": -0.4288819424803534,
+     "signalling_a_to_b": 0.0,
+     "signalling_b_to_a": 0.0,
+     "local": true,
+     "premises": [
+      "universal spontaneous localisation of the pointer states of: A (Gamma = 0.5), B (Gamma = 0.5)",
+      "noise-averaged dynamics is GKSL with L_k = sqrt(Gamma) P_k (pointer projectors)",
+      "otherwise standard quantum mechanics (Born rule, instruments, tensor-product locality)"
+     ],
+     "mc_se_entry": 0.0,
+     "signalling_a_to_b_beyond_noise": false
+    },
+    "nonlinear_branchwise": {
+     "name": "nonlinear_weinberg(branchwise, eps=0.3)",
+     "chsh": -0.64441605584269,
+     "signalling_a_to_b": 0.14554032686179016,
+     "signalling_b_to_a": 0.0,
+     "local": false,
+     "premises": [
+      "nonlinear Hamiltonian on B: H_NL = eps <n.sigma> n.sigma, eps = 0.3, n = z",
+      "the nonlinearity acts on the conditional state of every branch of the outcome tree (ensemble members prepared by other parties' measurements are physically real; Gisin 1990)",
+      "otherwise standard quantum mechanics"
+     ],
+     "mc_se_entry": 0.0,
+     "signalling_a_to_b_beyond_noise": true
+    },
+    "nonlinear_reduced": {
+     "name": "nonlinear_weinberg(reduced, eps=0.3)",
+     "chsh": -0.7071067811865477,
+     "signalling_a_to_b": 0.0,
+     "signalling_b_to_a": 0.0,
+     "local": true,
+     "premises": [
+      "nonlinear Hamiltonian on B: H_NL = eps <n.sigma> n.sigma, eps = 0.3, n = z",
+      "the nonlinearity acts on the reduced state of the system averaged over all branches (Polchinski-type)",
+      "otherwise standard quantum mechanics"
+     ],
+     "mc_se_entry": 0.0,
+     "signalling_a_to_b_beyond_noise": false
+    },
+    "toner_bacon_delta=0": {
+     "name": "toner_bacon(delta=0)",
+     "chsh": 0.70912,
+     "signalling_a_to_b": 0.0007469999999999699,
+     "signalling_b_to_a": 0.0010280000000000011,
+     "local": false,
+     "premises": [
+      "hidden variables l1, l2 on the sphere fix both outcomes deterministically",
+      "one classical bit c = sgn(a.l1) sgn(a.l2) is sent from Alice to Bob per pair (a non-local channel built into the model)",
+      "equilibrium: l1, l2 uniform (reproduces the singlet exactly)"
+     ],
+     "mc_se_entry": 0.0005,
+     "signalling_a_to_b_beyond_noise": false
+    },
+    "toner_bacon_delta=0.6": {
+     "name": "toner_bacon(delta=0.6)",
+     "chsh": 0.704444,
+     "signalling_a_to_b": 0.04837999999999998,
+     "signalling_b_to_a": 0.0007810000000000317,
+     "local": false,
+     "premises": [
+      "hidden variables l1, l2 on the sphere fix both outcomes deterministically",
+      "one classical bit c = sgn(a.l1) sgn(a.l2) is sent from Alice to Bob per pair (a non-local channel built into the model)",
+      "NON-EQUILIBRIUM: l1 has density (1 + 0.6 l1.u)/(4 pi), u = (0.0, 0.0, 1.0) (an assumption beyond quantum mechanics)"
+     ],
+     "mc_se_entry": 0.0005,
+     "signalling_a_to_b_beyond_noise": true
+    },
+    "pr_box": {
+     "name": "PR",
+     "chsh": 4.0,
+     "signalling_a_to_b": 0.0,
+     "signalling_b_to_a": 0.0,
+     "local": false,
+     "premises": [
+      "correlations stronger than quantum (CHSH = 4); no state space, no dynamics"
+     ],
+     "mc_se_entry": 0.0,
+     "signalling_a_to_b_beyond_noise": false
+    },
+    "white_noise": {
+     "name": "white noise",
+     "chsh": 0.0,
+     "signalling_a_to_b": 0.0,
+     "signalling_b_to_a": 0.0,
+     "local": true,
+     "premises": [],
+     "mc_se_entry": 0.0,
+     "signalling_a_to_b_beyond_noise": false
+    },
+    "signalling_control": {
+     "name": "signalling (labelled control)",
+     "chsh": 0.0,
+     "signalling_a_to_b": 1.0,
+     "signalling_b_to_a": 0.0,
+     "local": false,
+     "premises": [
+      "Bob's outcome depends on Alice's setting: a signalling channel, put in by hand"
+     ],
+     "mc_se_entry": 0.0,
+     "signalling_a_to_b_beyond_noise": true
+    }
+   }
+  },
+  "M2": {
+   "standard": {
+    "model": {
+     "name": "standard_qm",
+     "linear": true,
+     "premises": [
+      "states are density matrices on a tensor product of the parties' and environments' spaces",
+      "between events: GKSL (Lindblad) evolution of the whole space, non-Markovian effects only through explicitly modelled environment modes",
+      "events: quantum instruments (Kraus operators per outcome); Born rule p_k = Tr[K rho K^+]; Lueders-type update rho -> K rho K^+ / p_k",
+      "a party acts only on its own subsystems; any interaction between parties is an explicit, flagged Hamiltonian term or shared environment"
+     ],
+     "references": [
+      "Nielsen & Chuang 2010, ch. 2, 8",
+      "Gorini, Kossakowski & Sudarshan 1976; Lindblad 1976",
+      "Davies & Lewis 1970 (instruments)"
+     ]
+    },
+    "holevo_max": 4.440892098500626e-16,
+    "actions": {
+     "idle": {
+      "category": "no_change",
+      "max": {
+       "d_ab": 0.0,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 0.0,
+       "d_chsh": 0.0
+      }
+     },
+     "gate_x": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.9999999999999998,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 0.0,
+       "d_chsh": 0.0
+      }
+     },
+     "pulse_pi2_y_cosine": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.7071067811865479,
+       "d_bob": 2.68024601344063e-16,
+       "observer_tv_max": 2.7755575615628914e-16,
+       "record_info": 0.0,
+       "d_chsh": 8.881784197001252e-16
+      }
+     },
+     "channel_depolarizing_0.5": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.37499999999999994,
+       "d_bob": 5.551115123125783e-17,
+       "observer_tv_max": 8.326672684688674e-17,
+       "record_info": 0.0,
+       "d_chsh": 1.4142135623730945
+      }
+     },
+     "measure_z": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.4999999999999999,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 1.0,
+       "d_chsh": 0.8284271247461898
+      }
+     },
+     "measure_x": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.4999999999999999,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 1.0,
+       "d_chsh": 0.8284271247461898
+      }
+     },
+     "measure_xz45": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.5,
+       "d_bob": 0.0,
+       "observer_tv_max": 2.7755575615628914e-17,
+       "record_info": 0.9999999999999984,
+       "d_chsh": 0.8284271247461898
+      }
+     },
+     "weak_z_0.3": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.02303039929152717,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 0.06593194462450905,
+       "d_chsh": 0.06437213252913931
+      }
+     },
+     "trine": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.4999999999999999,
+       "d_bob": 5.561946577567963e-17,
+       "observer_tv_max": 1.1102230246251565e-16,
+       "record_info": 0.4591479170272448,
+       "d_chsh": 1.414213562373095
+      }
+     },
+     "sic": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.4999999999999999,
+       "d_bob": 1.1188630228279524e-16,
+       "observer_tv_max": 1.1102230246251565e-16,
+       "record_info": 0.3112781244591328,
+       "d_chsh": 1.885618083164126
+      }
+     },
+     "sequential_zx": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.7499999999999999,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 1.0,
+       "d_chsh": 2.8284271247461894
+      }
+     },
+     "monitor_weak_z": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.09231365120000229,
+       "d_bob": 7.494005416219807e-16,
+       "observer_tv_max": 8.049116928532385e-16,
+       "record_info": 0.24672242227817706,
+       "d_chsh": 0.2478592523650036
+      }
+     },
+     "continuous_dephasing": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.43233235838169354,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 0.0,
+       "d_chsh": 0.8101945921685045
+      }
+     },
+     "local_mode_coupling": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.9198624889836614,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 0.0,
+       "d_chsh": 1.94096057989158
+      }
+     }
+    }
+   },
+   "collapse": {
+    "model": {
+     "name": "collapse_grw_effective",
+     "linear": true,
+     "premises": [
+      "universal spontaneous localisation of the pointer states of: A (Gamma = 0.5), B (Gamma = 0.5)",
+      "noise-averaged dynamics is GKSL with L_k = sqrt(Gamma) P_k (pointer projectors)",
+      "otherwise standard quantum mechanics (Born rule, instruments, tensor-product locality)"
+     ],
+     "references": [
+      "Ghirardi, Rimini & Weber, PRD 34, 470 (1986)",
+      "Pearle, PRA 39, 2277 (1989)",
+      "Bassi et al., RMP 85, 471 (2013)",
+      "Dalibard, Castin & Molmer, PRL 68, 580 (1992)"
+     ]
+    },
+    "holevo_max": 4.440892098500626e-16,
+    "actions": {
+     "idle": {
+      "category": "no_change",
+      "max": {
+       "d_ab": 0.0,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 0.0,
+       "d_chsh": 0.0
+      }
+     },
+     "gate_x": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.9999999999999998,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 0.0,
+       "d_chsh": 0.0
+      }
+     },
+     "pulse_pi2_y_cosine": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.5501129104819706,
+       "d_bob": 5.551115123125783e-16,
+       "observer_tv_max": 5.551115123125783e-16,
+       "record_info": 0.0,
+       "d_chsh": 1.1943904757380488
+      }
+     },
+     "channel_depolarizing_0.5": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.2766326649281583,
+       "d_bob": 5.551115123125783e-17,
+       "observer_tv_max": 8.326672684688674e-17,
+       "record_info": 0.0,
+       "d_chsh": 1.1695637824297749
+      }
+     },
+     "measure_z": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.30326532985631666,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 1.0,
+       "d_chsh": 0.3391275648595502
+      }
+     },
+     "measure_x": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.4999999999999999,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 0.2846508332892783,
+       "d_chsh": 1.9029030812886527
+      }
+     },
+     "measure_xz45": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.41350324079314077,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 0.5362013006700974,
+       "d_chsh": 0.9466547262091689
+      }
+     },
+     "weak_z_0.3": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.013968643275735326,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 0.06593194462450905,
+       "d_chsh": 0.028482380963058773
+      }
+     },
+     "trine": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.35244899739223745,
+       "d_bob": 5.647850449853784e-17,
+       "observer_tv_max": 1.1102230246251565e-16,
+       "record_info": 0.4591479170272448,
+       "d_chsh": 1.1695637824297749
+      }
+     },
+     "sic": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.3688435532375444,
+       "d_bob": 1.1123893155135927e-16,
+       "observer_tv_max": 1.1102230246251565e-16,
+       "record_info": 0.3112781244591328,
+       "d_chsh": 1.5594183765730332
+      }
+     },
+     "sequential_zx": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.4999999999999999,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 1.0,
+       "d_chsh": 2.1310422644674247
+      }
+     },
+     "monitor_weak_z": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.021201627953592456,
+       "d_bob": 7.494005416219807e-16,
+       "observer_tv_max": 8.049116928532385e-16,
+       "record_info": 0.24672242227817706,
+       "d_chsh": 0.027773620499970342
+      }
+     },
+     "continuous_dephasing": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.11627207896741482,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 0.0,
+       "d_chsh": 0.11280973188973986
+      }
+     },
+     "local_mode_coupling": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.44515540737643944,
+       "d_bob": 5.551115123125783e-17,
+       "observer_tv_max": 8.326672684688674e-17,
+       "record_info": 0.0,
+       "d_chsh": 1.682098927328342
+      }
+     }
+    }
+   },
+   "nonlinear_branchwise": {
+    "model": {
+     "name": "nonlinear_weinberg(branchwise, eps=0.3)",
+     "linear": false,
+     "premises": [
+      "nonlinear Hamiltonian on B: H_NL = eps <n.sigma> n.sigma, eps = 0.3, n = z",
+      "the nonlinearity acts on the conditional state of every branch of the outcome tree (ensemble members prepared by other parties' measurements are physically real; Gisin 1990)",
+      "otherwise standard quantum mechanics"
+     ],
+     "references": [
+      "Weinberg, Ann. Phys. 194, 336 (1989)",
+      "Gisin, Phys. Lett. A 143, 1 (1990)",
+      "Polchinski, PRL 66, 397 (1991)",
+      "Bollinger et al., PRL 63, 1031 (1989) (bound on such terms: < ~4e-27 of the level energy)"
+     ]
+    },
+    "holevo_max": 0.01970389751881485,
+    "actions": {
+     "idle": {
+      "category": "no_change",
+      "max": {
+       "d_ab": 0.0,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 0.0,
+       "d_chsh": 0.0
+      }
+     },
+     "gate_x": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.9999999999999998,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 0.0,
+       "d_chsh": 0.0
+      }
+     },
+     "pulse_pi2_y_cosine": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.7071067811865477,
+       "d_bob": 2.220446049250313e-16,
+       "observer_tv_max": 2.498001805406602e-16,
+       "record_info": 0.0,
+       "d_chsh": 1.7763568394002505e-15
+      }
+     },
+     "channel_depolarizing_0.5": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.37499999999999994,
+       "d_bob": 5.551115123125783e-17,
+       "observer_tv_max": 8.326672684688674e-17,
+       "record_info": 0.0,
+       "d_chsh": 1.4142135623730945
+      }
+     },
+     "measure_z": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.4999999999999999,
+       "d_bob": 1.1102230246251565e-16,
+       "observer_tv_max": 1.1102230246251565e-16,
+       "record_info": 1.0,
+       "d_chsh": 0.8284271247461898
+      }
+     },
+     "measure_x": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.4999999999999999,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 1.0,
+       "d_chsh": 0.8284271247461898
+      }
+     },
+     "measure_xz45": {
+      "category": "observer_changed_WITHOUT_flagged_channel",
+      "max": {
+       "d_ab": 0.6056163538669264,
+       "d_bob": 0.3085382770306763,
+       "observer_tv_max": 0.3085382770306764,
+       "record_info": 0.9999999999999984,
+       "d_chsh": 1.2546208769153622
+      }
+     },
+     "weak_z_0.3": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.07051410513174089,
+       "d_bob": 6.994405055138486e-15,
+       "observer_tv_max": 7.049916206369744e-15,
+       "record_info": 0.06593194462450905,
+       "d_chsh": 0.19188959566515296
+      }
+     },
+     "trine": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.542329475823089,
+       "d_bob": 9.71445146547012e-16,
+       "observer_tv_max": 1.0269562977782698e-15,
+       "record_info": 0.4591479170272471,
+       "d_chsh": 1.4142135623731118
+      }
+     },
+     "sic": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.5293152809790829,
+       "d_bob": 5.339519582528238e-16,
+       "observer_tv_max": 4.440892098500626e-16,
+       "record_info": 0.3112781244591328,
+       "d_chsh": 1.885618083164126
+      }
+     },
+     "sequential_zx": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.7499999999999999,
+       "d_bob": 1.1102230246251565e-16,
+       "observer_tv_max": 1.1102230246251565e-16,
+       "record_info": 1.0,
+       "d_chsh": 2.8284271247461894
+      }
+     },
+     "monitor_weak_z": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.1677308888291334,
+       "d_bob": 1.3600232051658168e-15,
+       "observer_tv_max": 1.3877787807814457e-15,
+       "record_info": 0.24672242227817628,
+       "d_chsh": 0.4270849592453172
+      }
+     },
+     "continuous_dephasing": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.43233235838169376,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 0.0,
+       "d_chsh": 0.810194592168505
+      }
+     },
+     "local_mode_coupling": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.9198624889836614,
+       "d_bob": 8.326672684688674e-16,
+       "observer_tv_max": 8.604228440844963e-16,
+       "record_info": 0.0,
+       "d_chsh": 1.9409605798915799
+      }
+     }
+    }
+   },
+   "nonlinear_reduced": {
+    "model": {
+     "name": "nonlinear_weinberg(reduced, eps=0.3)",
+     "linear": false,
+     "premises": [
+      "nonlinear Hamiltonian on B: H_NL = eps <n.sigma> n.sigma, eps = 0.3, n = z",
+      "the nonlinearity acts on the reduced state of the system averaged over all branches (Polchinski-type)",
+      "otherwise standard quantum mechanics"
+     ],
+     "references": [
+      "Weinberg, Ann. Phys. 194, 336 (1989)",
+      "Gisin, Phys. Lett. A 143, 1 (1990)",
+      "Polchinski, PRL 66, 397 (1991)",
+      "Bollinger et al., PRL 63, 1031 (1989) (bound on such terms: < ~4e-27 of the level energy)"
+     ]
+    },
+    "holevo_max": 4.440892098500626e-16,
+    "actions": {
+     "idle": {
+      "category": "no_change",
+      "max": {
+       "d_ab": 0.0,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 0.0,
+       "d_chsh": 0.0
+      }
+     },
+     "gate_x": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.9999999999999998,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 0.0,
+       "d_chsh": 0.0
+      }
+     },
+     "pulse_pi2_y_cosine": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.7071067811865477,
+       "d_bob": 2.220446049250313e-16,
+       "observer_tv_max": 2.498001805406602e-16,
+       "record_info": 0.0,
+       "d_chsh": 1.7763568394002505e-15
+      }
+     },
+     "channel_depolarizing_0.5": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.37499999999999994,
+       "d_bob": 5.551115123125783e-17,
+       "observer_tv_max": 8.326672684688674e-17,
+       "record_info": 0.0,
+       "d_chsh": 1.4142135623730945
+      }
+     },
+     "measure_z": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.4999999999999999,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 1.0,
+       "d_chsh": 0.8284271247461898
+      }
+     },
+     "measure_x": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.4999999999999999,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 1.0,
+       "d_chsh": 0.8284271247461898
+      }
+     },
+     "measure_xz45": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.5,
+       "d_bob": 0.0,
+       "observer_tv_max": 2.7755575615628914e-17,
+       "record_info": 0.9999999999999984,
+       "d_chsh": 0.8284271247461898
+      }
+     },
+     "weak_z_0.3": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.02303039929152717,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 0.06593194462450905,
+       "d_chsh": 0.06437213252913931
+      }
+     },
+     "trine": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.4999999999999999,
+       "d_bob": 5.561946577567963e-17,
+       "observer_tv_max": 1.1102230246251565e-16,
+       "record_info": 0.4591479170272448,
+       "d_chsh": 1.414213562373095
+      }
+     },
+     "sic": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.49999999999999994,
+       "d_bob": 1.193812447098184e-16,
+       "observer_tv_max": 1.1102230246251565e-16,
+       "record_info": 0.3112781244591328,
+       "d_chsh": 1.885618083164126
+      }
+     },
+     "sequential_zx": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.7499999999999999,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 1.0,
+       "d_chsh": 2.8284271247461894
+      }
+     },
+     "monitor_weak_z": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.09231365120000229,
+       "d_bob": 7.494005416219807e-16,
+       "observer_tv_max": 8.049116928532385e-16,
+       "record_info": 0.24672242227817706,
+       "d_chsh": 0.2478592523650036
+      }
+     },
+     "continuous_dephasing": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.43233235838169376,
+       "d_bob": 0.0,
+       "observer_tv_max": 0.0,
+       "record_info": 0.0,
+       "d_chsh": 0.810194592168505
+      }
+     },
+     "local_mode_coupling": {
+      "category": "joint_only",
+      "max": {
+       "d_ab": 0.9198624889836614,
+       "d_bob": 8.326672684688674e-16,
+       "observer_tv_max": 8.604228440844963e-16,
+       "record_info": 0.0,
+       "d_chsh": 1.9409605798915799
+      }
+     }
+    }
+   }
+  },
+  "M3": {
+   "grid": [
+    {
+     "epsilon": 0.0,
+     "angle_deg": 0,
+     "sigma_y": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "analytic": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "error": 0.0
+    },
+    {
+     "epsilon": 0.0,
+     "angle_deg": 15,
+     "sigma_y": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "analytic": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "error": 0.0
+    },
+    {
+     "epsilon": 0.0,
+     "angle_deg": 30,
+     "sigma_y": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "analytic": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "error": 0.0
+    },
+    {
+     "epsilon": 0.0,
+     "angle_deg": 45,
+     "sigma_y": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "analytic": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "error": 0.0
+    },
+    {
+     "epsilon": 0.0,
+     "angle_deg": 60,
+     "sigma_y": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "analytic": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "error": 0.0
+    },
+    {
+     "epsilon": 0.0,
+     "angle_deg": 75,
+     "sigma_y": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "analytic": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "error": 0.0
+    },
+    {
+     "epsilon": 0.0,
+     "angle_deg": 90,
+     "sigma_y": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "analytic": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "error": 0.0
+    },
+    {
+     "epsilon": 0.05,
+     "angle_deg": 0,
+     "sigma_y": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "analytic": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "error": 0.0
+    },
+    {
+     "epsilon": 0.05,
+     "angle_deg": 15,
+     "sigma_y": [
+      0.0,
+      0.012495141125552845,
+      0.02496114260240736,
+      0.049689575592421584,
+      0.09753047119528092
+     ],
+     "analytic": [
+      0.0,
+      0.012495141125552877,
+      0.024961142602407536,
+      0.049689575592422236,
+      0.0975304711952823
+     ],
+     "error": 1.3739009929736312e-15
+    },
+    {
+     "epsilon": 0.05,
+     "angle_deg": 30,
+     "sigma_y": [
+      0.0,
+      0.021643869905411495,
+      0.043247163895331495,
+      0.08617017673185517,
+      0.16976170446570882
+     ],
+     "analytic": [
+      0.0,
+      0.021643869905411534,
+      0.04324716389533163,
+      0.08617017673185556,
+      0.16976170446570812
+     ],
+     "error": 6.938893903907228e-16
+    },
+    {
+     "epsilon": 0.05,
+     "angle_deg": 45,
+     "sigma_y": [
+      0.0,
+      0.02499479199217766,
+      0.04995834374875943,
+      0.09966699984131186,
+      0.19734397970509215
+     ],
+     "analytic": [
+      0.0,
+      0.024994791992177818,
+      0.049958343748760015,
+      0.09966699984131396,
+      0.1973439797050983
+     ],
+     "error": 6.13398221105399e-15
+    },
+    {
+     "epsilon": 0.05,
+     "angle_deg": 60,
+     "sigma_y": [
+      0.0,
+      0.021648379890598327,
+      0.04328323024845046,
+      0.08645827496275119,
+      0.17205268742138652
+     ],
+     "analytic": [
+      0.0,
+      0.02164837989059823,
+      0.043283230248450016,
+      0.08645827496274947,
+      0.17205268742137714
+     ],
+     "error": 9.381384558082573e-15
+    },
+    {
+     "epsilon": 0.05,
+     "angle_deg": 75,
+     "sigma_y": [
+      0.0,
+      0.012499651110743647,
+      0.024997208956062292,
+      0.04997767389197023,
+      0.099821462909641
+     ],
+     "analytic": [
+      0.0,
+      0.01249965111074376,
+      0.02499720895606273,
+      0.04997767389197196,
+      0.09982146290964679
+     ],
+     "error": 5.7870375158586285e-15
+    },
+    {
+     "epsilon": 0.05,
+     "angle_deg": 90,
+     "sigma_y": [
+      0.0,
+      2.775557561562892e-18,
+      5.551115123125782e-18,
+      1.1102230246251563e-17,
+      2.2204460492503372e-17
+     ],
+     "analytic": [
+      0.0,
+      3.061616997868383e-18,
+      6.123233995736766e-18,
+      1.2246467991473533e-17,
+      2.4492935982947065e-17
+     ],
+     "error": 2.288475490443693e-18
+    },
+    {
+     "epsilon": 0.1,
+     "angle_deg": 0,
+     "sigma_y": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "analytic": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "error": 0.0
+    },
+    {
+     "epsilon": 0.1,
+     "angle_deg": 15,
+     "sigma_y": [
+      0.0,
+      0.02496114260240749,
+      0.049689575592422056,
+      0.09753047119528171,
+      0.18068161978609656
+     ],
+     "analytic": [
+      0.0,
+      0.024961142602407536,
+      0.049689575592422236,
+      0.0975304711952823,
+      0.1806816197860971
+     ],
+     "error": 5.828670879282072e-16
+    },
+    {
+     "epsilon": 0.1,
+     "angle_deg": 30,
+     "sigma_y": [
+      0.0,
+      0.04324716389533177,
+      0.08617017673185619,
+      0.1697617044657108,
+      0.3193549053285163
+     ],
+     "analytic": [
+      0.0,
+      0.04324716389533163,
+      0.08617017673185556,
+      0.16976170446570812,
+      0.319354905328503
+     ],
+     "error": 1.326716514427062e-14
+    },
+    {
+     "epsilon": 0.1,
+     "angle_deg": 45,
+     "sigma_y": [
+      0.0,
+      0.04995834374875985,
+      0.09966699984131347,
+      0.19734397970509682,
+      0.37900541088990036
+     ],
+     "analytic": [
+      0.0,
+      0.049958343748760015,
+      0.09966699984131396,
+      0.1973439797050983,
+      0.3790054108899014
+     ],
+     "error": 1.4710455076283324e-15
+    },
+    {
+     "epsilon": 0.1,
+     "angle_deg": 60,
+     "sigma_y": [
+      0.0,
+      0.0432832302484502,
+      0.08645827496275021,
+      0.1720526874213802,
+      0.3372461771389317
+     ],
+     "analytic": [
+      0.0,
+      0.043283230248450016,
+      0.08645827496274947,
+      0.17205268742137714,
+      0.3372461771389159
+     ],
+     "error": 1.5765166949677223e-14
+    },
+    {
+     "epsilon": 0.1,
+     "angle_deg": 75,
+     "sigma_y": [
+      0.0,
+      0.024997208956062843,
+      0.049977673891972496,
+      0.099821462909649,
+      0.19857399784416088
+     ],
+     "analytic": [
+      0.0,
+      0.02499720895606273,
+      0.04997767389197196,
+      0.09982146290964679,
+      0.19857399784415014
+     ],
+     "error": 1.074140776324839e-14
+    },
+    {
+     "epsilon": 0.1,
+     "angle_deg": 90,
+     "sigma_y": [
+      0.0,
+      5.551115123125784e-18,
+      1.1102230246251564e-17,
+      2.2204460492503126e-17,
+      4.4408920985006745e-17
+     ],
+     "analytic": [
+      0.0,
+      6.123233995736766e-18,
+      1.2246467991473533e-17,
+      2.4492935982947065e-17,
+      4.898587196589413e-17
+     ],
+     "error": 4.576950980887386e-18
+    },
+    {
+     "epsilon": 0.3,
+     "angle_deg": 0,
+     "sigma_y": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "analytic": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "error": 0.0
+    },
+    {
+     "epsilon": 0.3,
+     "angle_deg": 15,
+     "sigma_y": [
+      0.0,
+      0.07395475888027947,
+      0.14174278618899816,
+      0.2371941264452045,
+      0.18982855486485395
+     ],
+     "analytic": [
+      0.0,
+      0.07395475888027939,
+      0.14174278618899774,
+      0.2371941264452024,
+      0.18982855486485462
+     ],
+     "error": 2.0816681711721685e-15
+    },
+    {
+     "epsilon": 0.3,
+     "angle_deg": 30,
+     "sigma_y": [
+      0.0,
+      0.12844731706462698,
+      0.2482731004681158,
+      0.43100721381514673,
+      0.43694109759012384
+     ],
+     "analytic": [
+      0.0,
+      0.12844731706462684,
+      0.24827310046811504,
+      0.43100721381514373,
+      0.43694109759012306
+     ],
+     "error": 2.9976021664879227e-15
+    },
+    {
+     "epsilon": 0.3,
+     "angle_deg": 45,
+     "sigma_y": [
+      0.0,
+      0.1488775285396412,
+      0.2910806537235836,
+      0.5305480071621029,
+      0.7014780669881389
+     ],
+     "analytic": [
+      0.0,
+      0.14887752853964079,
+      0.2910806537235815,
+      0.5305480071620945,
+      0.701478066988121
+     ],
+     "error": 1.787459069646502e-14
+    },
+    {
+     "epsilon": 0.3,
+     "angle_deg": 60,
+     "sigma_y": [
+      0.0,
+      0.1294172190162402,
+      0.2559280063003436,
+      0.4889947260157662,
+      0.8071695257676159
+     ],
+     "analytic": [
+      0.0,
+      0.1294172190162412,
+      0.25592800630034734,
+      0.48899472601577976,
+      0.8071695257676463
+     ],
+     "error": 3.042011087472929e-14
+    },
+    {
+     "epsilon": 0.3,
+     "angle_deg": 75,
+     "sigma_y": [
+      0.0,
+      0.07492466200331453,
+      0.14939784084206903,
+      0.29520012333478357,
+      0.5621529031440411
+     ],
+     "analytic": [
+      0.0,
+      0.0749246620033148,
+      0.14939784084206978,
+      0.2952001233347865,
+      0.5621529031440465
+     ],
+     "error": 5.440092820663267e-15
+    },
+    {
+     "epsilon": 0.3,
+     "angle_deg": 90,
+     "sigma_y": [
+      0.0,
+      1.6653345369377347e-17,
+      3.3306690738754695e-17,
+      6.661338147750898e-17,
+      1.3322676295501905e-16
+     ],
+     "analytic": [
+      0.0,
+      1.8369701987210297e-17,
+      3.6739403974420595e-17,
+      7.347880794884119e-17,
+      1.4695761589768238e-16
+     ],
+     "error": 1.3730852942663329e-17
+    },
+    {
+     "epsilon": 1.0,
+     "angle_deg": 0,
+     "sigma_y": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "analytic": [
+      0.0,
+      0.0,
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "error": 0.0
+    },
+    {
+     "epsilon": 1.0,
+     "angle_deg": 15,
+     "sigma_y": [
+      0.0,
+      0.21289826888075455,
+      0.2421315677260569,
+      -0.17107162476004287,
+      0.2567485111135756
+     ],
+     "analytic": [
+      0.0,
+      0.21289826888075566,
+      0.24213156772605884,
+      -0.1710716247600463,
+      0.25674851111358155
+     ],
+     "error": 5.9396931817445875e-15
+    },
+    {
+     "epsilon": 1.0,
+     "angle_deg": 30,
+     "sigma_y": [
+      0.0,
+      0.38087999070814305,
+      0.49351332249517393,
+      -0.15847358160063812,
+      0.300606380379647
+     ],
+     "analytic": [
+      0.0,
+      0.3808799907081446,
+      0.4935133224951768,
+      -0.1584735816006413,
+      0.3006063803796258
+     ],
+     "error": 2.120525977034049e-14
+    },
+    {
+     "epsilon": 1.0,
+     "angle_deg": 45,
+     "sigma_y": [
+      0.0,
+      0.459362684932785,
+      0.698455998636611,
+      0.2178396181168681,
+      -0.4144891610427739
+     ],
+     "analytic": [
+      0.0,
+      0.45936268493278426,
+      0.6984559986366085,
+      0.217839618116864,
+      -0.41448916104279954
+     ],
+     "error": 2.5646151868841116e-14
+    },
+    {
+     "epsilon": 1.0,
+     "angle_deg": 60,
+     "sigma_y": [
+      0.0,
+      0.41519469565427525,
+      0.728735249391144,
+      0.7874746712268691,
+      -0.6554101865840898
+     ],
+     "analytic": [
+      0.0,
+      0.41519469565427697,
+      0.7287352493911479,
+      0.7874746712268618,
+      -0.6554101865841196
+     ],
+     "error": 2.986499936241671e-14
+    },
+    {
+     "epsilon": 1.0,
+     "angle_deg": 75,
+     "sigma_y": [
+      0.0,
+      0.24721819622011498,
+      0.47796815240276325,
+      0.8306994183897503,
+      0.8477926140865506
+     ],
+     "analytic": [
+      0.0,
+      0.2472181962201145,
+      0.47796815240276136,
+      0.8306994183897485,
+      0.8477926140866017
+     ],
+     "error": 5.10702591327572e-14
+    },
+    {
+     "epsilon": 1.0,
+     "angle_deg": 90,
+     "sigma_y": [
+      0.0,
+      5.551115123125783e-17,
+      1.1102230246251565e-16,
+      2.2204460492502884e-16,
+      4.4408920985006015e-16
+     ],
+     "analytic": [
+      0.0,
+      6.123233995736766e-17,
+      1.2246467991473532e-16,
+      2.4492935982947064e-16,
+      4.898587196589413e-16
+     ],
+     "error": 4.576950980888113e-17
+    }
+   ],
+   "max_error": 5.10702591327572e-14,
+   "times": [
+    0.0,
+    0.5,
+    1.0,
+    2.0,
+    4.0
+   ],
+   "physical_bound": {
+    "epsilon_per_s": 7.615220592301659e-18,
+    "source": "Bollinger et al., PRL 63, 1031 (1989): nonlinear term < 4e-27 of the 303 MHz 9Be+ transition energy",
+    "t=1s": {
+     "bob_mean_shift": 7.615220592301659e-18,
+     "pairs_for_z_sigma": 4.310970314488579e+35
+    },
+    "t=1000s": {
+     "bob_mean_shift": 7.615220592301658e-15,
+     "pairs_for_z_sigma": 4.3109703144885785e+29
+    },
+    "t=3.15e+07s": {
+     "bob_mean_shift": 2.3987944865750224e-10,
+     "pairs_for_z_sigma": 4.3446412844430125e+20
+    }
+   }
+  },
+  "M4": {
+   "unravel": {
+    "trace_distance": 0.008231799071325216,
+    "bound": 0.13416407864998736,
+    "exact_coherence": 0.18393972058572117,
+    "mc_coherence": 0.18199999999999997,
+    "analytic_coherence": 0.18393972058572117
+   },
+   "premeasurement": {
+    "collapse_pointer": {
+     "idle": {
+      "category": "no_change",
+      "max_d_bob": 0.0,
+      "max_d_ab": 0.0,
+      "mi_final": 2.0
+     },
+     "premeasure_z": {
+      "category": "joint_only",
+      "max_d_bob": 0.0,
+      "max_d_ab": 0.4999999999999999,
+      "mi_final": 1.0000000000000002
+     },
+     "premeasure_x": {
+      "category": "joint_only",
+      "max_d_bob": 2.220446049250313e-16,
+      "max_d_ab": 0.4999999999999999,
+      "mi_final": 1.0000000000000002
+     }
+    },
+    "standard": {
+     "idle": {
+      "category": "no_change",
+      "max_d_bob": 0.0,
+      "max_d_ab": 0.0,
+      "mi_final": 2.0
+     },
+     "premeasure_z": {
+      "category": "joint_only",
+      "max_d_bob": 0.0,
+      "max_d_ab": 0.4999999999999999,
+      "mi_final": 1.0000000000000002
+     },
+     "premeasure_x": {
+      "category": "joint_only",
+      "max_d_bob": 2.220446049250313e-16,
+      "max_d_ab": 0.4999999999999999,
+      "mi_final": 1.0000000000000002
+     }
+    }
+   },
+   "grw_rates": [
+    {
+     "label": "one nucleon, 0.1 nm",
+     "n_nucleons": 1,
+     "dx_m": 1e-10,
+     "rate_per_s": 2.4999996872665518e-23,
+     "collapse_time_s": 4.000000500373579e+22
+    },
+    {
+     "label": "1e10 nucleons (~ 1e-17 kg), 1 um",
+     "n_nucleons": 10000000000.0,
+     "dx_m": 1e-06,
+     "rate_per_s": 9.99999999986112e-07,
+     "collapse_time_s": 1000000.000013888
+    },
+    {
+     "label": "1e15 nucleons (~ 1e-12 kg), 1 um",
+     "n_nucleons": 1000000000000000.0,
+     "dx_m": 1e-06,
+     "rate_per_s": 0.0999999999986112,
+     "collapse_time_s": 10.000000000138881
+    },
+    {
+     "label": "1e20 nucleons (~ 0.17 mg), 1 um",
+     "n_nucleons": 1e+20,
+     "dx_m": 1e-06,
+     "rate_per_s": 9999.999999861122,
+     "collapse_time_s": 0.00010000000000138879
+    }
+   ]
+  },
+  "M5": {
+   "n": 1000000,
+   "by_delta": {
+    "0": {
+     "bob_mean": [
+      [
+       -0.001298,
+       -0.000198,
+       0.00067
+      ],
+      [
+       -0.00059,
+       -0.001704,
+       0.000746
+      ],
+      [
+       0.000414,
+       -0.000832,
+       0.001522
+      ],
+      [
+       -0.00021,
+       0.001222,
+       0.001162
+      ],
+      [
+       0.000964,
+       0.000364,
+       -0.001128
+      ]
+     ],
+     "correlator": [
+      [
+       -1.0,
+       -0.000284,
+       -0.706902
+      ],
+      [
+       0.001238,
+       -1.0,
+       -0.706632
+      ],
+      [
+       -0.705748,
+       -0.705886,
+       -1.0
+      ],
+      [
+       0.002612,
+       0.000962,
+       0.000776
+      ],
+      [
+       -0.57787,
+       -0.578448,
+       -0.81611
+      ]
+     ],
+     "analytic_correlator": [
+      [
+       -1.0,
+       -0.0,
+       -0.707107
+      ],
+      [
+       -0.0,
+       -1.0,
+       -0.707107
+      ],
+      [
+       -0.707107,
+       -0.707107,
+       -1.0
+      ],
+      [
+       -0.0,
+       -0.0,
+       -0.0
+      ],
+      [
+       -0.57735,
+       -0.57735,
+       -0.816497
+      ]
+     ],
+     "max_signalling": 0.0029259999999999998,
+     "se_difference": 0.001414213562373095,
+     "max_correlator_z": 2.612,
+     "premises": [
+      "hidden variables l1, l2 on the sphere fix both outcomes deterministically",
+      "one classical bit c = sgn(a.l1) sgn(a.l2) is sent from Alice to Bob per pair (a non-local channel built into the model)",
+      "equilibrium: l1, l2 uniform (reproduces the singlet exactly)"
+     ]
+    },
+    "0.2": {
+     "bob_mean": [
+      [
+       0.098808,
+       0.000792,
+       0.07822
+      ],
+      [
+       0.069252,
+       -0.00093,
+       0.03547
+      ],
+      [
+       0.082332,
+       0.032166,
+       0.071516
+      ],
+      [
+       0.06424,
+       0.000702,
+       0.04683
+      ],
+      [
+       0.077418,
+       0.01863,
+       0.060078
+      ]
+     ],
+     "correlator": [
+      [
+       -1.0,
+       0.000666,
+       -0.706818
+      ],
+      [
+       0.001774,
+       -1.0,
+       -0.70721
+      ],
+      [
+       -0.708214,
+       -0.705848,
+       -1.0
+      ],
+      [
+       0.00062,
+       -8.8e-05,
+       0.001818
+      ],
+      [
+       -0.575912,
+       -0.577872,
+       -0.816712
+      ]
+     ],
+     "analytic_correlator": [
+      [
+       -1.0,
+       -0.0,
+       -0.707107
+      ],
+      [
+       -0.0,
+       -1.0,
+       -0.707107
+      ],
+      [
+       -0.707107,
+       -0.707107,
+       -1.0
+      ],
+      [
+       -0.0,
+       -0.0,
+       -0.0
+      ],
+      [
+       -0.57735,
+       -0.57735,
+       -0.816497
+      ]
+     ],
+     "max_signalling": 0.042749999999999996,
+     "se_difference": 0.001414213562373095,
+     "max_correlator_z": 1.8179999999999998,
+     "premises": [
+      "hidden variables l1, l2 on the sphere fix both outcomes deterministically",
+      "one classical bit c = sgn(a.l1) sgn(a.l2) is sent from Alice to Bob per pair (a non-local channel built into the model)",
+      "NON-EQUILIBRIUM: l1 has density (1 + 0.2 l1.u)/(4 pi), u = (0.0, 0.0, 1.0) (an assumption beyond quantum mechanics)"
+     ]
+    },
+    "0.6": {
+     "bob_mean": [
+      [
+       0.299796,
+       0.000344,
+       0.241066
+      ],
+      [
+       0.201858,
+       -0.000274,
+       0.105348
+      ],
+      [
+       0.245166,
+       0.09384,
+       0.21426
+      ],
+      [
+       0.19958,
+       -0.000168,
+       0.140682
+      ],
+      [
+       0.226754,
+       0.059696,
+       0.184226
+      ]
+     ],
+     "correlator": [
+      [
+       -1.0,
+       0.000708,
+       -0.706646
+      ],
+      [
+       -0.000644,
+       -1.0,
+       -0.705224
+      ],
+      [
+       -0.707488,
+       -0.706642,
+       -1.0
+      ],
+      [
+       0.00033,
+       -0.001218,
+       0.001808
+      ],
+      [
+       -0.577688,
+       -0.577918,
+       -0.815668
+      ]
+     ],
+     "analytic_correlator": [
+      [
+       -1.0,
+       -0.0,
+       -0.707107
+      ],
+      [
+       -0.0,
+       -1.0,
+       -0.707107
+      ],
+      [
+       -0.707107,
+       -0.707107,
+       -1.0
+      ],
+      [
+       -0.0,
+       -0.0,
+       -0.0
+      ],
+      [
+       -0.57735,
+       -0.57735,
+       -0.816497
+      ]
+     ],
+     "max_signalling": 0.135718,
+     "se_difference": 0.001414213562373095,
+     "max_correlator_z": 2.6626546889965397,
+     "premises": [
+      "hidden variables l1, l2 on the sphere fix both outcomes deterministically",
+      "one classical bit c = sgn(a.l1) sgn(a.l2) is sent from Alice to Bob per pair (a non-local channel built into the model)",
+      "NON-EQUILIBRIUM: l1 has density (1 + 0.6 l1.u)/(4 pi), u = (0.0, 0.0, 1.0) (an assumption beyond quantum mechanics)"
+     ]
+    },
+    "1": {
+     "bob_mean": [
+      [
+       0.500524,
+       -0.000746,
+       0.402446
+      ],
+      [
+       0.333742,
+       -0.000408,
+       0.17393
+      ],
+      [
+       0.406668,
+       0.161074,
+       0.353456
+      ],
+      [
+       0.334656,
+       0.00085,
+       0.235388
+      ],
+      [
+       0.382386,
+       0.099048,
+       0.307138
+      ]
+     ],
+     "correlator": [
+      [
+       -1.0,
+       0.000518,
+       -0.707014
+      ],
+      [
+       -0.00125,
+       -1.0,
+       -0.707418
+      ],
+      [
+       -0.706772,
+       -0.707092,
+       -1.0
+      ],
+      [
+       0.001118,
+       0.000822,
+       -5.2e-05
+      ],
+      [
+       -0.576246,
+       -0.577786,
+       -0.816856
+      ]
+     ],
+     "analytic_correlator": [
+      [
+       -1.0,
+       -0.0,
+       -0.707107
+      ],
+      [
+       -0.0,
+       -1.0,
+       -0.707107
+      ],
+      [
+       -0.707107,
+       -0.707107,
+       -1.0
+      ],
+      [
+       -0.0,
+       -0.0,
+       -0.0
+      ],
+      [
+       -0.57735,
+       -0.57735,
+       -0.816497
+      ]
+     ],
+     "max_signalling": 0.22851600000000002,
+     "se_difference": 0.001414213562373095,
+     "max_correlator_z": 1.3524480266299523,
+     "premises": [
+      "hidden variables l1, l2 on the sphere fix both outcomes deterministically",
+      "one classical bit c = sgn(a.l1) sgn(a.l2) is sent from Alice to Bob per pair (a non-local channel built into the model)",
+      "NON-EQUILIBRIUM: l1 has density (1 + 1 l1.u)/(4 pi), u = (0.0, 0.0, 1.0) (an assumption beyond quantum mechanics)"
+     ]
+    }
+   }
+  },
+  "M6": {
+   "noisy_pr": [
+    {
+     "v": 0.0,
+     "chsh": 0.0,
+     "signalling": 0.0,
+     "local": true
+    },
+    {
+     "v": 0.25,
+     "chsh": 1.0,
+     "signalling": 0.0,
+     "local": true
+    },
+    {
+     "v": 0.45,
+     "chsh": 1.8000000000000003,
+     "signalling": 0.0,
+     "local": true
+    },
+    {
+     "v": 0.5,
+     "chsh": 2.0,
+     "signalling": 0.0,
+     "local": true
+    },
+    {
+     "v": 0.55,
+     "chsh": 2.2,
+     "signalling": 0.0,
+     "local": false
+    },
+    {
+     "v": 0.75,
+     "chsh": 3.0,
+     "signalling": 0.0,
+     "local": false
+    },
+    {
+     "v": 1.0,
+     "chsh": 4.0,
+     "signalling": 0.0,
+     "local": false
+    }
+   ],
+   "signalling_control": [
+    {
+     "strength": 0.05,
+     "signalling_a_to_b": 0.050000000000000044
+    },
+    {
+     "strength": 0.5,
+     "signalling_a_to_b": 0.5
+    },
+    {
+     "strength": 1.0,
+     "signalling_a_to_b": 1.0
+    }
+   ]
+  },
+  "_timing_s": {
+   "M1": 6.887967586517334,
+   "M2": 101.3390486240387,
+   "M3": 9.376133441925049,
+   "M4": 66.56897592544556,
+   "M5": 19.28062677383423,
+   "M6": 0.019625425338745117
+  }
+ }
+}
