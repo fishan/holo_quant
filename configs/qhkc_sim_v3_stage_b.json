@@ -1,0 +1,47 @@
+{
+  "study": "qhkc_sim_v3_stage_b",
+  "status": "exploratory; criteria fixed before the registered run",
+  "seeds": {"process_probes": 5201, "trajectories": [5202, 5203, 5204, 5205, 5206, 5207, 5208], "mutation_trajectories": 5209},
+  "scenarios": {
+    "alpha": 0.39269908169872414,
+    "alpha_esd": 1.1780972450961724,
+    "werner_v": 0.9,
+    "field_A": [0.5, 0.2],
+    "field_B": [0.8, 0.3],
+    "oblique_axis": [0.775, 0.328, 0.540],
+    "pseudomode_nmax_B": 2,
+    "shared_nmax": 2,
+    "process_slots": [0.0, 0.6, 1.2, 1.8],
+    "process_random_probes": 12
+  },
+  "max_step": {"exact": 0.01, "ode": 0.01, "smooth": 0.001},
+  "tolerances": {
+    "linear": {"exact": 1e-10, "ode": 1e-7, "smooth": 1e-5},
+    "entropy": {"exact": 1e-8, "ode": 1e-5, "smooth": 1e-3}
+  },
+  "differ_min": 1e-3,
+  "trajectories": {
+    "n": 20000,
+    "sigmas": 6.0,
+    "floor": 2.5e-4,
+    "subsets_note": "all observe.reduced subsets, real and imaginary part of every element, every output time",
+    "scenarios": [
+      "S05_sequential/full_T1",
+      "S07_lossy_measurement/alice_lossy",
+      "S08_depolarization/AB_markov_fields",
+      "S09_decoherence/thermal_B_fields_alice_monitor",
+      "S10_amplitude_damping/both_fields",
+      "S12_local_environment/pm_alice_measure",
+      "S13_shared_mode/alice_measure"
+    ]
+  },
+  "predictions": {
+    "B1": "every compared quantity, at every output time, for every pair among E0 (qhkc_sim), R1 (QuTiP), R2 (dilation), lies within its tolerance in all scenarios",
+    "B2": "in every engine the outcome-averaged conditional states equal the unconditional reduced states within the linear tolerance of the scenario class",
+    "B3": "the six analytic benchmarks hold in every engine (linear tolerance; sqrt of it for concurrence)",
+    "B4": "multi-time process: direct outputs of E0, R1, R2 and the link-product predictions of E0 agree, and the process tensor of E0 equals the tomographic reconstruction of R2, within the ode tolerance",
+    "B5": "in every engine, separately: where Alice's actions are local (expect = equal) Bob's reduced state, Bob's outcome law and Bob's process outputs coincide with the reference within the class tolerance; where a physical A-B link exists (expect = differ, category 2) the maximal trace distance of Bob's state exceeds differ_min",
+    "B6": "quantum-jump averages agree with E0 within 6 standard errors + floor for every element",
+    "B7": "sensitivity of the comparison: each deliberately corrupted scenario given to R2 is flagged against E0 run on the original"
+  }
+}
