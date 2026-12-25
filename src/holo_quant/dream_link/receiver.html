@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Получатель</title>
+<style>
+:root{color-scheme:dark}body{background:#14161a;color:#d8dade;font:17px/1.5 system-ui,sans-serif;max-width:860px;margin:0 auto;padding:20px}
+h1{font-size:22px}button{font:inherit;padding:10px 18px;border:0;border-radius:8px;background:#3b6ea8;color:#fff;cursor:pointer}
+button:disabled{background:#33373e;color:#888;cursor:default}button.quiet{background:#2a2e35}textarea{width:100%;box-sizing:border-box;min-height:220px;font:inherit;background:#1d2026;color:inherit;border:1px solid #3a3f48;border-radius:8px;padding:10px}
+label{display:block;margin:10px 0}.note{color:#9aa0a8;font-size:15px}#fault{background:#6b2222;padding:10px;border-radius:8px}.demo{color:#e0a030}
+img{max-width:100%;border-radius:6px;display:block}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{position:relative;background:#1d2026;border:2px solid #3a3f48;border-radius:10px;padding:8px;cursor:pointer}
+.card img{width:100%;height:300px;object-fit:contain}.card b{position:absolute;top:12px;left:12px;background:#3b6ea8;border-radius:50%;width:38px;height:38px;line-height:38px;text-align:center}.card b:empty{display:none}
+section{margin:22px 0}[hidden]{display:none!important}
+</style></head><body><h1>Получатель</h1><p id="fault" hidden></p><p id="head" class="note"></p>
+<p id="demo" class="demo" hidden>Демонстрация, результат не считается. Ночь: <select id="pick"></select></p>
+
+<section id="closed"><p id="closedText"></p></section>
+<section id="write"><h2 id="nightTitle"></h2><p>Запишите всё, что помните: образы, цвета, места, людей, настроение. Не толкуйте и не угадывайте. Текст сохраняется сам, можно дописывать ночью.</p>
+<textarea id="text"></textarea><label><input type="checkbox" id="norecall"> Снов не помню (ночь не зачитывается)</label>
+<label><input type="checkbox" id="leaked"> Общался(ась) с отправителем с вечера или узнал(а) что-то о картинке (ночь не зачитывается)</label>
+<button id="lock">Запечатать запись</button><p class="note">После этого изменить запись нельзя, и появятся четыре картинки.</p></section>
+<section id="judge"><h2>Какая картинка ближе к вашему сну?</h2><p>Нажимайте по порядку: первая — самая похожая, четвёртая — самая непохожая.</p><div class="grid" id="cards"></div>
+<details><summary class="note">Моя запись</summary><p id="mine" style="white-space:pre-wrap"></p></details>
+<p><button id="seal" disabled>Запечатать ответ</button> <button id="reset" class="quiet">Начать порядок заново</button></p></section>
+<section id="finished"><p>Готово, ночь записана. Файл с копией сохранён в «Загрузки». Правильный ответ узнаете в конце исследования.</p></section>
+<section id="files"><button id="export" class="quiet">Сохранить все записи</button> <button id="restore" class="quiet">Восстановить из файла</button><input type="file" id="file" accept=".json" hidden></section>
+<script>
+const D = /*DATA*/null;
+/*COMMON*/
+
+const KEY = "dream-receiver-" + P.study, DRAFT = KEY + "-draft-";
+let night, order = [];
+const all = () => load(KEY, []), found = () => all().find(r => r.date === night);
+const backup = () => download(`dreams_${P.study}.json`, {public: P, records: all()});
+function draw() {
+  const list = all(), waiting = list.find(r => !r.order && !r.no_recall && !r.leaked);
+  $("head").textContent = `Исследование ${P.study}. Записано ночей: ${list.length} из ${P.nights.length}.`;
+  night = P.demo ? $("pick").value : waiting ? waiting.date : nightOf(18);
+  if (!NIGHTS[night]) { $("closedText").textContent = `Первая запись — утром после ночи ${human(P.nights[0].date)}, последняя — после ночи ${human(LAST)}.`; show("closed", "files"); return; }
+  const r = found();
+  if (!r) {
+    $("nightTitle").textContent = `Ночь, начавшаяся вечером ${human(night)}`; $("text").value = localStorage.getItem(DRAFT + night) || "";
+    $("norecall").checked = $("leaked").checked = false; show("write", "files");
+  } else if (!r.order && !r.no_recall && !r.leaked) { $("mine").textContent = r.text; order = []; cards(); show("judge"); }
+  else show("finished", "files");
+}
+function cards() {
+  $("cards").replaceChildren(...NIGHTS[night].pictures.map(id => {
+    const c = document.createElement("div"), i = new Image(), b = document.createElement("b");
+    c.className = "card"; i.src = D.images[id]; b.textContent = order.includes(id) ? order.indexOf(id) + 1 : ""; c.append(i, b);
+    c.onclick = () => { if (!order.includes(id)) { order.push(id); cards(); } };
+    return c;
+  }));
+  $("seal").disabled = order.length < 4;
+}
+$("text").oninput = () => localStorage.setItem(DRAFT + night, $("text").value);
+$("lock").onclick = async () => {
+  const text = $("text").value.trim().toWellFormed(), no_recall = $("norecall").checked, leaked = $("leaked").checked, list = all();
+  if (!text && !no_recall && !leaked) { alert("Запишите сон или отметьте, что снов не помните."); return; }
+  if (found() || !confirm("Запечатать? Изменить запись будет нельзя.")) return;
+  const previous = list.length ? list[list.length - 1].lock : "", locked_at = new Date().toISOString();
+  list.push({date: night, text, no_recall, leaked, locked_at, previous, lock: await sha([P.study, previous, night, text, no_recall, leaked, locked_at])});
+  save(KEY, list); if (no_recall || leaked) backup(); draw();
+};
+$("reset").onclick = () => { order = []; cards(); };
+$("seal").onclick = async () => {
+  const list = all(), r = list.find(x => x.date === night), judged_at = new Date().toISOString(), final = [...order];
+  if (r.order || final.length < 4) return;
+  Object.assign(r, {order: final, judged_at, judgement: await sha([r.lock, final, judged_at])});
+  save(KEY, list); backup(); draw();
+};
+$("export").onclick = backup;
+$("restore").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const x = JSON.parse(await $("file").files[0].text());
+  if (x.public.study !== P.study) { alert("Это файл другого исследования."); return; }
+  if (x.records.length < all().length) { alert("В файле меньше записей, чем здесь. Ничего не изменено."); return; }
+  save(KEY, x.records); draw();
+};
+if (P.demo) { $("demo").hidden = false; P.nights.forEach(n => $("pick").add(new Option(human(n.date), n.date))); $("pick").onchange = draw; }
+draw();
+</script></body></html>

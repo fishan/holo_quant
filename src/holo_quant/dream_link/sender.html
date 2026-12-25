@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Отправитель</title>
+<style>
+:root{color-scheme:dark}body{background:#14161a;color:#d8dade;font:17px/1.5 system-ui,sans-serif;max-width:860px;margin:0 auto;padding:20px}
+h1{font-size:22px}button{font:inherit;padding:10px 18px;border:0;border-radius:8px;background:#3b6ea8;color:#fff;cursor:pointer}
+button:disabled{background:#33373e;color:#888;cursor:default}button.quiet{background:#2a2e35}textarea{width:100%;box-sizing:border-box;min-height:220px;font:inherit;background:#1d2026;color:inherit;border:1px solid #3a3f48;border-radius:8px;padding:10px}
+label{display:block;margin:10px 0}.note{color:#9aa0a8;font-size:15px}#fault{background:#6b2222;padding:10px;border-radius:8px}.demo{color:#e0a030}
+img{max-width:100%;border-radius:6px;display:block}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}#image{max-height:80vh}.card{position:relative;background:#1d2026;border:2px solid #3a3f48;border-radius:10px;padding:8px;cursor:pointer}
+.card img{width:100%;height:300px;object-fit:contain}.card b{position:absolute;top:12px;left:12px;background:#3b6ea8;border-radius:50%;width:38px;height:38px;line-height:38px;text-align:center}.card b:empty{display:none}
+section{margin:22px 0}[hidden]{display:none!important}
+</style></head><body><h1>Отправитель</h1><p id="fault" hidden></p><p id="head" class="note"></p>
+<p id="demo" class="demo" hidden>Демонстрация, результат не считается. Ночь: <select id="pick"></select></p>
+
+<section id="closed"><p id="closedText"></p></section>
+<section id="before"><p>До утра вы не общаетесь с получателем: ни голосом, ни сообщениями, ни через других людей. О том, была ли сегодня картинка, не говорите до конца исследования.</p>
+<label><input type="checkbox" id="quiet"> Мы попрощались, телефон отложен</label><button id="open" disabled>Открыть задание на ночь</button></section>
+<section id="rest"><p><b>Сегодня контрольная ночь: картинки нет.</b> Займитесь своими делами и ничего не отправляйте. Получателю об этом не говорите.</p></section>
+<section id="picture"><img id="image" alt="картинка этой ночи"><p id="title" class="note"></p><p>Смотрите на картинку не меньше 15 минут. Представьте, что вы внутри неё и рассказываете о ней получателю.</p>
+<button id="done">Я смотрел(а) не меньше 15 минут</button></section>
+<section id="finished"><p>Готово, эта ночь записана. Спокойной ночи.</p></section>
+<section id="end"><p>Исследование закончено. <b>Сначала</b> возьмите у получателя файл с записями, только потом отдайте ключ.</p><button id="key">Сохранить ключ и журнал</button></section>
+<script>
+const D = /*DATA*/null;
+/*COMMON*/
+
+const KEY = "dream-sender-" + P.study;
+let night;
+function draw() {
+  const log = load(KEY, {}), h = new Date().getHours();
+  $("head").textContent = `Исследование ${P.study}. Ночей всего: ${P.nights.length}, картинку вы смотрели: ${Object.keys(log).length}.`;
+  $("quiet").checked = false; $("open").disabled = true;
+  night = P.demo ? $("pick").value : nightOf(12);
+  if (P.demo) { show(log[night] ? "finished" : "before", "end"); return; }
+  if (nightOf(18) > LAST) { show("end"); return; }
+  if (!NIGHTS[night]) { $("closedText").textContent = `Первая ночь: ${human(P.nights[0].date)}, последняя: ${human(LAST)}.`; show("closed"); return; }
+  if (h >= 6 && h < 18) { $("closedText").textContent = nightOf(0) > LAST ? "Последняя ночь прошла. Ключ можно будет сохранить сегодня после 18:00." : "Задание откроется в 18:00."; show("closed"); return; }
+  show(log[night] ? "finished" : "before");
+}
+$("quiet").onchange = () => $("open").disabled = !$("quiet").checked;
+$("open").onclick = () => {
+  const s = D.secret.nights.find(n => n.date === night);
+  if (!s.sending) { show("rest"); return; }
+  $("image").src = D.images[s.target]; show("picture");
+};
+$("done").onclick = () => { const log = load(KEY, {}); log[night] = new Date().toISOString(); save(KEY, log); $("image").removeAttribute("src"); draw(); };
+$("key").onclick = () => download(`key_${P.study}.json`, {study: P.study, public: P, nights: D.secret.nights, log: load(KEY, {})});
+if (P.demo) { $("demo").hidden = false; P.nights.forEach(n => $("pick").add(new Option(human(n.date), n.date))); $("pick").onchange = draw; }
+draw();
+</script></body></html>

@@ -13,3 +13,6 @@ datasets/results/
 
 # Local tool state (contains a session token)
 .chronicles/
+
+# Dream experiment: personal records, secret targets, downloaded pictures
+dream_data/
