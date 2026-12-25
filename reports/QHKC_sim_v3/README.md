@@ -8,6 +8,7 @@
 | `stage_c4` | многовременная динамика Боба | 7 из 7 | [MULTI_TIME_DYNAMICS](../../docs/qhkc_sim_v3/MULTI_TIME_DYNAMICS.md) |
 | `stage_c5` | сходимость | 8 из 9 (N5 нет) | [NUMERICAL_VALIDATION](../../docs/qhkc_sim_v3/NUMERICAL_VALIDATION.md) |
 | `stage_c_exp` | опубликованные эксперименты | 5 из 9 (X4, X6, X7, X9 нет) | [EXPERIMENTAL_VALIDATION](../../docs/qhkc_sim_v3/EXPERIMENTAL_VALIDATION.md) |
+| `stage_d` | модель де Бройля–Бома, пара в опыте Штерна–Герлаха | 8 из 8 | [PHYSICS_MODEL_AUDIT](../../docs/qhkc_sim_v3/PHYSICS_MODEL_AUDIT.md) |
 
 В каждом каталоге: `results.json` (числа, конфигурация, коммит), `report.md` (таблицы), рисунки, где нужны — `records.npz`.
 Критерии закоммичены до прогонов и после них не менялись.
