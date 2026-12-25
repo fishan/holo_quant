@@ -1,0 +1,680 @@
+{
+ "study": "qhkc_sim_v3_stage_c5",
+ "commit": "1220495f0a8cbaf83119fcc35013b08ed9416171",
+ "python": "3.13.5",
+ "config": {
+  "study": "qhkc_sim_v3_stage_c5",
+  "status": "exploratory; criteria fixed before the registered run",
+  "seeds": {
+   "random_generators": 5240,
+   "trajectories": 5241
+  },
+  "steps": [
+   0.1,
+   0.05,
+   0.025,
+   0.0125,
+   0.00625,
+   0.003125
+  ],
+  "rtols": [
+   0.001,
+   1e-05,
+   1e-07,
+   1e-09,
+   1e-11
+  ],
+  "integrator_time": 10.0,
+  "digits": 40,
+  "trajectories": [
+   250,
+   1000,
+   4000,
+   16000,
+   64000
+  ],
+  "truncation": {
+   "photons": [
+    0,
+    1,
+    2,
+    4,
+    8
+   ],
+   "g": 0.3,
+   "t_end": 10.0,
+   "n_t": 41,
+   "extra": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    8,
+    10
+   ],
+   "reference_extra": 16
+  },
+  "bath_modes": {
+   "m": [
+    10,
+    20,
+    40,
+    80,
+    160,
+    320
+   ],
+   "gamma0": 5.0,
+   "lam": 1.0,
+   "half_width": 40.0,
+   "t_end": 3.0,
+   "n_t": 31
+  },
+  "long": {
+   "steps": 100000,
+   "dt": 0.1
+  },
+  "dimensions": [
+   2,
+   4,
+   8,
+   16,
+   24
+  ],
+  "qubits": [
+   2,
+   4,
+   6,
+   8,
+   10
+  ],
+  "false_signal": {
+   "rtols": [
+    0.001,
+    1e-05,
+    1e-07,
+    1e-09
+   ],
+   "steps": [
+    0.2,
+    0.05
+   ]
+  },
+  "predictions": {
+   "N1": "time step: the midpoint rule of qhkc_sim converges with order 2 (log-log slope 2 +- 0.05 over the last three halvings) for cosine and gaussian detuned pulses with dissipation",
+   "N2": "integrators against a 40-digit exponential after 10 time units: expm <= 1e-12, krylov <= 1e-11, DOP853 error decreases monotonically with rtol and is <= 1e-9 at rtol 1e-11, QuTiP <= 1e-6 at its stage-B settings",
+   "N3": "truncation: with m initial photons and the full coupling the error decreases monotonically with n_max - m and is <= 1e-6 at n_max = m + 10 for every m",
+   "N4": "number of bath modes: the closed discretised Lorentzian bath converges to the pseudomode, monotonically from 20 modes on, error <= 0.03 at 320 modes (limited by the frequency window)",
+   "N5": "long evolution: after 100000 steps the trace drift is <= 1e-9, the smallest eigenvalue >= -1e-12, and the closed state agrees with the direct solution within 1e-9",
+   "N6": "dimension: for random GKSL generators up to D = 24 the propagator stays CPTP (Choi eigenvalue >= -1e-11 D, trace condition <= 1e-11) and expm agrees with DOP853 within 1e-9",
+   "N7": "density-matrix and state-vector evolution agree within 1e-11 up to 10 qubits (reduced states)",
+   "N8": "order of operations: simultaneous operations on different parties commute (<= 1e-14); on the same party the simulator applies them in list order (<= 1e-14 against explicit products) and the other order differs (> 1e-2)",
+   "N9": "false signals: with qhkc_sim's exponential propagators Alice's local action does not move rho_B beyond 1e-13 even with a grossly insufficient step; with an adaptive ODE solver a spurious dependence appears, bounded by 100 rtol"
+  }
+ },
+ "seconds": 15.978410799987614,
+ "step_convergence": {
+  "cosine": {
+   "step": [
+    0.1,
+    0.05,
+    0.025,
+    0.0125,
+    0.00625,
+    0.003125
+   ],
+   "error": [
+    0.001137685711044445,
+    0.0002805020640224143,
+    6.988253741868622e-05,
+    1.745547885245724e-05,
+    4.362922993661478e-06,
+    1.090671607917315e-06
+   ],
+   "orders": [
+    2.020018772233105,
+    2.005007488437142,
+    2.0012520585459623,
+    2.0003130193442114,
+    2.0000782264702632
+   ]
+  },
+  "gaussian": {
+   "step": [
+    0.1,
+    0.05,
+    0.025,
+    0.0125,
+    0.00625,
+    0.003125
+   ],
+   "error": [
+    0.0015399747784514781,
+    0.0003854597891858882,
+    9.639315433034712e-05,
+    2.410003715216917e-05,
+    6.025118320278496e-06,
+    1.5062863614372745e-06
+   ],
+   "orders": [
+    1.9982544503328203,
+    1.9995777697763488,
+    1.9998953219794335,
+    1.9999738923484323,
+    1.9999935049086592
+   ]
+  }
+ },
+ "integrators": {
+  "expm": 1.0842673961263329e-15,
+  "krylov": 2.13637939759245e-15,
+  "dop853": {
+   "0.001": 0.0003525827016129958,
+   "1e-05": 3.5662959878853036e-06,
+   "1e-07": 3.28600565237694e-08,
+   "1e-09": 3.130218494569471e-10,
+   "1e-11": 3.018793788638021e-12
+  },
+  "qutip": 7.350181739616718e-10
+ },
+ "trajectories": {
+  "250": 0.018856620388270413,
+  "1000": 0.02177785325306427,
+  "4000": 0.0067193126533901274,
+  "16000": 0.0032404735246488285,
+  "64000": 0.0017465317169124738
+ },
+ "bath_modes": {
+  "10": 0.9802006930046666,
+  "20": 0.9406608820026663,
+  "40": 0.10851862265136876,
+  "80": 0.0067961120897912924,
+  "160": 2.0010292138050723e-05,
+  "320": 1.935274200359771e-05
+ },
+ "long_run": {
+  "closed": [
+   {
+    "step": 1.0,
+    "trace": 4.119968255444917e-18,
+    "hermiticity": 2.797157557069881e-17,
+    "min_eigenvalue": -1.8297777405612822e-16,
+    "error": 2.423651445728339e-16
+   },
+   {
+    "step": 2.0,
+    "trace": 2.2211616767709523e-16,
+    "hermiticity": 8.355534721610418e-17,
+    "min_eigenvalue": -4.6953159159704755e-17,
+    "error": 2.2247786310271853e-16
+   },
+   {
+    "step": 4.0,
+    "trace": 7.37257477290143e-18,
+    "hermiticity": 1.6711069443220836e-16,
+    "min_eigenvalue": -1.1561645982037303e-16,
+    "error": 2.220513810852149e-16
+   },
+   {
+    "step": 6.0,
+    "trace": 3.332035340137203e-16,
+    "hermiticity": 3.4170089680666063e-16,
+    "min_eigenvalue": -1.1746498769297261e-16,
+    "error": 5.577522092999843e-16
+   },
+   {
+    "step": 11.0,
+    "trace": 5.552090819334006e-16,
+    "hermiticity": 7.11431226040132e-16,
+    "min_eigenvalue": -2.2166174788445932e-16,
+    "error": 8.400361489980554e-16
+   },
+   {
+    "step": 17.0,
+    "trace": 1.1102284456227842e-15,
+    "hermiticity": 5.4672143489065705e-16,
+    "min_eigenvalue": -4.2782880945997256e-16,
+    "error": 1.3471208459112775e-15
+   },
+   {
+    "step": 28.0,
+    "trace": 1.3331059989694802e-15,
+    "hermiticity": 5.620504062164855e-16,
+    "min_eigenvalue": -5.39414078464505e-16,
+    "error": 1.0087920413118926e-15
+   },
+   {
+    "step": 46.0,
+    "trace": 1.7771126687401056e-15,
+    "hermiticity": 1.2050523549074438e-15,
+    "min_eigenvalue": -7.124524510937489e-16,
+    "error": 2.0606528920186867e-15
+   },
+   {
+    "step": 74.0,
+    "trace": 2.6660325338436037e-15,
+    "hermiticity": 1.2802259252708836e-15,
+    "min_eigenvalue": -9.65696559727002e-16,
+    "error": 1.8881706029429568e-15
+   },
+   {
+    "step": 121.0,
+    "trace": 4.113916016226244e-15,
+    "hermiticity": 1.5525775109992423e-15,
+    "min_eigenvalue": -1.7653724707287869e-15,
+    "error": 2.647313066985224e-15
+   },
+   {
+    "step": 195.0,
+    "trace": 6.890140838073012e-15,
+    "hermiticity": 2.00240972548925e-15,
+    "min_eigenvalue": -2.8706360959180463e-15,
+    "error": 5.921767677594486e-15
+   },
+   {
+    "step": 316.0,
+    "trace": 1.2668007943261796e-14,
+    "hermiticity": 2.2465975041872906e-15,
+    "min_eigenvalue": -5.111584230826662e-15,
+    "error": 1.0492263963411244e-14
+   },
+   {
+    "step": 510.0,
+    "trace": 1.6676851906430494e-14,
+    "hermiticity": 3.85068132658358e-15,
+    "min_eigenvalue": -7.514784347707156e-15,
+    "error": 1.840063311541581e-14
+   },
+   {
+    "step": 825.0,
+    "trace": 2.502643438231246e-14,
+    "hermiticity": 5.852256765543684e-15,
+    "min_eigenvalue": -1.195576551302337e-14,
+    "error": 2.8177573997197513e-14
+   },
+   {
+    "step": 1333.0,
+    "trace": 3.5722771325200434e-14,
+    "hermiticity": 1.0422258056003336e-14,
+    "min_eigenvalue": -1.7293488345739173e-14,
+    "error": 4.1138150564198716e-14
+   },
+   {
+    "step": 2154.0,
+    "trace": 5.6542462401383886e-14,
+    "hermiticity": 1.5531800699575822e-14,
+    "min_eigenvalue": -2.6582825327258235e-14,
+    "error": 5.909440227850525e-14
+   },
+   {
+    "step": 3480.0,
+    "trace": 8.75221188409358e-14,
+    "hermiticity": 2.593863606406459e-14,
+    "min_eigenvalue": -4.1864359353796804e-14,
+    "error": 6.842544887895548e-14
+   },
+   {
+    "step": 5623.0,
+    "trace": 1.4763590986091181e-13,
+    "hermiticity": 5.654331169946403e-14,
+    "min_eigenvalue": -6.766564381223978e-14,
+    "error": 1.092517986464793e-13
+   },
+   {
+    "step": 9085.0,
+    "trace": 2.412828531293472e-13,
+    "hermiticity": 6.653103276549255e-14,
+    "min_eigenvalue": -1.1274866962197359e-13,
+    "error": 2.060340563569345e-13
+   },
+   {
+    "step": 14677.0,
+    "trace": 3.9579235655961906e-13,
+    "hermiticity": 1.3066307284016556e-13,
+    "min_eigenvalue": -1.8358412293891304e-13,
+    "error": 2.7459040583874384e-13
+   },
+   {
+    "step": 23713.0,
+    "trace": 6.430638302902502e-13,
+    "hermiticity": 2.650840811599861e-13,
+    "min_eigenvalue": -2.938322582199484e-13,
+    "error": 8.124032506154703e-13
+   },
+   {
+    "step": 38311.0,
+    "trace": 1.048519396657551e-12,
+    "hermiticity": 3.6618526309606953e-13,
+    "min_eigenvalue": -4.704175450087036e-13,
+    "error": 8.550051617007513e-13
+   },
+   {
+    "step": 61896.0,
+    "trace": 1.6876733635387225e-12,
+    "hermiticity": 6.087471247933938e-13,
+    "min_eigenvalue": -7.745319284037164e-13,
+    "error": 1.827738017077171e-12
+   },
+   {
+    "step": 100000.0,
+    "trace": 2.7037063728272642e-12,
+    "hermiticity": 1.0463747923683542e-12,
+    "min_eigenvalue": -1.2463411687822332e-12,
+    "error": 2.0554185504700948e-12
+   }
+  ],
+  "open": [
+   {
+    "step": 1.0,
+    "trace": 1.3010426069826053e-18,
+    "hermiticity": 1.962615573354719e-17,
+    "min_eigenvalue": 4.3896755929545876e-07
+   },
+   {
+    "step": 2.0,
+    "trace": 2.168404344971009e-18,
+    "hermiticity": 7.473417450352271e-17,
+    "min_eigenvalue": 3.5503623954890023e-06
+   },
+   {
+    "step": 4.0,
+    "trace": 3.903127820947816e-18,
+    "hermiticity": 1.6711069443220836e-16,
+    "min_eigenvalue": 3.722716685558287e-05
+   },
+   {
+    "step": 6.0,
+    "trace": 2.220808390968838e-16,
+    "hermiticity": 9.15960278627676e-17,
+    "min_eigenvalue": 0.0002151340943142157
+   },
+   {
+    "step": 11.0,
+    "trace": 4.444805783766038e-16,
+    "hermiticity": 2.2247786310271853e-16,
+    "min_eigenvalue": 0.0034139251045119472
+   },
+   {
+    "step": 17.0,
+    "trace": 1.165787094047063e-16,
+    "hermiticity": 3.2439329000766293e-16,
+    "min_eigenvalue": 0.007561888180906025
+   },
+   {
+    "step": 28.0,
+    "trace": 1.2233653814402617e-15,
+    "hermiticity": 3.787898901196402e-16,
+    "min_eigenvalue": 0.017723754578092787
+   },
+   {
+    "step": 46.0,
+    "trace": 1.116483586430202e-15,
+    "hermiticity": 3.817180076378986e-16,
+    "min_eigenvalue": 0.02393308486354582
+   },
+   {
+    "step": 74.0,
+    "trace": 2.673952060249962e-15,
+    "hermiticity": 5.828670879282072e-16,
+    "min_eigenvalue": 0.028955862202607888
+   },
+   {
+    "step": 121.0,
+    "trace": 3.794739239037931e-15,
+    "hermiticity": 5.978733960281817e-16,
+    "min_eigenvalue": 0.04277208328633526
+   },
+   {
+    "step": 195.0,
+    "trace": 6.029834922811526e-15,
+    "hermiticity": 7.200419022730858e-16,
+    "min_eigenvalue": 0.059760925742578366
+   },
+   {
+    "step": 316.0,
+    "trace": 8.940460902076831e-15,
+    "hermiticity": 9.246076126956382e-16,
+    "min_eigenvalue": 0.06865742579640106
+   },
+   {
+    "step": 510.0,
+    "trace": 1.5185438000447707e-14,
+    "hermiticity": 1.797173521111972e-15,
+    "min_eigenvalue": 0.06933297517003652
+   },
+   {
+    "step": 825.0,
+    "trace": 2.246492503903945e-14,
+    "hermiticity": 2.229119666630197e-15,
+    "min_eigenvalue": 0.06890118732752243
+   },
+   {
+    "step": 1333.0,
+    "trace": 3.400084027305771e-14,
+    "hermiticity": 3.2231162183649076e-15,
+    "min_eigenvalue": 0.06956040389225443
+   },
+   {
+    "step": 2154.0,
+    "trace": 5.202718435477097e-14,
+    "hermiticity": 5.464378949326942e-15,
+    "min_eigenvalue": 0.07004513643813134
+   },
+   {
+    "step": 3480.0,
+    "trace": 8.422851590072478e-14,
+    "hermiticity": 8.530502693115949e-15,
+    "min_eigenvalue": 0.07012682022923704
+   },
+   {
+    "step": 5623.0,
+    "trace": 1.340277755046774e-13,
+    "hermiticity": 1.3579415369946446e-14,
+    "min_eigenvalue": 0.07012993618384444
+   },
+   {
+    "step": 9085.0,
+    "trace": 2.2980664342478114e-13,
+    "hermiticity": 2.263467191454538e-14,
+    "min_eigenvalue": 0.07012995065882542
+   },
+   {
+    "step": 14677.0,
+    "trace": 3.962245663391146e-13,
+    "hermiticity": 3.801473025255575e-14,
+    "min_eigenvalue": 0.07012995066125356
+   },
+   {
+    "step": 23713.0,
+    "trace": 4.1046444930238705e-13,
+    "hermiticity": 6.370078076134433e-14,
+    "min_eigenvalue": 0.07012995066125378
+   },
+   {
+    "step": 38311.0,
+    "trace": 4.848532914490409e-13,
+    "hermiticity": 8.982398158607907e-14,
+    "min_eigenvalue": 0.07012995066124857
+   },
+   {
+    "step": 61896.0,
+    "trace": 6.037203150512824e-13,
+    "hermiticity": 1.4068867598693302e-13,
+    "min_eigenvalue": 0.07012995066123949
+   },
+   {
+    "step": 100000.0,
+    "trace": 7.913839219595919e-13,
+    "hermiticity": 2.4021583333588836e-13,
+    "min_eigenvalue": 0.07012995066122872
+   }
+  ]
+ },
+ "ordering": {
+  "parties_swapped": 6.206335383118183e-17,
+  "list_order_vs_explicit": 2.797157557069881e-17,
+  "other_order": 0.06574762010013142
+ },
+ "false_signal": {
+  "expm": {
+   "0.2": {
+    "rho_B": 6.66133814775094e-16,
+    "joint_error": 0.012475172670990242
+   },
+   "0.05": {
+    "rho_B": 9.34872723296026e-16,
+    "joint_error": 0.000801107178814188
+   }
+  },
+  "ode": {
+   "0.001": {
+    "rho_B": 0.0009570522318405996,
+    "joint_error": 0.001015566015143465
+   },
+   "1e-05": {
+    "rho_B": 6.1099594797916e-05,
+    "joint_error": 3.19293632989299e-05
+   },
+   "1e-07": {
+    "rho_B": 3.682408111096638e-07,
+    "joint_error": 4.1669681529394045e-07
+   },
+   "1e-09": {
+    "rho_B": 4.556808314255882e-09,
+    "joint_error": 8.127559890285127e-08
+   }
+  }
+ },
+ "truncation": [
+  {
+   "photons": 0,
+   "error": {
+    "1": 0.23850069300480564,
+    "2": 0.02990628939269741,
+    "3": 0.002926671468876129,
+    "4": 0.000312158321029228,
+    "6": 1.7369871017860523e-06,
+    "8": 9.771888354048741e-09,
+    "10": 5.342488293526868e-11
+   }
+  },
+  {
+   "photons": 1,
+   "error": {
+    "1": 0.15320898283740736,
+    "2": 0.024508574890111906,
+    "3": 0.0036950615916804264,
+    "4": 0.0004140105996244259,
+    "6": 8.1978895983463e-06,
+    "8": 6.345153620387473e-08,
+    "10": 5.279195742362276e-10
+   }
+  },
+  {
+   "photons": 2,
+   "error": {
+    "1": 0.13983628672589649,
+    "2": 0.024590810354747306,
+    "3": 0.0056675090642093195,
+    "4": 0.0012255181675199234,
+    "6": 2.8945347454179026e-05,
+    "8": 3.3120169826866055e-07,
+    "10": 2.6013281984484846e-09
+   }
+  },
+  {
+   "photons": 4,
+   "error": {
+    "1": 0.1512688467044447,
+    "2": 0.05240719302105183,
+    "3": 0.017423464177204202,
+    "4": 0.0041492475170512,
+    "6": 0.0001602898688901145,
+    "8": 2.502387676709306e-06,
+    "10": 2.2403984764677957e-08
+   }
+  },
+  {
+   "photons": 8,
+   "error": {
+    "1": 0.13852579150753339,
+    "2": 0.08018794154498521,
+    "3": 0.028408549442548947,
+    "4": 0.009665813227117601,
+    "6": 0.0006231540811395174,
+    "8": 1.606716918412339e-05,
+    "10": 2.088380571579155e-07
+   }
+  }
+ ],
+ "dimension": [
+  {
+   "D": 2,
+   "seconds": 0.001671699807047844,
+   "expm_vs_ode": 3.641515654362692e-14,
+   "choi_min": 0.08108413976826728,
+   "trace_condition": 1.1181267621550102e-16
+  },
+  {
+   "D": 4,
+   "seconds": 0.001217900076881051,
+   "expm_vs_ode": 3.0410699018710595e-14,
+   "choi_min": 0.007197957280686771,
+   "trace_condition": 3.2899432042903513e-16
+  },
+  {
+   "D": 8,
+   "seconds": 0.00403740000911057,
+   "expm_vs_ode": 3.8061568063127975e-14,
+   "choi_min": 0.0002817918161405533,
+   "trace_condition": 7.027150473277823e-16
+  },
+  {
+   "D": 16,
+   "seconds": 0.14592430018819869,
+   "expm_vs_ode": 2.6029203377400658e-14,
+   "choi_min": 8.933747416993855e-06,
+   "trace_condition": 1.110320667534429e-15
+  },
+  {
+   "D": 24,
+   "seconds": 1.1434565999079496,
+   "expm_vs_ode": 1.2733351991654927e-14,
+   "choi_min": 1.4238028155118412e-06,
+   "trace_condition": 1.66541085667306e-15
+  }
+ ],
+ "representations": [
+  {
+   "qubits": 2,
+   "difference": 2.0014830212433607e-16
+  },
+  {
+   "qubits": 4,
+   "difference": 5.552443111940228e-16
+  },
+  {
+   "qubits": 6,
+   "difference": 1.3512472898172609e-15
+  },
+  {
+   "qubits": 8,
+   "difference": 1.1105860120570673e-15
+  },
+  {
+   "qubits": 10,
+   "difference": 2.110836535785604e-15
+  }
+ ],
+ "verdict": {
+  "N1": true,
+  "N2": true,
+  "N3": true,
+  "N4": true,
+  "N5": false,
+  "N6": true,
+  "N7": true,
+  "N8": true,
+  "N9": true
+ }
+}
