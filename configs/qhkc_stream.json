@@ -1,0 +1,24 @@
+{
+ "study": "qhkc_stream",
+ "status": "exploratory; criteria fixed before the registered run",
+ "seed": 5301,
+ "workers": 4,
+ "sessions": 40,
+ "control_sessions": 150,
+ "levels": [0.01, 0.02, 0.03, 0.04, 0.06, 0.09, 0.14],
+ "points": {"tone": 0.06, "code": 0.06, "drift": 0.06, "link": 0.14},
+ "detuning": {"level": 0.06, "steps": [0, 1, 2, 4, 8, 16, 32]},
+ "ether": {"blocks": 256, "block": 512, "channels": 4, "foreign": 5, "foreign_level": 0.1, "periods": [40, 300], "link_width": 0.05, "coupling": 0.06},
+ "tuner": {"lags": 8, "period_range": [8, 301], "bands": 8, "inputs": 32, "network": {"units": 16, "rate": 0.01, "decay": 0.3, "steps": 60, "runs": 2}},
+ "development_note": "The search was designed and corrected on development data (seed 5391, 8-12 sessions per condition). Seen there: detection by the tuner at 0.06 - tone 1.0, code 1.0, drift 0.9; link at 0.14 1.0; coupled 1.0; no find in the controls; vectron slightly worse than bands. A dry run of the whole study (seed 5395, 4-6 sessions per condition, three levels) met all criteria; 1 / (open half) was already enough to lose the tone.",
+ "predictions": {
+  "S1": "no stream (noise, foreign transmitters, entanglement without a link): the tuner reports a find no more often than the nominal 1 % (binomial, p > 0.01 for each control)",
+  "S2": "entangled pair: Bob's laws for Alice's two actions are identical (< 1e-12) without a link and the tuner finds nothing (S1); with a weak physical coupling it finds the schedule in at least 90 % of the sessions",
+  "S3": "the tuner finds streams of unknown signature in at least 80 % of the sessions at stream / noise 0.06 (tone, code, drift) and 0.14 (link)",
+  "S4": "at the same levels a receiver without tuning finds them in at most 20 % of the sessions",
+  "S5": "not knowing the signature costs at most a factor of 4 in amplitude (80 % level of the tuner / of a receiver that knows it; tone and code)",
+  "S6": "tuning is sharp: a steady tone read with AUC >= 0.95 at the right frequency is lost (AUC <= 0.6) when the frequency is wrong by 2 / (length of the open half) or more",
+  "S7": "self-deception: on records without a stream the search looks successful on the half it was tuned on (mean AUC >= 0.7)",
+  "S8": "no gain from the Vectron parts: AxisMix is not better than the band search (drift, link), the phase-only HoloEngine template is not better than the plain one (code) (paired t, p > 0.01)"
+ }
+}
