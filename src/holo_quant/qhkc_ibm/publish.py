@@ -42,11 +42,67 @@ def figure(plan: dict, r: dict, out: Path) -> None:
     plt.close(fig)
 
 
+def cycle(plan: dict, data: list[dict], pairs: list[int], entangled: int, bins: int = 10) -> tuple[np.ndarray, np.ndarray]:
+    """B = 0 along the cycle of A, all pairs shifted to their own beginning, mean of every pair, job and basis removed."""
+    rows = []
+    for j, d in enumerate(data):
+        for g in pairs:
+            c = np.array(plan["cells"][j][g])
+            where = ((np.arange(len(c)) - plan["begin"][j][g]) % len(c)) * bins // len(c)
+            for b in (0, 1):
+                m = (c[:, 0] == entangled) & (c[:, 2] == b)
+                x = 1 - d["ones"][g, m] / int(d["runs"])
+                rows.append([(x - x.mean())[where[m] == k].mean() if (where[m] == k).any() else np.nan for k in range(bins)])
+    rows = np.array(rows)
+    return np.nanmean(rows, 0), np.nanstd(rows, 0, ddof=1) / np.sqrt((~np.isnan(rows)).sum(0))
+
+
+def keyed_figure(plan: dict, r: dict, data: list[dict], out: Path) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    fig, ax = plt.subplots(figsize=(9, 4.8), constrained_layout=True)
+    ax.axvspan(0, 0.5, color="#f1f0ec", lw=0)
+    ax.axhline(0, color="#c9c8c3", lw=1)
+    for e, color, label, mark, shift in ((1, BLUE, "связь есть", "o", -0.006), (0, GREY, "связи нет, те же импульсы", "s", 0.006)):
+        y, se = cycle(plan, data, r["entangled"], e)
+        x = (np.arange(len(y)) + 0.5) / len(y) + shift
+        ax.errorbar(x, 100 * y, yerr=196 * se, fmt=mark, color=color, ms=6, lw=1.5, label=f"{label}: p = {r['silent' if e else 'product']['p']:.2f}")
+    ax.set_xlim(0, 1)
+    ax.set_ylim(-0.25, 0.25)
+    ax.text(0.25, -0.235, "первую преобразуют способом 1", ha="center", color="#52514e", fontsize=9)
+    ax.text(0.75, -0.235, "способом 2", ha="center", color="#52514e", fontsize=9)
+    ax.set_xlabel(f"доля цикла {r['hertz']:.2f} Гц")
+    ax.set_ylabel("отклонение у второй частицы, %")
+    ax.set_title("Меняется ли вторая частица в ритме первой (среднее по 14 парам, интервалы 95 %)".replace("14", str(len(r["entangled"]))), fontsize=11, loc="left")
+    ax.legend(frameon=False, loc="upper right", ncols=2)
+    ax.spines[["top", "right"]].set_visible(False)
+    fig.savefig(out, dpi=130)
+    plt.close(fig)
+
+
+def keyed_main(folder: Path, plan: dict, out: Path) -> None:
+    from . import keyed
+
+    sent = json.loads((folder / "jobs.json").read_text())
+    r = json.loads((folder / "result.json").read_text(encoding="utf-8"))
+    data = [keyed.reduce(plan, dict(np.load(folder / f"raw_{j}.npz"))) for j in range(plan["jobs"])]
+    out.mkdir(parents=True)
+    body = {k: plan[k] for k in ("device", "hertz", "paths", "watchmen", "rounds")} | {"plan_sha256": plan["sha256"], "jobs": {k: {a: b for a, b in v.items() if a != "id"} for k, v in sent.items()}, "result": r}
+    (out / "result.json").write_text(json.dumps(body, indent=1, ensure_ascii=False), encoding="utf-8", newline="\n")
+    (out / "report.txt").write_text((folder / "result.txt").read_text(encoding="utf-8") + f"\n\nSHA-256 плана: {plan['sha256']}\n", encoding="utf-8", newline="\n")
+    keyed_figure(plan, r, data, out / "result.png")
+
+
 def main(name: str) -> None:
     folder, plan = program.load(name)
     out = Path("reports/QHKC_ibm") / name
     if out.exists():
         raise SystemExit("Отчёт уже есть и не перезаписывается.")
+    if "begin" in plan:
+        return keyed_main(folder, plan, out)
     r = json.loads((folder / "result.json").read_text(encoding="utf-8"))
     out.mkdir(parents=True)
     order = json.loads((folder / "order_result.json").read_text(encoding="utf-8")) if (folder / "order_result.json").exists() else None
