@@ -1,0 +1,1610 @@
+{
+ "study": "qhkc_stream",
+ "commit": "4405efbd8a022c2a542a280017a76a8193f843d9",
+ "python": "3.13.5",
+ "config": {
+  "study": "qhkc_stream",
+  "status": "exploratory; criteria fixed before the registered run",
+  "seed": 5301,
+  "workers": 4,
+  "sessions": 40,
+  "control_sessions": 150,
+  "levels": [
+   0.01,
+   0.02,
+   0.03,
+   0.04,
+   0.06,
+   0.09,
+   0.14
+  ],
+  "points": {
+   "tone": 0.06,
+   "code": 0.06,
+   "drift": 0.06,
+   "link": 0.14
+  },
+  "detuning": {
+   "level": 0.06,
+   "steps": [
+    0,
+    1,
+    2,
+    4,
+    8,
+    16,
+    32
+   ]
+  },
+  "ether": {
+   "blocks": 256,
+   "block": 512,
+   "channels": 4,
+   "foreign": 5,
+   "foreign_level": 0.1,
+   "periods": [
+    40,
+    300
+   ],
+   "link_width": 0.05,
+   "coupling": 0.06
+  },
+  "tuner": {
+   "lags": 8,
+   "period_range": [
+    8,
+    301
+   ],
+   "bands": 8,
+   "inputs": 32,
+   "network": {
+    "units": 16,
+    "rate": 0.01,
+    "decay": 0.3,
+    "steps": 60,
+    "runs": 2
+   }
+  },
+  "development_note": "The search was designed and corrected on development data (seed 5391, 8-12 sessions per condition). Seen there: detection by the tuner at 0.06 - tone 1.0, code 1.0, drift 0.9; link at 0.14 1.0; coupled 1.0; no find in the controls; vectron slightly worse than bands. A dry run of the whole study (seed 5395, 4-6 sessions per condition, three levels) met all criteria; 1 / (open half) was already enough to lose the tone.",
+  "predictions": {
+   "S1": "no stream (noise, foreign transmitters, entanglement without a link): the tuner reports a find no more often than the nominal 1 % (binomial, p > 0.01 for each control)",
+   "S2": "entangled pair: Bob's laws for Alice's two actions are identical (< 1e-12) without a link and the tuner finds nothing (S1); with a weak physical coupling it finds the schedule in at least 90 % of the sessions",
+   "S3": "the tuner finds streams of unknown signature in at least 80 % of the sessions at stream / noise 0.06 (tone, code, drift) and 0.14 (link)",
+   "S4": "at the same levels a receiver without tuning finds them in at most 20 % of the sessions",
+   "S5": "not knowing the signature costs at most a factor of 4 in amplitude (80 % level of the tuner / of a receiver that knows it; tone and code)",
+   "S6": "tuning is sharp: a steady tone read with AUC >= 0.95 at the right frequency is lost (AUC <= 0.6) when the frequency is wrong by 2 / (length of the open half) or more",
+   "S7": "self-deception: on records without a stream the search looks successful on the half it was tuned on (mean AUC >= 0.7)",
+   "S8": "no gain from the Vectron parts: AxisMix is not better than the band search (drift, link), the phase-only HoloEngine template is not better than the plain one (code) (paired t, p > 0.01)"
+  }
+ },
+ "seconds": 1382.1782201998867,
+ "table": {
+  "tone/0.01": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 14,
+    "code": 14,
+    "bands": 12
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.500775146484375,
+     "found": 1
+    },
+    "code": {
+     "auc": 0.5053466796875,
+     "found": 0
+    },
+    "code_holo": {
+     "auc": 0.501361083984375,
+     "found": 1
+    },
+    "bands": {
+     "auc": 0.492071533203125,
+     "found": 0
+    },
+    "logistic": {
+     "auc": 0.504736328125,
+     "found": 0
+    },
+    "vectron": {
+     "auc": 0.502557373046875,
+     "found": 0
+    },
+    "untuned": {
+     "auc": 0.508172607421875,
+     "found": 1
+    },
+    "auto": {
+     "auc": 0.484857177734375,
+     "found": 0
+    },
+    "oracle": {
+     "auc": 0.653277587890625,
+     "found": 32
+    }
+   }
+  },
+  "tone/0.02": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 25,
+    "code": 6,
+    "bands": 9
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.566070556640625,
+     "found": 11
+    },
+    "code": {
+     "auc": 0.49913330078125,
+     "found": 0
+    },
+    "code_holo": {
+     "auc": 0.494854736328125,
+     "found": 0
+    },
+    "bands": {
+     "auc": 0.514202880859375,
+     "found": 1
+    },
+    "logistic": {
+     "auc": 0.501153564453125,
+     "found": 0
+    },
+    "vectron": {
+     "auc": 0.496722412109375,
+     "found": 0
+    },
+    "untuned": {
+     "auc": 0.508154296875,
+     "found": 0
+    },
+    "auto": {
+     "auc": 0.563153076171875,
+     "found": 10
+    },
+    "oracle": {
+     "auc": 0.78253173828125,
+     "found": 40
+    }
+   }
+  },
+  "tone/0.03": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 39,
+    "code": 1,
+    "bands": 0
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.841033935546875,
+     "found": 38
+    },
+    "code": {
+     "auc": 0.498406982421875,
+     "found": 1
+    },
+    "code_holo": {
+     "auc": 0.4936279296875,
+     "found": 1
+    },
+    "bands": {
+     "auc": 0.525970458984375,
+     "found": 5
+    },
+    "logistic": {
+     "auc": 0.52547607421875,
+     "found": 3
+    },
+    "vectron": {
+     "auc": 0.526312255859375,
+     "found": 3
+    },
+    "untuned": {
+     "auc": 0.509344482421875,
+     "found": 1
+    },
+    "auto": {
+     "auc": 0.839013671875,
+     "found": 38
+    },
+    "oracle": {
+     "auc": 0.883447265625,
+     "found": 40
+    }
+   }
+  },
+  "tone/0.04": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 40,
+    "code": 0,
+    "bands": 0
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.93045654296875,
+     "found": 40
+    },
+    "code": {
+     "auc": 0.512615966796875,
+     "found": 3
+    },
+    "code_holo": {
+     "auc": 0.50302734375,
+     "found": 2
+    },
+    "bands": {
+     "auc": 0.5637451171875,
+     "found": 9
+    },
+    "logistic": {
+     "auc": 0.546173095703125,
+     "found": 4
+    },
+    "vectron": {
+     "auc": 0.53984375,
+     "found": 3
+    },
+    "untuned": {
+     "auc": 0.503662109375,
+     "found": 0
+    },
+    "auto": {
+     "auc": 0.93045654296875,
+     "found": 40
+    },
+    "oracle": {
+     "auc": 0.9444091796875,
+     "found": 40
+    }
+   }
+  },
+  "tone/0.06": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 37,
+    "code": 0,
+    "bands": 3
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.98697509765625,
+     "found": 40
+    },
+    "code": {
+     "auc": 0.54090576171875,
+     "found": 7
+    },
+    "code_holo": {
+     "auc": 0.501300048828125,
+     "found": 0
+    },
+    "bands": {
+     "auc": 0.733441162109375,
+     "found": 37
+    },
+    "logistic": {
+     "auc": 0.66956787109375,
+     "found": 31
+    },
+    "vectron": {
+     "auc": 0.6427978515625,
+     "found": 29
+    },
+    "untuned": {
+     "auc": 0.516748046875,
+     "found": 1
+    },
+    "auto": {
+     "auc": 0.972021484375,
+     "found": 40
+    },
+    "oracle": {
+     "auc": 0.99051513671875,
+     "found": 40
+    }
+   }
+  },
+  "tone/0.09": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 35,
+    "code": 0,
+    "bands": 5
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.999169921875,
+     "found": 40
+    },
+    "code": {
+     "auc": 0.549969482421875,
+     "found": 7
+    },
+    "code_holo": {
+     "auc": 0.51591796875,
+     "found": 3
+    },
+    "bands": {
+     "auc": 0.945941162109375,
+     "found": 40
+    },
+    "logistic": {
+     "auc": 0.90010986328125,
+     "found": 40
+    },
+    "vectron": {
+     "auc": 0.8687744140625,
+     "found": 40
+    },
+    "untuned": {
+     "auc": 0.54560546875,
+     "found": 5
+    },
+    "auto": {
+     "auc": 0.995294189453125,
+     "found": 40
+    },
+    "oracle": {
+     "auc": 0.999578857421875,
+     "found": 40
+    }
+   }
+  },
+  "tone/0.14": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 26,
+    "code": 0,
+    "bands": 14
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.99998779296875,
+     "found": 40
+    },
+    "code": {
+     "auc": 0.60662841796875,
+     "found": 14
+    },
+    "code_holo": {
+     "auc": 0.5351806640625,
+     "found": 8
+    },
+    "bands": {
+     "auc": 0.997308349609375,
+     "found": 40
+    },
+    "logistic": {
+     "auc": 0.99114990234375,
+     "found": 40
+    },
+    "vectron": {
+     "auc": 0.983709716796875,
+     "found": 40
+    },
+    "untuned": {
+     "auc": 0.6444580078125,
+     "found": 24
+    },
+    "auto": {
+     "auc": 0.999530029296875,
+     "found": 40
+    },
+    "oracle": {
+     "auc": 1.0,
+     "found": 40
+    }
+   }
+  },
+  "drift/0.01": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 16,
+    "code": 14,
+    "bands": 10
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.50419921875,
+     "found": 0
+    },
+    "code": {
+     "auc": 0.503814697265625,
+     "found": 0
+    },
+    "code_holo": {
+     "auc": 0.500048828125,
+     "found": 1
+    },
+    "bands": {
+     "auc": 0.50379638671875,
+     "found": 0
+    },
+    "logistic": {
+     "auc": 0.492559814453125,
+     "found": 0
+    },
+    "vectron": {
+     "auc": 0.499359130859375,
+     "found": 1
+    },
+    "untuned": {
+     "auc": 0.489874267578125,
+     "found": 0
+    },
+    "auto": {
+     "auc": 0.504510498046875,
+     "found": 0
+    },
+    "oracle": {
+     "auc": 0.6577392578125,
+     "found": 31
+    }
+   }
+  },
+  "drift/0.02": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 14,
+    "code": 16,
+    "bands": 10
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.496807861328125,
+     "found": 0
+    },
+    "code": {
+     "auc": 0.50142822265625,
+     "found": 0
+    },
+    "code_holo": {
+     "auc": 0.500848388671875,
+     "found": 0
+    },
+    "bands": {
+     "auc": 0.4994140625,
+     "found": 1
+    },
+    "logistic": {
+     "auc": 0.505047607421875,
+     "found": 0
+    },
+    "vectron": {
+     "auc": 0.502655029296875,
+     "found": 1
+    },
+    "untuned": {
+     "auc": 0.504339599609375,
+     "found": 0
+    },
+    "auto": {
+     "auc": 0.5014892578125,
+     "found": 0
+    },
+    "oracle": {
+     "auc": 0.779815673828125,
+     "found": 40
+    }
+   }
+  },
+  "drift/0.03": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 20,
+    "code": 6,
+    "bands": 14
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.487518310546875,
+     "found": 0
+    },
+    "code": {
+     "auc": 0.494091796875,
+     "found": 1
+    },
+    "code_holo": {
+     "auc": 0.499761962890625,
+     "found": 1
+    },
+    "bands": {
+     "auc": 0.518212890625,
+     "found": 0
+    },
+    "logistic": {
+     "auc": 0.5088134765625,
+     "found": 1
+    },
+    "vectron": {
+     "auc": 0.515997314453125,
+     "found": 0
+    },
+    "untuned": {
+     "auc": 0.4988525390625,
+     "found": 0
+    },
+    "auto": {
+     "auc": 0.4939697265625,
+     "found": 0
+    },
+    "oracle": {
+     "auc": 0.878790283203125,
+     "found": 40
+    }
+   }
+  },
+  "drift/0.04": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 12,
+    "code": 11,
+    "bands": 17
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.514947509765625,
+     "found": 1
+    },
+    "code": {
+     "auc": 0.513043212890625,
+     "found": 1
+    },
+    "code_holo": {
+     "auc": 0.507421875,
+     "found": 0
+    },
+    "bands": {
+     "auc": 0.566485595703125,
+     "found": 13
+    },
+    "logistic": {
+     "auc": 0.54876708984375,
+     "found": 2
+    },
+    "vectron": {
+     "auc": 0.544781494140625,
+     "found": 3
+    },
+    "untuned": {
+     "auc": 0.49014892578125,
+     "found": 0
+    },
+    "auto": {
+     "auc": 0.543402099609375,
+     "found": 8
+    },
+    "oracle": {
+     "auc": 0.945751953125,
+     "found": 40
+    }
+   }
+  },
+  "drift/0.06": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 1,
+    "code": 2,
+    "bands": 37
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.50921630859375,
+     "found": 1
+    },
+    "code": {
+     "auc": 0.496826171875,
+     "found": 1
+    },
+    "code_holo": {
+     "auc": 0.4974609375,
+     "found": 0
+    },
+    "bands": {
+     "auc": 0.7189697265625,
+     "found": 36
+    },
+    "logistic": {
+     "auc": 0.660687255859375,
+     "found": 32
+    },
+    "vectron": {
+     "auc": 0.636114501953125,
+     "found": 26
+    },
+    "untuned": {
+     "auc": 0.49454345703125,
+     "found": 1
+    },
+    "auto": {
+     "auc": 0.71026611328125,
+     "found": 35
+    },
+    "oracle": {
+     "auc": 0.99052734375,
+     "found": 40
+    }
+   }
+  },
+  "drift/0.09": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 0,
+    "code": 0,
+    "bands": 40
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.512872314453125,
+     "found": 2
+    },
+    "code": {
+     "auc": 0.489056396484375,
+     "found": 0
+    },
+    "code_holo": {
+     "auc": 0.488189697265625,
+     "found": 0
+    },
+    "bands": {
+     "auc": 0.933648681640625,
+     "found": 40
+    },
+    "logistic": {
+     "auc": 0.88050537109375,
+     "found": 40
+    },
+    "vectron": {
+     "auc": 0.842230224609375,
+     "found": 40
+    },
+    "untuned": {
+     "auc": 0.539080810546875,
+     "found": 4
+    },
+    "auto": {
+     "auc": 0.933648681640625,
+     "found": 40
+    },
+    "oracle": {
+     "auc": 0.999822998046875,
+     "found": 40
+    }
+   }
+  },
+  "drift/0.14": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 0,
+    "code": 0,
+    "bands": 40
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.527734375,
+     "found": 3
+    },
+    "code": {
+     "auc": 0.50469970703125,
+     "found": 0
+    },
+    "code_holo": {
+     "auc": 0.503375244140625,
+     "found": 0
+    },
+    "bands": {
+     "auc": 0.994329833984375,
+     "found": 40
+    },
+    "logistic": {
+     "auc": 0.986065673828125,
+     "found": 40
+    },
+    "vectron": {
+     "auc": 0.97420654296875,
+     "found": 40
+    },
+    "untuned": {
+     "auc": 0.590423583984375,
+     "found": 13
+    },
+    "auto": {
+     "auc": 0.994329833984375,
+     "found": 40
+    },
+    "oracle": {
+     "auc": 1.0,
+     "found": 40
+    }
+   }
+  },
+  "code/0.01": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 17,
+    "code": 17,
+    "bands": 6
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.504168701171875,
+     "found": 0
+    },
+    "code": {
+     "auc": 0.500531005859375,
+     "found": 1
+    },
+    "code_holo": {
+     "auc": 0.5015625,
+     "found": 0
+    },
+    "bands": {
+     "auc": 0.492889404296875,
+     "found": 0
+    },
+    "logistic": {
+     "auc": 0.499664306640625,
+     "found": 0
+    },
+    "vectron": {
+     "auc": 0.502734375,
+     "found": 1
+    },
+    "untuned": {
+     "auc": 0.501031494140625,
+     "found": 0
+    },
+    "auto": {
+     "auc": 0.495062255859375,
+     "found": 0
+    },
+    "oracle": {
+     "auc": 0.647308349609375,
+     "found": 28
+    }
+   }
+  },
+  "code/0.02": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 19,
+    "code": 17,
+    "bands": 4
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.495050048828125,
+     "found": 1
+    },
+    "code": {
+     "auc": 0.503704833984375,
+     "found": 2
+    },
+    "code_holo": {
+     "auc": 0.4998046875,
+     "found": 0
+    },
+    "bands": {
+     "auc": 0.50057373046875,
+     "found": 0
+    },
+    "logistic": {
+     "auc": 0.499810791015625,
+     "found": 1
+    },
+    "vectron": {
+     "auc": 0.49951171875,
+     "found": 0
+    },
+    "untuned": {
+     "auc": 0.491839599609375,
+     "found": 0
+    },
+    "auto": {
+     "auc": 0.48858642578125,
+     "found": 2
+    },
+    "oracle": {
+     "auc": 0.79854736328125,
+     "found": 40
+    }
+   }
+  },
+  "code/0.03": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 17,
+    "code": 15,
+    "bands": 8
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.503326416015625,
+     "found": 1
+    },
+    "code": {
+     "auc": 0.517645263671875,
+     "found": 4
+    },
+    "code_holo": {
+     "auc": 0.507427978515625,
+     "found": 5
+    },
+    "bands": {
+     "auc": 0.487078857421875,
+     "found": 1
+    },
+    "logistic": {
+     "auc": 0.4919921875,
+     "found": 0
+    },
+    "vectron": {
+     "auc": 0.49849853515625,
+     "found": 1
+    },
+    "untuned": {
+     "auc": 0.50079345703125,
+     "found": 0
+    },
+    "auto": {
+     "auc": 0.5277099609375,
+     "found": 4
+    },
+    "oracle": {
+     "auc": 0.888006591796875,
+     "found": 40
+    }
+   }
+  },
+  "code/0.04": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 3,
+    "code": 33,
+    "bands": 4
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.49930419921875,
+     "found": 1
+    },
+    "code": {
+     "auc": 0.668988037109375,
+     "found": 28
+    },
+    "code_holo": {
+     "auc": 0.635919189453125,
+     "found": 27
+    },
+    "bands": {
+     "auc": 0.507733154296875,
+     "found": 0
+    },
+    "logistic": {
+     "auc": 0.500494384765625,
+     "found": 0
+    },
+    "vectron": {
+     "auc": 0.507781982421875,
+     "found": 0
+    },
+    "untuned": {
+     "auc": 0.500970458984375,
+     "found": 0
+    },
+    "auto": {
+     "auc": 0.659515380859375,
+     "found": 26
+    },
+    "oracle": {
+     "auc": 0.93519287109375,
+     "found": 40
+    }
+   }
+  },
+  "code/0.06": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 0,
+    "code": 40,
+    "bands": 0
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.582373046875,
+     "found": 13
+    },
+    "code": {
+     "auc": 0.900396728515625,
+     "found": 40
+    },
+    "code_holo": {
+     "auc": 0.848046875,
+     "found": 40
+    },
+    "bands": {
+     "auc": 0.488494873046875,
+     "found": 0
+    },
+    "logistic": {
+     "auc": 0.499005126953125,
+     "found": 0
+    },
+    "vectron": {
+     "auc": 0.49595947265625,
+     "found": 0
+    },
+    "untuned": {
+     "auc": 0.5133544921875,
+     "found": 0
+    },
+    "auto": {
+     "auc": 0.900396728515625,
+     "found": 40
+    },
+    "oracle": {
+     "auc": 0.991455078125,
+     "found": 40
+    }
+   }
+  },
+  "code/0.09": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 0,
+    "code": 40,
+    "bands": 0
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.738018798828125,
+     "found": 33
+    },
+    "code": {
+     "auc": 0.993218994140625,
+     "found": 40
+    },
+    "code_holo": {
+     "auc": 0.9671142578125,
+     "found": 40
+    },
+    "bands": {
+     "auc": 0.5209716796875,
+     "found": 3
+    },
+    "logistic": {
+     "auc": 0.524365234375,
+     "found": 2
+    },
+    "vectron": {
+     "auc": 0.52984619140625,
+     "found": 4
+    },
+    "untuned": {
+     "auc": 0.544781494140625,
+     "found": 7
+    },
+    "auto": {
+     "auc": 0.993218994140625,
+     "found": 40
+    },
+    "oracle": {
+     "auc": 0.999798583984375,
+     "found": 40
+    }
+   }
+  },
+  "code/0.14": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 0,
+    "code": 40,
+    "bands": 0
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.87728271484375,
+     "found": 40
+    },
+    "code": {
+     "auc": 0.999969482421875,
+     "found": 40
+    },
+    "code_holo": {
+     "auc": 0.998797607421875,
+     "found": 40
+    },
+    "bands": {
+     "auc": 0.658636474609375,
+     "found": 20
+    },
+    "logistic": {
+     "auc": 0.6711181640625,
+     "found": 27
+    },
+    "vectron": {
+     "auc": 0.654522705078125,
+     "found": 19
+    },
+    "untuned": {
+     "auc": 0.62479248046875,
+     "found": 21
+    },
+    "auto": {
+     "auc": 0.999969482421875,
+     "found": 40
+    },
+    "oracle": {
+     "auc": 1.0,
+     "found": 40
+    }
+   }
+  },
+  "link/0.01": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 16,
+    "code": 14,
+    "bands": 10
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.497979736328125,
+     "found": 2
+    },
+    "code": {
+     "auc": 0.48994140625,
+     "found": 0
+    },
+    "code_holo": {
+     "auc": 0.481231689453125,
+     "found": 0
+    },
+    "bands": {
+     "auc": 0.4897216796875,
+     "found": 0
+    },
+    "logistic": {
+     "auc": 0.50577392578125,
+     "found": 0
+    },
+    "vectron": {
+     "auc": 0.50927734375,
+     "found": 1
+    },
+    "untuned": {
+     "auc": 0.48841552734375,
+     "found": 0
+    },
+    "auto": {
+     "auc": 0.489874267578125,
+     "found": 0
+    }
+   }
+  },
+  "link/0.02": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 17,
+    "code": 13,
+    "bands": 10
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.506964111328125,
+     "found": 0
+    },
+    "code": {
+     "auc": 0.5016357421875,
+     "found": 0
+    },
+    "code_holo": {
+     "auc": 0.5055908203125,
+     "found": 0
+    },
+    "bands": {
+     "auc": 0.49503173828125,
+     "found": 0
+    },
+    "logistic": {
+     "auc": 0.502996826171875,
+     "found": 0
+    },
+    "vectron": {
+     "auc": 0.503668212890625,
+     "found": 0
+    },
+    "untuned": {
+     "auc": 0.498272705078125,
+     "found": 1
+    },
+    "auto": {
+     "auc": 0.506280517578125,
+     "found": 0
+    }
+   }
+  },
+  "link/0.03": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 18,
+    "code": 12,
+    "bands": 10
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.498492431640625,
+     "found": 0
+    },
+    "code": {
+     "auc": 0.49029541015625,
+     "found": 0
+    },
+    "code_holo": {
+     "auc": 0.49814453125,
+     "found": 0
+    },
+    "bands": {
+     "auc": 0.491546630859375,
+     "found": 1
+    },
+    "logistic": {
+     "auc": 0.503155517578125,
+     "found": 0
+    },
+    "vectron": {
+     "auc": 0.498492431640625,
+     "found": 2
+    },
+    "untuned": {
+     "auc": 0.51141357421875,
+     "found": 1
+    },
+    "auto": {
+     "auc": 0.49410400390625,
+     "found": 0
+    }
+   }
+  },
+  "link/0.04": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 17,
+    "code": 13,
+    "bands": 10
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.497882080078125,
+     "found": 1
+    },
+    "code": {
+     "auc": 0.5090087890625,
+     "found": 1
+    },
+    "code_holo": {
+     "auc": 0.50906982421875,
+     "found": 0
+    },
+    "bands": {
+     "auc": 0.492877197265625,
+     "found": 0
+    },
+    "logistic": {
+     "auc": 0.500299072265625,
+     "found": 0
+    },
+    "vectron": {
+     "auc": 0.49947509765625,
+     "found": 0
+    },
+    "untuned": {
+     "auc": 0.498651123046875,
+     "found": 1
+    },
+    "auto": {
+     "auc": 0.508770751953125,
+     "found": 1
+    }
+   }
+  },
+  "link/0.06": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 16,
+    "code": 13,
+    "bands": 11
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.49412841796875,
+     "found": 0
+    },
+    "code": {
+     "auc": 0.499749755859375,
+     "found": 1
+    },
+    "code_holo": {
+     "auc": 0.5010986328125,
+     "found": 2
+    },
+    "bands": {
+     "auc": 0.516162109375,
+     "found": 1
+    },
+    "logistic": {
+     "auc": 0.51885986328125,
+     "found": 0
+    },
+    "vectron": {
+     "auc": 0.514892578125,
+     "found": 0
+    },
+    "untuned": {
+     "auc": 0.503387451171875,
+     "found": 0
+    },
+    "auto": {
+     "auc": 0.508404541015625,
+     "found": 0
+    }
+   }
+  },
+  "link/0.09": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 9,
+    "code": 9,
+    "bands": 22
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.49913330078125,
+     "found": 1
+    },
+    "code": {
+     "auc": 0.496380615234375,
+     "found": 0
+    },
+    "code_holo": {
+     "auc": 0.503912353515625,
+     "found": 0
+    },
+    "bands": {
+     "auc": 0.59517822265625,
+     "found": 13
+    },
+    "logistic": {
+     "auc": 0.589501953125,
+     "found": 10
+    },
+    "vectron": {
+     "auc": 0.582672119140625,
+     "found": 13
+    },
+    "untuned": {
+     "auc": 0.501324462890625,
+     "found": 0
+    },
+    "auto": {
+     "auc": 0.56514892578125,
+     "found": 10
+    }
+   }
+  },
+  "link/0.14": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 0,
+    "code": 0,
+    "bands": 40
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.504290771484375,
+     "found": 0
+    },
+    "code": {
+     "auc": 0.49720458984375,
+     "found": 0
+    },
+    "code_holo": {
+     "auc": 0.505938720703125,
+     "found": 1
+    },
+    "bands": {
+     "auc": 0.912359619140625,
+     "found": 40
+    },
+    "logistic": {
+     "auc": 0.877825927734375,
+     "found": 40
+    },
+    "vectron": {
+     "auc": 0.84559326171875,
+     "found": 40
+    },
+    "untuned": {
+     "auc": 0.5118896484375,
+     "found": 0
+    },
+    "auto": {
+     "auc": 0.912359619140625,
+     "found": 40
+    }
+   }
+  },
+  "silence/0.0": {
+   "sessions": 150,
+   "chosen": {
+    "tone": 58,
+    "code": 51,
+    "bands": 41
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.49352701822916667,
+     "found": 0
+    },
+    "code": {
+     "auc": 0.4977490234375,
+     "found": 1
+    },
+    "code_holo": {
+     "auc": 0.49932291666666667,
+     "found": 2
+    },
+    "bands": {
+     "auc": 0.499326171875,
+     "found": 1
+    },
+    "logistic": {
+     "auc": 0.4965576171875,
+     "found": 2
+    },
+    "vectron": {
+     "auc": 0.49612630208333336,
+     "found": 1
+    },
+    "untuned": {
+     "auc": 0.5013802083333333,
+     "found": 0
+    },
+    "auto": {
+     "auc": 0.49517252604166667,
+     "found": 0
+    },
+    "open_half": {
+     "auc": 0.87423828125,
+     "found": 0
+    }
+   }
+  },
+  "foreign/0.0": {
+   "sessions": 150,
+   "chosen": {
+    "tone": 125,
+    "code": 18,
+    "bands": 7
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.5037727864583333,
+     "found": 0
+    },
+    "code": {
+     "auc": 0.5016048177083333,
+     "found": 1
+    },
+    "code_holo": {
+     "auc": 0.5047477213541667,
+     "found": 2
+    },
+    "bands": {
+     "auc": 0.498330078125,
+     "found": 2
+    },
+    "logistic": {
+     "auc": 0.4978564453125,
+     "found": 1
+    },
+    "vectron": {
+     "auc": 0.4953889973958333,
+     "found": 2
+    },
+    "untuned": {
+     "auc": 0.4992903645833333,
+     "found": 1
+    },
+    "auto": {
+     "auc": 0.5072819010416667,
+     "found": 2
+    },
+    "open_half": {
+     "auc": 0.7565120442708333,
+     "found": 0
+    }
+   }
+  },
+  "entangled/0.0": {
+   "sessions": 150,
+   "chosen": {
+    "tone": 64,
+    "code": 45,
+    "bands": 41
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.50181640625,
+     "found": 1
+    },
+    "code": {
+     "auc": 0.51001953125,
+     "found": 2
+    },
+    "code_holo": {
+     "auc": 0.512890625,
+     "found": 2
+    },
+    "bands": {
+     "auc": 0.50974609375,
+     "found": 3
+    },
+    "logistic": {
+     "auc": 0.5080305989583334,
+     "found": 1
+    },
+    "vectron": {
+     "auc": 0.507783203125,
+     "found": 2
+    },
+    "untuned": {
+     "auc": 0.5011653645833334,
+     "found": 0
+    },
+    "auto": {
+     "auc": 0.4997314453125,
+     "found": 1
+    }
+   }
+  },
+  "coupled/0.0": {
+   "sessions": 40,
+   "chosen": {
+    "tone": 24,
+    "code": 16,
+    "bands": 0
+   },
+   "methods": {
+    "tone": {
+     "auc": 0.914208984375,
+     "found": 40
+    },
+    "code": {
+     "auc": 0.87880859375,
+     "found": 40
+    },
+    "code_holo": {
+     "auc": 0.65780029296875,
+     "found": 32
+    },
+    "bands": {
+     "auc": 0.56837158203125,
+     "found": 9
+    },
+    "logistic": {
+     "auc": 0.589630126953125,
+     "found": 13
+    },
+    "vectron": {
+     "auc": 0.575042724609375,
+     "found": 8
+    },
+    "untuned": {
+     "auc": 0.8950927734375,
+     "found": 40
+    },
+    "auto": {
+     "auc": 0.89600830078125,
+     "found": 40
+    }
+   }
+  }
+ },
+ "thresholds": {
+  "tone": {
+   "untuned": null,
+   "tone": 0.027415101859217365,
+   "code": null,
+   "bands": 0.05580927524661483,
+   "code_holo": null,
+   "logistic": 0.06276491511859286,
+   "vectron": 0.06701563533282508,
+   "auto": 0.02750346512701295,
+   "oracle": 0.01
+  },
+  "drift": {
+   "untuned": null,
+   "tone": null,
+   "code": null,
+   "bands": 0.05591478812541678,
+   "code_holo": null,
+   "logistic": 0.06,
+   "vectron": 0.07138696736906318,
+   "auto": 0.057356884705378516,
+   "oracle": 0.01080059738892307
+  },
+  "code": {
+   "untuned": null,
+   "tone": 0.0881937778781302,
+   "code": 0.04578856970213328,
+   "bands": null,
+   "code_holo": 0.04675062256839662,
+   "logistic": null,
+   "vectron": null,
+   "auto": 0.04759131157937546,
+   "oracle": 0.012599210498948734
+  },
+  "link": {
+   "untuned": null,
+   "tone": null,
+   "code": null,
+   "bands": 0.12282112327084475,
+   "code_holo": null,
+   "logistic": 0.12443958727121558,
+   "vectron": 0.12282112327084475,
+   "auto": 0.12443958727121558
+  }
+ },
+ "law_difference": {
+  "entangled": 3.885780586188048e-16,
+  "coupled": 0.08736364350348391
+ },
+ "false_alarm_p": {
+  "silence": 1.0,
+  "foreign": 0.4430152017931677,
+  "entangled": 0.7785482127611387
+ },
+ "detuning": {
+  "0": 0.9913818359375,
+  "1": 0.56368408203125,
+  "2": 0.53935546875,
+  "4": 0.51685791015625,
+  "8": 0.500689697265625,
+  "16": 0.511688232421875,
+  "32": 0.508282470703125
+ },
+ "open_half": {
+  "silence": 0.87423828125,
+  "foreign": 0.7565120442708333
+ },
+ "comparison": {
+  "vectron - bands": [
+   -0.018451363699776787,
+   0.9999999999997203
+  ],
+  "vectron - logistic": [
+   -0.007960292271205358,
+   0.9999999999995269
+  ],
+  "code_holo - code": [
+   -0.01796875,
+   1.0
+  ]
+ },
+ "verdict": {
+  "S1": true,
+  "S2": true,
+  "S3": true,
+  "S4": true,
+  "S5": true,
+  "S6": true,
+  "S7": true,
+  "S8": true
+ }
+}
