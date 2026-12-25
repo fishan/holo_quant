@@ -26,6 +26,7 @@ from .study import contrast
 ARMS = ("silent", "product", "both", "calibration")
 PER_JOB = {"silent": 80, "product": 40, "both": 28, "calibration": 12}                     # circuits of a pair in one job
 ALPHA = 0.01
+ANGLE_A, ANGLE_B = (0.0, math.pi / 2), (-math.pi / 4, math.pi / 4)                         # E(a, b) = -cos(A + B): CHSH value 2 sqrt 2
 
 
 # ====================================================================== before the run

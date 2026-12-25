@@ -6,8 +6,7 @@ from math import pi
 from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister
 
 from . import plan as planning
-
-ANGLE_A, ANGLE_B = (0.0, pi / 2), (-pi / 4, pi / 4)                                       # E(a, b) = -cos(A + B): CHSH value 2 sqrt 2
+from .plan import ANGLE_A, ANGLE_B
 
 
 def h(c, q):
