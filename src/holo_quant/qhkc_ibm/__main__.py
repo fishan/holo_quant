@@ -143,8 +143,8 @@ def draw_runs(plan: dict, prob: np.ndarray, job: int, rng, hertz: float = 0.0, s
     one = np.repeat(p[..., 1].sum(-1)[..., None], plan["shots"], -1)
     if hertz:
         m = (order[..., 0] == 0) & (order[..., 1] % 2 == 1)
-        t = np.arange(plan["shots"]) * (plan["rep_delay"] + rhythm.LENGTH)
-        one += size * m[..., None] * np.cos(2 * np.pi * (hertz * t + rng.random((len(order), 1, 1))))
+        t = (np.arange(plan["shots"]) * len(order) + np.arange(len(order))[:, None, None]) * rhythm.NOMINAL_PERIOD
+        one += size * m[..., None] * np.cos(2 * np.pi * (hertz * t + rng.random()))
     b = rng.random(one.shape) < one
     given = p[..., 1, :] / np.maximum(p.sum(-2), 1e-12)                                       # P(A = 1 | B)
     a = rng.random(one.shape) < np.where(b, given[..., 1:], given[..., :1])
@@ -156,26 +156,24 @@ def count(runs: np.ndarray) -> np.ndarray:
     return np.stack([(runs == v).sum(-1) for v in range(4)], -1).reshape(*runs.shape[:2], 2, 2).swapaxes(-1, -2)
 
 
-def result(plan: dict, jobs: list[int], counts, z) -> tuple[dict, str]:
+def result(plan: dict, jobs: list[int], counts, z: dict) -> tuple[dict, str]:
+    """z: {job: amplitudes}; jobs whose time marks are unusable are missing in it."""
     r = planning.analyse(plan, np.array(counts), jobs)
-    r["rhythm"] = rhythm.analyse(plan, np.array(z), jobs, r["entangled"])
+    timed = sorted(z)
+    r["rhythm"] = rhythm.analyse(plan, np.array([z[j] for j in timed]), timed, r["entangled"])
     return r, planning.report(plan, r) + "\n" + rhythm.report(r["rhythm"])
-
-
-def tune(plan: dict, runs: np.ndarray) -> np.ndarray:
-    return rhythm.amplitudes(runs >> 1, plan["rep_delay"] + rhythm.LENGTH)
 
 
 def simulate(a) -> None:
     _, plan = load(a.name)
     fake = plan["device"].startswith("fake_")
-    prob, rng, counts, z = probabilities(plan, fake_device(plan["device"]) if fake else None), np.random.default_rng(a.seed), [], []
+    prob, rng, counts, z = probabilities(plan, fake_device(plan["device"]) if fake else None), np.random.default_rng(a.seed), [], {}
     jobs = list(range(len(plan["order"])))
     shifted = draw(plan, prob, len(jobs), rng, a.test) if a.test in ("channel", "crosstalk") else None
     for j in jobs:
         runs = draw_runs(plan, prob, j, rng, rhythm.SCHUMANN[0] if a.test == "rhythm" else 0.0)
         counts.append(count(runs) if shifted is None else shifted[j])
-        z.append(tune(plan, runs))
+        z[j] = rhythm.amplitudes(runs >> 1, rhythm.NOMINAL_PERIOD)
     what = {"none": "", "channel": ", искусственный сдвиг 1 % только при запутанности", "crosstalk": ", искусственный сдвиг 1 % при любой паре", "rhythm": ", искусственный ритм 7,83 Гц размахом 2 %"}[a.test]
     print(f"СИМУЛЯТОР ({'с шумами модели чипа' if fake else 'без шумов'}){what}. Это проверка программы, не результат опыта.\n")
     print(result(plan, jobs, counts, z)[1])
@@ -221,12 +219,11 @@ def to_runs(answer, pairs: int) -> np.ndarray:
     return np.array([[getattr(r.data, f"c{g}").array[:, 0] for g in range(pairs)] for r in answer], dtype=np.uint8)
 
 
-def spans(answer) -> list:
-    """When IBM executed the runs: start, stop, number."""
-    try:
-        return [[x.start.isoformat(), x.stop.isoformat(), int(x.size)] for x in answer.metadata["execution"]["execution_spans"]]
-    except (KeyError, AttributeError, TypeError):
-        return []
+def timing(job, answer, runs: int) -> dict:
+    """IBM's own marks: period of the runs, number of uninterrupted blocks, start."""
+    blocks = getattr(answer.metadata.get("executor"), "chunk_timing", None) or []
+    return {"period": job.metrics()["circuits_execution_time_ns"] * 1e-9 / runs, "blocks": len(blocks), "start": blocks[0].start.isoformat() if blocks else None,
+            "seconds": sum((b.stop - b.start).total_seconds() for b in blocks)}
 
 
 def fetch(a) -> None:
@@ -237,7 +234,7 @@ def fetch(a) -> None:
     sent = json.loads((folder / "jobs.json").read_text())
     for r in sent:
         f = folder / f"runs_{r['job']}.npz"
-        if f.exists() or "failed" in r:
+        if f.exists() and "period" in r or "failed" in r:
             continue
         job = s.job(r["id"])
         state = str(job.status())
@@ -247,23 +244,28 @@ def fetch(a) -> None:
             (folder / "jobs.json").write_text(json.dumps(sent, indent=1))
         if state == "DONE":
             answer = job.result()
-            np.savez_compressed(f, runs=to_runs(answer, len(plan["paths"])), spans=json.dumps(spans(answer)))
+            if not f.exists():
+                np.savez_compressed(f, runs=to_runs(answer, len(plan["paths"])))
+            r.update(timing(job, answer, len(plan["order"][0][0]) * plan["shots"]))
+            (folder / "jobs.json").write_text(json.dumps(sent, indent=1))
             print(f"   сохранено, использовано {job.usage():.0f} с")
 
 
 def analyse(a) -> None:
     folder, plan = load(a.name)
     jobs = [j for j in range(len(plan["order"])) if (folder / f"runs_{j}.npz").exists()]
-    failed = [r["job"] for r in json.loads((folder / "jobs.json").read_text()) if "failed" in r] if (folder / "jobs.json").exists() else []
+    sent = {r["job"]: r for r in json.loads((folder / "jobs.json").read_text())} if (folder / "jobs.json").exists() else {}
+    failed = [j for j, r in sent.items() if "failed" in r]
     if len(jobs) + len(failed) < len(plan["order"]) and not a.partial:
         raise SystemExit(f"Готово {len(jobs)} заданий из {len(plan['order'])}. Итог считается один раз, когда готовы все. Проверка запутанности: --partial.")
     if not jobs:
         raise SystemExit("Нет ни одного забранного задания.")
-    counts, z = [], []
+    counts, z = [], {}
     for j in jobs:
         runs = np.load(folder / f"runs_{j}.npz")["runs"]
         counts.append(count(runs))
-        z.append(None if a.partial else tune(plan, runs))
+        if not a.partial and sent[j].get("blocks") == 1:
+            z[j] = rhythm.amplitudes(runs >> 1, sent[j]["period"])
     if a.partial:                                                                            # the main numbers stay hidden until the end
         r = planning.analyse(plan, np.array(counts), jobs, only_chsh=True)
         print("Промежуточная проверка: только запутанность, главный результат не показан.")
@@ -272,6 +274,8 @@ def analyse(a) -> None:
     r, text = result(plan, jobs, counts, z)
     (folder / "result.json").write_text(json.dumps(r, indent=1), encoding="utf-8")
     (folder / "result.txt").write_text(text, encoding="utf-8")
+    if len(z) < len(jobs):
+        print(f"Без отметок времени, для частот не использованы задания: {sorted(set(jobs) - set(z))}")
     print(text + (f"\nНе выполнены на стороне IBM и не учтены задания: {failed}" if failed else ""))
 
 

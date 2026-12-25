@@ -1,5 +1,6 @@
 """Own IBM experiment: plan, decision rules, circuits, protection of the free time. The parts with Qiskit run in .venv/ibm and are skipped elsewhere."""
 import json
+from datetime import datetime, timedelta
 from types import SimpleNamespace
 
 import numpy as np
@@ -80,25 +81,41 @@ def rhythm_of(hertz, seed, arm_bits=None, **k):
         runs = program.draw_runs(plan, ideal(plan), j, rng, hertz, **k)
         if arm_bits is not None:
             runs = arm_bits(runs, rng)
-        z.append(program.tune(plan, runs))
-    return rhythm.analyse(plan, np.array(z), [0, 1, 2], [0, 1, 2, 3])
+        z.append(rhythm.amplitudes(runs >> 1, rhythm.NOMINAL_PERIOD))
+    return rhythm.analyse(plan, np.array(z), [0, 1, 2], [0, 1, 2, 3], draws=300)
 
 
 def test_rhythm_is_found_at_its_frequency_only():
-    r = rhythm_of(20.8, 1, size=0.06)
-    assert r["verdict"] == "schumann" and rhythm_of(24.0, 2, size=0.06)["verdict"] in ("any", "nothing") and r["silent schumann"]["p"] < 0.01 and r["product schumann"]["p"] > 0.01
-    best = np.maximum(r["silent schumann"]["power"], r["silent schumann"]["together"])
-    assert best.argmax() == 2 and best[2] > max(np.maximum(r["silent comparison"]["power"], r["silent comparison"]["together"]))
+    r = rhythm_of(20.93, 1, size=0.03)                                                       # inside the band of 20.8 Hz
+    assert r["verdict"] == "schumann" and r["product schumann"]["p"] > 0.01 and r["silent comparison"]["p"] > 0.01
+    top = np.max([r["silent schumann"]["score"][k] for k in rhythm.KINDS], axis=0)
+    assert top.argmax() == 2 and abs(r["silent schumann"]["line_offset_hz"][2] - 0.13) < 0.03
+    assert rhythm_of(24.0, 2, size=0.03)["verdict"] == "nothing"
 
 
 def test_rhythm_of_the_chip_itself_gives_no_false_alarm():
     def hum(runs, rng):                                                                      # the same 7.83 Hz for all pairs, whatever is done to A
-        t = np.arange(runs.shape[-1]) * 1.04e-4
-        flip = rng.random(runs.shape) < 0.1 * (1 + np.cos(2 * np.pi * (7.83 * t + rng.random((len(runs), 1, 1)))))
+        t = (np.arange(runs.shape[-1]) * len(runs) + np.arange(len(runs))[:, None, None]) * rhythm.NOMINAL_PERIOD
+        flip = rng.random(runs.shape) < 0.1 * (1 + np.cos(2 * np.pi * (7.83 * t + rng.random())))
         return np.where(flip, runs | 2, runs).astype(np.uint8)
 
     p = np.array([rhythm_of(0, 10 + k, hum)["silent schumann"]["p"] for k in range(12)])
     assert (p < 0.01).sum() <= 1 and p.mean() > 0.2
+
+
+def test_order_of_runs_is_recognised():
+    from holo_quant.qhkc_ibm.order import memory
+
+    rng = np.random.default_rng(1)
+    flip = rng.integers(0, 2, (30, 8))
+    turns = {"one circuit after another": [(k, n) for k in range(30) for n in range(50)], "in turn, one run of each circuit": [(k, n) for n in range(50) for k in range(30)]}
+    for name, sequence in turns.items():
+        bits, last = np.zeros((30, 8, 50), int), np.zeros(8, int)
+        for k, n in sequence:
+            last = np.where(rng.random(8) < 0.3, 0, last) ^ flip[k]
+            bits[k, :, n] = last
+        m = memory(bits, flip)
+        assert max(m, key=m.get) == name and m[name] > 0.5 and min(m.values()) < 0.1
 
 
 def test_counts_follow_the_runs():
@@ -151,6 +168,10 @@ def test_submit_asks_and_respects_the_time_left(tmp_path, monkeypatch, left, ans
     assert len(calls) == sent
 
 
+class Answer(list):
+    metadata: dict
+
+
 def test_fetch_and_analysis_with_a_failed_job(tmp_path, monkeypatch, capsys):
     plan = small(jobs=4, pairs=2)
     (tmp_path / "t").mkdir()
@@ -160,11 +181,15 @@ def test_fetch_and_analysis_with_a_failed_job(tmp_path, monkeypatch, capsys):
 
     def answer(j):
         runs = program.draw_runs(plan, ideal(plan), j, rng)
-        return [SimpleNamespace(data=SimpleNamespace(**{f"c{g}": SimpleNamespace(array=q[g][:, None]) for g in range(2)})) for q in runs]
+        moment = datetime(2026, 1, 1)
+        rows = Answer(SimpleNamespace(data=SimpleNamespace(**{f"c{g}": SimpleNamespace(array=q[g][:, None]) for g in range(2)})) for q in runs)
+        rows.metadata = {"executor": SimpleNamespace(chunk_timing=[SimpleNamespace(start=moment, stop=moment + timedelta(seconds=36))])}
+        return rows
 
     monkeypatch.setattr(program, "ROOT", tmp_path)
     states = ["DONE", "DONE", "ERROR", "RUNNING"]
-    monkeypatch.setattr(program, "service", lambda: SimpleNamespace(job=lambda j: SimpleNamespace(status=lambda: states[int(j)], result=lambda: answer(int(j)), usage=lambda: 40)))
+    monkeypatch.setattr(program, "service", lambda: SimpleNamespace(job=lambda j: SimpleNamespace(status=lambda: states[int(j)], result=lambda: answer(int(j)), usage=lambda: 40,
+                                                                                                              metrics=lambda: {"circuits_execution_time_ns": 160 * 2000 * 111700})))
     program.fetch(SimpleNamespace(name="t"))
     with pytest.raises(SystemExit):                                                          # one job is still running: no result yet
         program.analyse(SimpleNamespace(name="t", partial=False))
@@ -174,6 +199,7 @@ def test_fetch_and_analysis_with_a_failed_job(tmp_path, monkeypatch, capsys):
     program.fetch(SimpleNamespace(name="t"))
     program.analyse(SimpleNamespace(name="t", partial=False))
     r = json.loads((tmp_path / "t" / "result.json").read_text())
+    assert abs(json.loads((tmp_path / "t" / "jobs.json").read_text())[0]["period"] - 111.7e-6) < 1e-12
     assert r["jobs"] == 3 and r["verdict"] == "nothing heard" and r["rhythm"]["verdict"] == "nothing"
     assert "не учтены задания: [2]" in capsys.readouterr().out
 
