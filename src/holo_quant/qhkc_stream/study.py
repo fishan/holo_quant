@@ -133,7 +133,7 @@ def figures(res, arrays, out) -> None:
         ax.set_xticks(levels, [f"{a:g}" for a in levels], fontsize=8)
         ax.minorticks_off()
     axes[0].set_ylabel("sessions with a find")
-    axes[0].legend(frameon=False, fontsize=8, loc="upper left")
+    fig.legend(*axes[0].get_legend_handles_labels(), frameon=False, loc="outside lower center", ncols=3)
     k = list(res["detuning"])
     axes[4].plot(range(len(k)), list(res["detuning"].values()), "o-", color=common.COLORS[0], lw=2, ms=6)
     axes[4].axhline(0.5, color="#999999", ls="--", lw=1)
