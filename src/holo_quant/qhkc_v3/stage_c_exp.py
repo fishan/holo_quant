@@ -620,7 +620,7 @@ def report(res: dict) -> str:
     L += [f"| {k} | " + " | ".join(f"{r['models'][m]['train']:.1f} / {r['models'][m]['test']:.1f}; {r['models'][m]['test_total_variation']:.4f}" for m in ms) + " |" for k, r in tomo.items()]
     L += ["", "Выигрыш девианса на схему (95 % бутстреп):", "", "| Набор | каналы + кубит памяти против марковской | обратное действие против марковской | каналы + кубит памяти против обратного действия |", "|---|---|---|---|"]
     ci = lambda v: f"{v[0]:.2f} [{v[1]:.2f}; {v[2]:.2f}]"                             # noqa: E731
-    L += [f"| {k} | {ci(r['models']['channels_and_memory_qubit']['gain_over_markov'])} | {ci(r['models']['markov_backaction']['gain_over_markov'])} | {ci(r['memory_qubit_over_backaction'])} |" for k, r in tomo.items()]
+    L += [f"| {k} | {ci(r['models']['channels_and_memory_qubit']['gain_over_markov'])} | {ci(r['models']['markov_backaction']['gain_over_markov'])} | {ci(r['memory_over_backaction'])} |" for k, r in tomo.items()]
     L += ["", "Какое D выдаёт опубликованная обработка, если истинна подогнанная модель (среднее [95 %]):", "",
           "| Набор | D опыта | " + " | ".join(ms) + " |", "|" + "---|" * (len(ms) + 2)]
     L += [f"| {k} | {r['metrics']['D']:.3f} | " + " | ".join("{:.3f} [{:.3f}; {:.3f}]".format(*r["models"][m]["D_of_synthetic_data"]) for m in ms) + " |" for k, r in tomo.items()]
