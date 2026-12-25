@@ -1,0 +1,27 @@
+{
+  "study": "qhkc_sim_v3_stage_c12",
+  "status": "exploratory; criteria fixed before the registered run",
+  "seeds": {"math": 5210, "series": [5211, 5212, 5213, 5214], "controls": 5215},
+  "math": {"n_states": 40, "n_channels": 40, "tol": 1e-12},
+  "series": {
+    "tests_per_seed": 300,
+    "spaces": [[["A", 2], ["B", 2]], [["A", 2], ["B", 3]], [["A", 3], ["B", 3]], [["A", 2], ["B", 2], ["EB", 2]], [["A", 2], ["A2", 2], ["B", 2]]],
+    "states": ["haar", "bures", "ginibre_rank2", "max_entangled", "product"],
+    "actions": ["unitary", "channel", "instrument", "feedforward", "discard"],
+    "max_length": 5,
+    "bound_factor": 5,
+    "highprec_per_seed": 12,
+    "highprec_digits": 50
+  },
+  "controls": {"strengths": [1e-12, 1e-10, 1e-8, 1e-6, 1e-4, 1e-2, 1.0], "n": 20},
+  "predictions": {
+    "C1a": "states: hermiticity, trace, positivity and all partial traces (against the defining property on a full operator basis and against the Gram-matrix form) hold within tol for every random state",
+    "C1b": "channels: library channels equal their closed-form action, every channel is CPTP by its Choi matrix, all representation round trips, compositions and local embeddings agree within tol; non-CP (transpose) and non-TP maps are rejected",
+    "C1c": "measurements: for every instrument the outcome average equals the non-selective channel, the probabilities equal Tr(E rho), a Naimark dilation reproduces every POVM, projective measurements are repeatable, sequential laws equal Tr of the ordered product, all within tol",
+    "C1d": "the conditional state of Bob differs from his unconditional state (trace distance > 0.1 for a pure entangled pair) while the outcome average restores it within tol, for every projective basis tested",
+    "C2a": "no-signalling series: for every initial state and every sequence of local non-selective operations of Alice (with local dynamics in between) the trace distance of Bob's state to the run without her operations is at most bound_factor * eps * D * (number of maps)",
+    "C2b": "recomputed with 50 digits and exactly complete Kraus sets, the same distances fall below 1e-40, i.e. the float64 residues are rounding, not physics",
+    "C2c": "the same sequences do change the joint state and (selectively) steer Bob's conditional states: median joint distance > 0.1 and median maximal conditional distance > 0.05 among the entangled initial states",
+    "C2d": "positive controls (A-B Hamiltonian coupling, shared mode, classical channel, artificial signalling map): the median distance grows linearly with the strength (log-log slope 1 +- 0.05 between 1e-10 and 1e-4) and is above the bound of C2a for every test at strength >= 1e-8"
+  }
+}
