@@ -1,0 +1,776 @@
+{
+ "study": "qhkc_sim_v3_stage_c4",
+ "commit": "191406c2c00c2887c517ee46569483d3f3f12188",
+ "python": "3.13.5",
+ "config": {
+  "study": "qhkc_sim_v3_stage_c4",
+  "status": "exploratory; criteria fixed before the registered run",
+  "seeds": {
+   "strategies": 5230,
+   "sequences": 5231
+  },
+  "dt": 0.6,
+  "alpha": 0.39269908169872414,
+  "mode": {
+   "gamma0": 5.0,
+   "lam": 1.0,
+   "n_max": 2
+  },
+  "drive_B": 0.4,
+  "strategies_random": 12,
+  "full_K": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "chunk_K": 6,
+  "long_K": [
+   6,
+   12,
+   20
+  ],
+  "sequences": 60,
+  "couplings": [
+   1e-08,
+   1e-06,
+   0.0001,
+   0.01,
+   0.5
+  ],
+  "parity_K": 4,
+  "memory_K": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "tol": 1e-10,
+  "predictions": {
+   "M1": "certificate for ANY number of slots: for every local strategy of Alice (random unitaries, channels, instruments, feed-forward through her own quantum register, pulses, monitoring) each segment map T satisfies Tr_A T = L Tr_A with one and the same map L of Bob and his environment, residual <= tol",
+   "M2": "explicitly: the process tensors of Bob for K = 1..5 differ between Alice's strategies by a trace distance <= tol, and for K = 6 by a Hilbert-Schmidt distance <= tol",
+   "M3": "random sequences of Bob's interventions (channels and instrument branches, up to K = 20) give the same outputs for all strategies of Alice within tol",
+   "M4": "the direct tensor contraction used here equals the SWAP construction of qhkc_sim (DilatedProcess.choi) within 1e-12 for K <= 3",
+   "M5": "positive control, A-B exchange coupling J: the certificate residual and the process distance grow linearly with J and exceed 10 tol at J = 1e-8 for every K >= 1; the distance does not decrease with K",
+   "M6": "hidden-correlation control: a signal carried only by the parity of K successive outputs is invisible (<= tol) to every proper subset of Bob's times, including all single times, and fully visible (distance 1) to all K together",
+   "M7": "memory representation: with an undriven qubit and a vacuum mode the process tensor for K slots is exact at n_max = K (change to K + 1 <= 1e-12) and not at n_max = K - 1 (> 1e-9)"
+  }
+ },
+ "seconds": 103.27175309997983,
+ "certificate": [
+  {
+   "strategy": "idle",
+   "register": true,
+   "residual": 4.460365043975677e-16,
+   "bob_map_vs_idle": 0.0
+  },
+  {
+   "strategy": "flip",
+   "register": true,
+   "residual": 4.440900769007878e-16,
+   "bob_map_vs_idle": 2.237726045655905e-16
+  },
+  {
+   "strategy": "measure and reset",
+   "register": true,
+   "residual": 3.469446951953614e-16,
+   "bob_map_vs_idle": 3.3307009150675913e-16
+  },
+  {
+   "strategy": "pulse",
+   "register": true,
+   "residual": 6.855121490028353e-16,
+   "bob_map_vs_idle": 5.555991966694613e-16
+  },
+  {
+   "strategy": "monitoring",
+   "register": true,
+   "residual": 6.661341915608349e-16,
+   "bob_map_vs_idle": 4.445768331151997e-16
+  },
+  {
+   "strategy": "random unitary 0",
+   "register": true,
+   "residual": 5.552015115724808e-16,
+   "bob_map_vs_idle": 3.510833468576701e-16
+  },
+  {
+   "strategy": "random channel 1",
+   "register": true,
+   "residual": 5.551116748906394e-16,
+   "bob_map_vs_idle": 5.55116082987437e-16
+  },
+  {
+   "strategy": "random instrument 2",
+   "register": true,
+   "residual": 4.518280359883027e-16,
+   "bob_map_vs_idle": 3.330738877044056e-16
+  },
+  {
+   "strategy": "random unitary 3",
+   "register": true,
+   "residual": 5.553812370219232e-16,
+   "bob_map_vs_idle": 2.3263411494723067e-16
+  },
+  {
+   "strategy": "random channel 4",
+   "register": true,
+   "residual": 4.577566798522237e-16,
+   "bob_map_vs_idle": 4.440892106110997e-16
+  },
+  {
+   "strategy": "random instrument 5",
+   "register": true,
+   "residual": 5.5511172346129e-16,
+   "bob_map_vs_idle": 3.55715613020066e-16
+  },
+  {
+   "strategy": "random unitary 6",
+   "register": true,
+   "residual": 7.772023839053022e-16,
+   "bob_map_vs_idle": 4.440897961860986e-16
+  },
+  {
+   "strategy": "random channel 7",
+   "register": true,
+   "residual": 5.553073244502937e-16,
+   "bob_map_vs_idle": 4.440892331423142e-16
+  },
+  {
+   "strategy": "random instrument 8",
+   "register": true,
+   "residual": 4.440892098500626e-16,
+   "bob_map_vs_idle": 4.545902364027965e-16
+  },
+  {
+   "strategy": "random unitary 9",
+   "register": true,
+   "residual": 6.661343870496014e-16,
+   "bob_map_vs_idle": 3.4021815010030383e-16
+  },
+  {
+   "strategy": "random channel 10",
+   "register": true,
+   "residual": 4.441169410996985e-16,
+   "bob_map_vs_idle": 3.433175098891678e-16
+  },
+  {
+   "strategy": "random instrument 11",
+   "register": true,
+   "residual": 5.551183074239872e-16,
+   "bob_map_vs_idle": 4.441054592235089e-16
+  },
+  {
+   "strategy": "feed-forward through the register",
+   "register": true,
+   "residual": 6.661705670606019e-16,
+   "bob_map_vs_idle": 3.330808159591481e-16
+  },
+  {
+   "strategy": "idle",
+   "register": false,
+   "residual": 5.013320832966251e-16,
+   "bob_map_vs_idle": 0.0
+  },
+  {
+   "strategy": "flip",
+   "register": false,
+   "residual": 4.440892098500626e-16,
+   "bob_map_vs_idle": 4.545902364027965e-16
+  },
+  {
+   "strategy": "measure and reset",
+   "register": false,
+   "residual": 3.130971641029511e-16,
+   "bob_map_vs_idle": 6.112531465858672e-16
+  },
+  {
+   "strategy": "pulse",
+   "register": false,
+   "residual": 1.443310015225968e-15,
+   "bob_map_vs_idle": 8.882081939967315e-16
+  },
+  {
+   "strategy": "monitoring",
+   "register": false,
+   "residual": 9.99200728079802e-16,
+   "bob_map_vs_idle": 7.772046382192156e-16
+  },
+  {
+   "strategy": "random unitary 0",
+   "register": false,
+   "residual": 9.99310109037383e-16,
+   "bob_map_vs_idle": 7.802476885071851e-16
+  },
+  {
+   "strategy": "random channel 1",
+   "register": false,
+   "residual": 5.551752869348228e-16,
+   "bob_map_vs_idle": 6.661434527295153e-16
+  },
+  {
+   "strategy": "random instrument 2",
+   "register": false,
+   "residual": 5.551381810504974e-16,
+   "bob_map_vs_idle": 6.713178136967714e-16
+  },
+  {
+   "strategy": "random unitary 3",
+   "register": false,
+   "residual": 7.376145397762941e-16,
+   "bob_map_vs_idle": 6.661626179326958e-16
+  },
+  {
+   "strategy": "random channel 4",
+   "register": false,
+   "residual": 3.356589068483857e-16,
+   "bob_map_vs_idle": 1.2212453667509512e-15
+  },
+  {
+   "strategy": "random instrument 5",
+   "register": false,
+   "residual": 4.441600134106572e-16,
+   "bob_map_vs_idle": 5.5511161589634465e-16
+  },
+  {
+   "strategy": "random unitary 6",
+   "register": false,
+   "residual": 4.442406765026806e-16,
+   "bob_map_vs_idle": 1.1102231980542374e-15
+  },
+  {
+   "strategy": "random channel 7",
+   "register": false,
+   "residual": 4.44090066123614e-16,
+   "bob_map_vs_idle": 6.661382575253921e-16
+  },
+  {
+   "strategy": "random instrument 8",
+   "register": false,
+   "residual": 5.551115486402945e-16,
+   "bob_map_vs_idle": 8.886119947416683e-16
+  },
+  {
+   "strategy": "random unitary 9",
+   "register": false,
+   "residual": 6.206335383118183e-16,
+   "bob_map_vs_idle": 6.684427777288334e-16
+  },
+  {
+   "strategy": "random channel 10",
+   "register": false,
+   "residual": 3.3307193194051574e-16,
+   "bob_map_vs_idle": 5.578801654593729e-16
+  },
+  {
+   "strategy": "random instrument 11",
+   "register": false,
+   "residual": 5.578801654593729e-16,
+   "bob_map_vs_idle": 8.881921379326065e-16
+  }
+ ],
+ "process": [
+  {
+   "K": 6,
+   "J": 0.0,
+   "repeated flips": {
+    "hilbert_schmidt": 3.2854967960666616e-16,
+    "max_element": 1.0551910960100404e-17
+   },
+   "mixed": {
+    "hilbert_schmidt": 4.3390633522193966e-16,
+    "max_element": 1.4116881533119827e-17
+   }
+  },
+  {
+   "K": 5,
+   "J": 0.0,
+   "repeated flips": {
+    "trace_distance": 2.1518514521042724e-15,
+    "trace": 0.9999999999999992,
+    "min_eigenvalue": -1.5133837058688168e-18
+   },
+   "mixed": {
+    "trace_distance": 2.5583587837753106e-15,
+    "trace": 0.9999999999999982,
+    "min_eigenvalue": -2.6306022892092156e-18
+   }
+  },
+  {
+   "K": 4,
+   "J": 0.0,
+   "repeated flips": {
+    "trace_distance": 1.5816439334610062e-15,
+    "trace": 0.9999999999999994,
+    "min_eigenvalue": 8.622767680291313e-20
+   },
+   "mixed": {
+    "trace_distance": 1.8746896180934224e-15,
+    "trace": 0.999999999999999,
+    "min_eigenvalue": 8.623758554077511e-20
+   }
+  },
+  {
+   "K": 3,
+   "J": 0.0,
+   "repeated flips": {
+    "trace_distance": 1.210618439156813e-15,
+    "trace": 0.9999999999999996,
+    "min_eigenvalue": 1.528371598531653e-15
+   },
+   "mixed": {
+    "trace_distance": 1.323163311110552e-15,
+    "trace": 0.9999999999999991,
+    "min_eigenvalue": 1.5283736100374782e-15
+   },
+   "vs_swap_construction": 5.815852873680767e-17
+  },
+  {
+   "K": 2,
+   "J": 0.0,
+   "repeated flips": {
+    "trace_distance": 6.822053870599671e-16,
+    "trace": 0.9999999999999997,
+    "min_eigenvalue": 1.5780740329633924e-12
+   },
+   "mixed": {
+    "trace_distance": 8.672368036985813e-16,
+    "trace": 0.9999999999999992,
+    "min_eigenvalue": 1.578073980758695e-12
+   },
+   "vs_swap_construction": 1.9428906107469417e-16
+  },
+  {
+   "K": 1,
+   "J": 0.0,
+   "repeated flips": {
+    "trace_distance": 2.9239464955690926e-16,
+    "trace": 0.9999999999999997,
+    "min_eigenvalue": 1.2521631425052985e-07
+   },
+   "mixed": {
+    "trace_distance": 4.0266135438982454e-16,
+    "trace": 0.9999999999999993,
+    "min_eigenvalue": 1.2521631426096124e-07
+   },
+   "vs_swap_construction": 1.1102230246251565e-16
+  },
+  {
+   "K": 1,
+   "J": 1e-08,
+   "repeated flips": {
+    "trace_distance": 1.6814499529517343e-09,
+    "trace": 0.9999999999999998,
+    "min_eigenvalue": 1.2521631419802985e-07
+   },
+   "mixed": {
+    "trace_distance": 1.7543598164900313e-09,
+    "trace": 0.9999999999999999,
+    "min_eigenvalue": 1.2521631450920815e-07
+   }
+  },
+  {
+   "K": 1,
+   "J": 1e-06,
+   "repeated flips": {
+    "trace_distance": 1.6814499516499427e-07,
+    "trace": 0.9999999999999998,
+    "min_eigenvalue": 1.2521630878407538e-07
+   },
+   "mixed": {
+    "trace_distance": 1.7543598083203273e-07,
+    "trace": 0.9999999999999991,
+    "min_eigenvalue": 1.2521633886472308e-07
+   }
+  },
+  {
+   "K": 1,
+   "J": 0.0001,
+   "repeated flips": {
+    "trace_distance": 1.6814505117559628e-05,
+    "trace": 0.9999999999999998,
+    "min_eigenvalue": 1.252192396248714e-07
+   },
+   "mixed": {
+    "trace_distance": 1.754359791256107e-05,
+    "trace": 1.0,
+    "min_eigenvalue": 1.252225122526813e-07
+   }
+  },
+  {
+   "K": 1,
+   "J": 0.01,
+   "repeated flips": {
+    "trace_distance": 0.0016815377127041258,
+    "trace": 1.0000000000000002,
+    "min_eigenvalue": 1.598903218597905e-07
+   },
+   "mixed": {
+    "trace_distance": 0.0017543811437761908,
+    "trace": 0.9999999999999998,
+    "min_eigenvalue": 1.609734446260676e-07
+   }
+  },
+  {
+   "K": 1,
+   "J": 0.5,
+   "repeated flips": {
+    "trace_distance": 0.08785640173365761,
+    "trace": 0.9999999999999996,
+    "min_eigenvalue": 4.821372773662586e-05
+   },
+   "mixed": {
+    "trace_distance": 0.09043425843758524,
+    "trace": 0.9999999999999998,
+    "min_eigenvalue": 4.6040768208773103e-05
+   }
+  },
+  {
+   "K": 2,
+   "J": 1e-08,
+   "repeated flips": {
+    "trace_distance": 2.2316623207823165e-09,
+    "trace": 1.0,
+    "min_eigenvalue": 1.5780740690193461e-12
+   },
+   "mixed": {
+    "trace_distance": 3.106608002127157e-09,
+    "trace": 1.0,
+    "min_eigenvalue": 1.5780739842628877e-12
+   }
+  },
+  {
+   "K": 2,
+   "J": 1e-06,
+   "repeated flips": {
+    "trace_distance": 2.2316623185452828e-07,
+    "trace": 0.9999999999999991,
+    "min_eigenvalue": 1.578073876612274e-12
+   },
+   "mixed": {
+    "trace_distance": 3.1066079660874625e-07,
+    "trace": 0.9999999999999991,
+    "min_eigenvalue": 1.578074478818916e-12
+   }
+  },
+  {
+   "K": 2,
+   "J": 0.0001,
+   "repeated flips": {
+    "trace_distance": 2.2316629465715894e-05,
+    "trace": 0.9999999999999994,
+    "min_eigenvalue": 1.5781767182142277e-12
+   },
+   "mixed": {
+    "trace_distance": 3.1066099719562737e-05,
+    "trace": 1.0,
+    "min_eigenvalue": 1.5783553172782943e-12
+   }
+  },
+  {
+   "K": 2,
+   "J": 0.01,
+   "repeated flips": {
+    "trace_distance": 0.002231841178908826,
+    "trace": 1.0000000000000002,
+    "min_eigenvalue": 2.2010277181894075e-12
+   },
+   "mixed": {
+    "trace_distance": 0.0031071689169703915,
+    "trace": 1.0,
+    "min_eigenvalue": 2.9897661301131853e-12
+   }
+  },
+  {
+   "K": 2,
+   "J": 0.5,
+   "repeated flips": {
+    "trace_distance": 0.11820440105893157,
+    "trace": 1.0,
+    "min_eigenvalue": 4.417357864810128e-08
+   },
+   "mixed": {
+    "trace_distance": 0.15869968730338968,
+    "trace": 1.0000000000000002,
+    "min_eigenvalue": 1.203236982426551e-07
+   }
+  },
+  {
+   "K": 3,
+   "J": 1e-08,
+   "repeated flips": {
+    "trace_distance": 3.083068480791362e-09,
+    "trace": 0.9999999999999996,
+    "min_eigenvalue": 1.5283724426342688e-15
+   },
+   "mixed": {
+    "trace_distance": 4.077700390105698e-09,
+    "trace": 0.9999999999999998,
+    "min_eigenvalue": 1.5283736036377344e-15
+   }
+  },
+  {
+   "K": 3,
+   "J": 1e-06,
+   "repeated flips": {
+    "trace_distance": 3.08306847306072e-07,
+    "trace": 0.9999999999999989,
+    "min_eigenvalue": 1.528371663073532e-15
+   },
+   "mixed": {
+    "trace_distance": 4.0777003491815864e-07,
+    "trace": 0.9999999999999993,
+    "min_eigenvalue": 1.528372694311234e-15
+   }
+  },
+  {
+   "K": 3,
+   "J": 0.0001,
+   "repeated flips": {
+    "trace_distance": 3.0830698313669396e-05,
+    "trace": 0.9999999999999996,
+    "min_eigenvalue": 1.5287404389315975e-15
+   },
+   "mixed": {
+    "trace_distance": 4.077703953220348e-05,
+    "trace": 1.0000000000000002,
+    "min_eigenvalue": 1.530123611043685e-15
+   }
+  },
+  {
+   "K": 3,
+   "J": 0.01,
+   "repeated flips": {
+    "trace_distance": 0.003083372982909709,
+    "trace": 1.0000000000000004,
+    "min_eigenvalue": 2.2477779957161374e-15
+   },
+   "mixed": {
+    "trace_distance": 0.004078645033709705,
+    "trace": 0.9999999999999996,
+    "min_eigenvalue": 2.889688819370367e-15
+   }
+  },
+  {
+   "K": 3,
+   "J": 0.5,
+   "repeated flips": {
+    "trace_distance": 0.1565560998144751,
+    "trace": 1.0,
+    "min_eigenvalue": 5.259484403314973e-11
+   },
+   "mixed": {
+    "trace_distance": 0.20317553507672104,
+    "trace": 1.0000000000000002,
+    "min_eigenvalue": 2.794187990607331e-10
+   }
+  },
+  {
+   "K": 4,
+   "J": 1e-08,
+   "repeated flips": {
+    "trace_distance": 3.4986084119062182e-09,
+    "trace": 0.9999999999999996,
+    "min_eigenvalue": 8.627482447534074e-20
+   },
+   "mixed": {
+    "trace_distance": 4.640998239498464e-09,
+    "trace": 1.0000000000000004,
+    "min_eigenvalue": 8.62042086922272e-20
+   }
+  },
+  {
+   "K": 4,
+   "J": 1e-06,
+   "repeated flips": {
+    "trace_distance": 3.4986083638900173e-07,
+    "trace": 0.9999999999999987,
+    "min_eigenvalue": 8.624142012243425e-20
+   },
+   "mixed": {
+    "trace_distance": 4.64099817800159e-07,
+    "trace": 0.9999999999999998,
+    "min_eigenvalue": 8.62485549944041e-20
+   }
+  },
+  {
+   "K": 4,
+   "J": 0.0001,
+   "repeated flips": {
+    "trace_distance": 3.4986098599810615e-05,
+    "trace": 0.9999999999999991,
+    "min_eigenvalue": 8.631855904671537e-20
+   },
+   "mixed": {
+    "trace_distance": 4.641007428405907e-05,
+    "trace": 1.0000000000000004,
+    "min_eigenvalue": 8.64641490351001e-20
+   }
+  },
+  {
+   "K": 4,
+   "J": 0.01,
+   "repeated flips": {
+    "trace_distance": 0.0034990463883615673,
+    "trace": 1.0000000000000007,
+    "min_eigenvalue": 1.9102638062947025e-19
+   },
+   "mixed": {
+    "trace_distance": 0.004642854223657412,
+    "trace": 0.9999999999999996,
+    "min_eigenvalue": 3.0486175531340027e-19
+   }
+  },
+  {
+   "K": 4,
+   "J": 0.5,
+   "repeated flips": {
+    "trace_distance": 0.17696788325356183,
+    "trace": 0.9999999999999998,
+    "min_eigenvalue": 8.104905767894834e-14
+   },
+   "mixed": {
+    "trace_distance": 0.2317391971032975,
+    "trace": 1.0000000000000007,
+    "min_eigenvalue": 6.216937106589977e-13
+   }
+  }
+ ],
+ "coupling_residual": {
+  "1e-08": 4.493273493754676e-09,
+  "1e-06": 4.4932734975056366e-07,
+  "0.0001": 4.493272828600505e-05,
+  "0.01": 0.00449317807633466,
+  "0.5": 0.22099433389252918
+ },
+ "sequences": [
+  {
+   "K": 6,
+   "sequences": 60,
+   "max_difference": 1.8318679906315083e-15,
+   "output_spread": 0.07171769578540865
+  },
+  {
+   "K": 12,
+   "sequences": 60,
+   "max_difference": 4.440892098500626e-15,
+   "output_spread": 0.09038784159039197
+  },
+  {
+   "K": 20,
+   "sequences": 60,
+   "max_difference": 4.440892098500626e-15,
+   "output_spread": 0.0707523168375761
+  }
+ ],
+ "parity": {
+  "K": 4,
+  "by_number_of_times": {
+   "1": 0.0,
+   "2": 0.0,
+   "3": 0.0,
+   "4": 0.9999999999999999
+  }
+ },
+ "memory": [
+  {
+   "K": 1,
+   "distance_to_exact": {
+    "1": 0.0,
+    "2": 0.0
+   },
+   "memory_bits": {
+    "1": -2.220446049250313e-16,
+    "2": -2.220446049250313e-16
+   }
+  },
+  {
+   "K": 2,
+   "distance_to_exact": {
+    "1": 0.10544419845904655,
+    "2": 3.094308521147044e-16,
+    "3": 0.0
+   },
+   "memory_bits": {
+    "1": 0.474395289923629,
+    "2": 0.327325579897058,
+    "3": 0.3273255798970576
+   }
+  },
+  {
+   "K": 3,
+   "distance_to_exact": {
+    "1": 0.2079134548665293,
+    "2": 0.012520238524039648,
+    "3": 6.071532165918825e-18,
+    "4": 0.0
+   },
+   "memory_bits": {
+    "1": 0.9510854677339053,
+    "2": 0.715814509502954,
+    "3": 0.7037130256530677,
+    "4": 0.7037130256530677
+   }
+  },
+  {
+   "K": 4,
+   "distance_to_exact": {
+    "1": 0.2834724673807151,
+    "2": 0.03048138172778688,
+    "3": 0.0005133885489027924,
+    "4": 4.211327581915841e-16,
+    "5": 0.0
+   },
+   "memory_bits": {
+    "1": 1.426725381079712,
+    "2": 1.1139560283213896,
+    "3": 1.0913111103989905,
+    "4": 1.0911747883570184,
+    "5": 1.0911747883570193
+   }
+  },
+  {
+   "K": 5,
+   "distance_to_exact": {
+    "1": 0.3428669080766468,
+    "2": 0.04912320559169204,
+    "3": 0.0017199254250292607,
+    "4": 6.111449748673016e-06,
+    "5": 2.22956924022501e-16,
+    "6": 0.0
+   },
+   "memory_bits": {
+    "1": 1.9021754915065037,
+    "2": 1.5139318048977275,
+    "3": 1.481569646689918,
+    "4": 1.4813415353940815,
+    "5": 1.4813409554622918,
+    "6": 1.4813409554622927
+   }
+  }
+ ],
+ "coarse_memory": {
+  "fitted_mode": [
+   1.7335021981107297,
+   1.8282417029183364,
+   1.2221554573427738
+  ],
+  "max_error_one_time_amplitude": 0.18458312744570457,
+  "process_distance": {
+   "1": 0.025116023412548684,
+   "2": 0.04542655458469678,
+   "3": 0.15385859762752083
+  }
+ },
+ "verdict": {
+  "M1": true,
+  "M2": true,
+  "M3": true,
+  "M4": true,
+  "M5": true,
+  "M6": true,
+  "M7": true
+ }
+}
