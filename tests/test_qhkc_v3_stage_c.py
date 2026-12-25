@@ -72,3 +72,31 @@ def test_c3_exact_references():
     assert k["err_population"] < 1e-4 and k["blp"] > 0.1 and k["steps_agree"] == k["steps_used"]
     s = c.spin_bath(({**cfg["spin_bath"], "n_t": 11}, 3))
     assert s["err_ising"] < 1e-10 and s["max_d_bob"] < 1e-10 and s["min_d_joint"] > 0.1
+
+
+def test_c4_certificate_and_its_failure_with_a_link():
+    from holo_quant.qhkc_v3 import stage_c4 as c
+
+    cfg = {**config("stage_c4"), "seeds": {"strategies": 5383, "sequences": 5383}}
+    ref = c.cert_job((cfg, "idle", False))
+    for name in ("random instrument 2", "monitoring", "measure and reset"):
+        x = c.cert_job((cfg, name, False))
+        assert x["residual"] < 1e-12 and np.abs(x["lam"] - ref["lam"]).max() < 1e-12
+    s = c.scenario(cfg, None, 1e-6)
+    assert 1e-8 < c.certificate(c.segment_superoperator(s, 0.0, 0.6), 2, 6)[1] < 1e-5
+
+
+def test_c4_contraction_parity_and_truncation():
+    from holo_quant.qhkc_v3 import stage_c4 as c
+
+    cfg = {**config("stage_c4"), "seeds": {"strategies": 5382, "sequences": 5382}}
+    p = c.process_job((cfg, 2, 0.0))
+    assert p["vs_swap_construction"] < 1e-12 and p["mixed"]["trace_distance"] < 1e-10
+    base, maps = c.segment_maps(cfg, ["flip", "pulse"])
+    whole = c.comb(base.initial.matrix, maps, list(base.space.dims), 1)
+    parts = [c.comb(base.initial.matrix, maps, list(base.space.dims), 1, f) for f in range(16)]
+    assert np.allclose(np.concatenate(parts).ravel(), whole.ravel(), atol=1e-15)
+    par = c.parity_control(3)["by_number_of_times"]
+    assert max(par[1], par[2]) < 1e-12 and abs(par[3] - 1) < 1e-12
+    m = c.memory_job((cfg, 2))["distance_to_exact"]
+    assert m[2] < 1e-12 < 1e-3 < m[1]

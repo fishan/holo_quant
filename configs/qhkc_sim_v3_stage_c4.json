@@ -1,0 +1,18 @@
+{
+  "study": "qhkc_sim_v3_stage_c4",
+  "status": "exploratory; criteria fixed before the registered run",
+  "seeds": {"strategies": 5230, "sequences": 5231},
+  "dt": 0.6, "alpha": 0.39269908169872414, "mode": {"gamma0": 5.0, "lam": 1.0, "n_max": 2}, "drive_B": 0.4,
+  "strategies_random": 12, "full_K": [1, 2, 3, 4, 5], "chunk_K": 6, "long_K": [6, 12, 20], "sequences": 60,
+  "couplings": [1e-8, 1e-6, 1e-4, 1e-2, 0.5], "parity_K": 4, "memory_K": [1, 2, 3, 4, 5],
+  "tol": 1e-10,
+  "predictions": {
+    "M1": "certificate for ANY number of slots: for every local strategy of Alice (random unitaries, channels, instruments, feed-forward through her own quantum register, pulses, monitoring) each segment map T satisfies Tr_A T = L Tr_A with one and the same map L of Bob and his environment, residual <= tol",
+    "M2": "explicitly: the process tensors of Bob for K = 1..5 differ between Alice's strategies by a trace distance <= tol, and for K = 6 by a Hilbert-Schmidt distance <= tol",
+    "M3": "random sequences of Bob's interventions (channels and instrument branches, up to K = 20) give the same outputs for all strategies of Alice within tol",
+    "M4": "the direct tensor contraction used here equals the SWAP construction of qhkc_sim (DilatedProcess.choi) within 1e-12 for K <= 3",
+    "M5": "positive control, A-B exchange coupling J: the certificate residual and the process distance grow linearly with J and exceed 10 tol at J = 1e-8 for every K >= 1; the distance does not decrease with K",
+    "M6": "hidden-correlation control: a signal carried only by the parity of K successive outputs is invisible (<= tol) to every proper subset of Bob's times, including all single times, and fully visible (distance 1) to all K together",
+    "M7": "memory representation: with an undriven qubit and a vacuum mode the process tensor for K slots is exact at n_max = K (change to K + 1 <= 1e-12) and not at n_max = K - 1 (> 1e-9)"
+  }
+}
