@@ -26,3 +26,14 @@ C. Giarmatzi et al., «Multi-time quantum process tomography on a superconductin
 
 M. Steffen et al., Science 313, 1423 (2006), DOI 10.1126/science.1130886. `tomography.json` — числа, перенесённые из
 https://web.physics.ucsb.edu/~martinisgroup/papers/Tomography.txt (девять настроек и две опубликованные матрицы).
+
+## ibm_nosignal/ — измерения на процессорах IBM (в репозиторий не включены)
+
+Опубликованные счётчики исходов, CC BY 4.0, 24 МБ. Скачать с проверкой MD5: `PYTHONPATH=src python -m holo_quant.qhkc_ibm.fetch`.
+
+- [10.5281/zenodo.13771265](https://doi.org/10.5281/zenodo.13771265) — Rybotycki, Białecki, Batle, Bednorz, «Violation of no-signaling on a public quantum computer»
+  ([arXiv:2409.11348](https://arxiv.org/abs/2409.11348)): ibm_kyoto, ibm_brisbane, ibm_sherbrooke, ibm_kyiv, 2024.
+- [10.5281/zenodo.15633320](https://doi.org/10.5281/zenodo.15633320) — Bednorz, Batle, Białecki, Korbicz, «Closing objectivity loophole in Bell tests on a public quantum
+  computer» ([arXiv:2506.08940](https://arxiv.org/abs/2506.08940)): ibm_brisbane, ibm_sherbrooke, ibm_torino, ibm_kingston, IonQ Forte, 2025.
+
+Скрипты авторов из архива не запускались. Анализ: [docs/qhkc_ibm](../../docs/qhkc_ibm/README.md).

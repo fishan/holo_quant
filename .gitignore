@@ -16,3 +16,6 @@ datasets/results/
 
 # Dream experiment: personal records, secret targets, downloaded pictures
 dream_data/
+
+# Published IBM records (24 MB, CC BY 4.0): python -m holo_quant.qhkc_ibm.fetch
+datasets/external_qhkc/ibm_nosignal/

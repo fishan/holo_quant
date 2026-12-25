@@ -1,0 +1,135 @@
+{
+ "study": "qhkc_ibm",
+ "status": "exploratory re-analysis of published data; criteria fixed after reading the articles and their tables (which show the raw shifts), before the new statistics were computed",
+ "data": "datasets/external_qhkc/ibm_nosignal",
+ "seed": 5310,
+ "alpha": 0.01,
+ "near_mhz": 10,
+ "far_mhz": 30,
+ "bins": [
+  0,
+  3,
+  10,
+  30,
+  100,
+  1000
+ ],
+ "draws": 20000,
+ "pairs_2025": {
+  "brisbane25": [
+   [
+    4,
+    22
+   ],
+   [
+    28,
+    47
+   ],
+   [
+    41,
+    60
+   ],
+   [
+    66,
+    85
+   ],
+   [
+    79,
+    98
+   ],
+   [
+    104,
+    122
+   ]
+  ],
+  "sherbrooke25": [
+   [
+    4,
+    22
+   ],
+   [
+    28,
+    47
+   ],
+   [
+    41,
+    60
+   ],
+   [
+    66,
+    85
+   ],
+   [
+    79,
+    98
+   ],
+   [
+    104,
+    122
+   ]
+  ],
+  "torino25": [
+   [
+    4,
+    23
+   ],
+   [
+    29,
+    48
+   ],
+   [
+    42,
+    61
+   ],
+   [
+    67,
+    86
+   ],
+   [
+    80,
+    99
+   ],
+   [
+    105,
+    124
+   ]
+  ],
+  "kingston25": [
+   [
+    3,
+    23
+   ],
+   [
+    29,
+    49
+   ],
+   [
+    43,
+    63
+   ],
+   [
+    69,
+    89
+   ],
+   [
+    83,
+    103
+   ],
+   [
+    109,
+    129
+   ]
+  ]
+ },
+ "development_note": "Seen before the criteria: the articles, their tables for ibm_kyoto and ibm_brisbane, the summary of an independent re-analysis (resonant exchange; a weak off-resonance part resembling correlated reading errors; no signal on ibm_kingston). Not computed before: drift-proof errors, sham speakers, matched comparison, the fit of eps * dE, strangers.",
+ "predictions": {
+  "I1": "the published count differences of all 2024 series are reproduced exactly",
+  "I2": "sham speakers (settings of another job) are not heard: p < 0.01 no more often than nominal and no Bonferroni hit",
+  "I3": "the effect is real and needs no entanglement: on each of the four processors of 2024 some listener hears its never entangled partner (Bonferroni, errors from the scatter between circuits)",
+  "I4": "it is a resonance: without entanglement the shift is at least 5 times larger for pairs closer than 10 MHz than for pairs farther than 30 MHz",
+  "I5": "listeners also hear qubits of other pairs, never entangled with them",
+  "I6": "far from resonance (from 30 MHz) the same pairs hear more when they are entangled (sign-flip, p < 0.01)",
+  "I7": "this excess has the pattern of a reading error that depends on the partner's outcome (shift proportional to the change of the correlation): no far link keeps a significant rest",
+  "I8": "on ibm_kingston, the newest processor, no entangled partner is heard"
+ }
+}
