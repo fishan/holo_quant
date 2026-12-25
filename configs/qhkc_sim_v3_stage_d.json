@@ -1,0 +1,72 @@
+{
+ "study": "qhkc_sim_v3_stage_d",
+ "status": "exploratory; criteria fixed before the registered run",
+ "seeds": {
+  "bohm": 5260,
+  "relaxation": 5261
+ },
+ "workers": 4,
+ "kick": 4.0,
+ "duration": 0.5,
+ "gap": 5.0,
+ "t_end": 16.0,
+ "dt": 0.04,
+ "dt_spin": 0.02,
+ "bob": [
+  60,
+  0
+ ],
+ "alice": [
+  null,
+  [
+   60,
+   0
+  ],
+  [
+   105,
+   0
+  ],
+  [
+   150,
+   0
+  ],
+  [
+   20,
+   75
+  ]
+ ],
+ "n": 40000,
+ "n_spin": 10000,
+ "n_chsh": 40000,
+ "shifts": [
+  0.1,
+  0.25,
+  0.5,
+  1.0
+ ],
+ "main_shift": 0.5,
+ "grid": {
+  "n": 256,
+  "half_width": 40.0,
+  "dt": 0.01,
+  "t_end": 5.0,
+  "gap": 1.5,
+  "particles": 400
+ },
+ "relaxation": {
+  "phase_sets": 3,
+  "particles": 40000,
+  "cells": 32,
+  "steps": 200
+ },
+ "predictions": {
+  "B1": "the analytic two-particle wave function and its trajectories agree with an independent grid solution of the Pauli equation (density <= 1e-5 of the maximum, trajectories: median <= 1e-3, 99 % <= 0.02 packet widths at t = 0)",
+  "B2": "equivariance: ensembles that start in quantum equilibrium stay distributed as |psi|^2 (Kolmogorov-Smirnov, smallest p times the number of tests > 0.01), for both guidance laws, two states and all orders of the magnets",
+  "B3": "in equilibrium the outcomes reproduce quantum mechanics: correlators and Bob's frequencies within 4.5 sigma for every setting, CHSH within 4 sigma of 2 sqrt 2",
+  "B4": "no signal in equilibrium although single pairs are nonlocal: changing Alice's magnet flips Bob's outcome in a finite fraction of the SAME pairs (> 0.1 for some change, equal to the closed form within 4.5 sigma; pair by pair the outcomes follow the exact rule, at most 1e-4 exceptions), but equally often in both directions (smallest McNemar p times the number of tests > 0.01)",
+  "B5": "out of equilibrium Bob's frequency depends on Alice's magnet and equals the closed form within 4.5 sigma; the effect exceeds 10 standard errors for displacements >= 0.25; a symmetric change of width gives none",
+  "B6": "the signal runs only through the nonlocal term of the guidance law: with guidance by the own reduced state, with a product state, or with Alice acting after Bob's packets have separated, not a single outcome of Bob changes; with local guidance CHSH <= 2",
+  "B7": "the guidance law with spin current has the same equilibrium statistics (part of B2-B4) but other trajectories: more than 1 % of individual pairs give another outcome for some setting",
+  "B8": "relaxation: in the 16-mode box the coarse-grained H falls below half within one period 2 pi for every phase set, with a mean time constant between 2 and 8 (published: about 4), and an equilibrium ensemble stays at the sampling-noise level"
+ }
+}
