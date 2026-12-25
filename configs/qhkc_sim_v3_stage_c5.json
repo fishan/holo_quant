@@ -1,0 +1,24 @@
+{
+  "study": "qhkc_sim_v3_stage_c5",
+  "status": "exploratory; criteria fixed before the registered run",
+  "seeds": {"random_generators": 5240, "trajectories": 5241},
+  "steps": [0.1, 0.05, 0.025, 0.0125, 0.00625, 0.003125],
+  "rtols": [1e-3, 1e-5, 1e-7, 1e-9, 1e-11],
+  "integrator_time": 10.0, "digits": 40, "trajectories": [250, 1000, 4000, 16000, 64000],
+  "truncation": {"photons": [0, 1, 2, 4, 8], "g": 0.3, "t_end": 10.0, "n_t": 41, "extra": [1, 2, 3, 4, 6, 8, 10], "reference_extra": 16},
+  "bath_modes": {"m": [10, 20, 40, 80, 160, 320], "gamma0": 5.0, "lam": 1.0, "half_width": 40.0, "t_end": 3.0, "n_t": 31},
+  "long": {"steps": 100000, "dt": 0.1},
+  "dimensions": [2, 4, 8, 16, 24], "qubits": [2, 4, 6, 8, 10],
+  "false_signal": {"rtols": [1e-3, 1e-5, 1e-7, 1e-9], "steps": [0.2, 0.05]},
+  "predictions": {
+    "N1": "time step: the midpoint rule of qhkc_sim converges with order 2 (log-log slope 2 +- 0.05 over the last three halvings) for cosine and gaussian detuned pulses with dissipation",
+    "N2": "integrators against a 40-digit exponential after 10 time units: expm <= 1e-12, krylov <= 1e-11, DOP853 error decreases monotonically with rtol and is <= 1e-9 at rtol 1e-11, QuTiP <= 1e-6 at its stage-B settings",
+    "N3": "truncation: with m initial photons and the full coupling the error decreases monotonically with n_max - m and is <= 1e-6 at n_max = m + 10 for every m",
+    "N4": "number of bath modes: the closed discretised Lorentzian bath converges to the pseudomode, monotonically from 20 modes on, error <= 0.03 at 320 modes (limited by the frequency window)",
+    "N5": "long evolution: after 100000 steps the trace drift is <= 1e-9, the smallest eigenvalue >= -1e-12, and the closed state agrees with the direct solution within 1e-9",
+    "N6": "dimension: for random GKSL generators up to D = 24 the propagator stays CPTP (Choi eigenvalue >= -1e-11 D, trace condition <= 1e-11) and expm agrees with DOP853 within 1e-9",
+    "N7": "density-matrix and state-vector evolution agree within 1e-11 up to 10 qubits (reduced states)",
+    "N8": "order of operations: simultaneous operations on different parties commute (<= 1e-14); on the same party the simulator applies them in list order (<= 1e-14 against explicit products) and the other order differs (> 1e-2)",
+    "N9": "false signals: with qhkc_sim's exponential propagators Alice's local action does not move rho_B beyond 1e-13 even with a grossly insufficient step; with an adaptive ODE solver a spurious dependence appears, bounded by 100 rtol"
+  }
+}

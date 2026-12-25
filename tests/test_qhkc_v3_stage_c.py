@@ -100,3 +100,17 @@ def test_c4_contraction_parity_and_truncation():
     assert max(par[1], par[2]) < 1e-12 and abs(par[3] - 1) < 1e-12
     m = c.memory_job((cfg, 2))["distance_to_exact"]
     assert m[2] < 1e-12 < 1e-3 < m[1]
+
+
+def test_c5_numerics_reduced():
+    from holo_quant.qhkc_v3 import stage_c5 as c
+
+    cfg = config("stage_c5")
+    s = c.step_convergence({"steps": [0.05, 0.025, 0.0125]})
+    assert all(abs(v["orders"][-1] - 2) < 0.05 for v in s.values())
+    o = c.ordering()
+    assert max(o["parties_swapped"], o["list_order_vs_explicit"]) < 1e-14 < 1e-2 < o["other_order"]
+    f = c.false_signal({**cfg, "false_signal": {"rtols": [1e-3], "steps": [0.2]}})
+    assert f["expm"]["0.2"]["rho_B"] < 1e-13                       # exponential propagators create no signal ...
+    assert 1e-7 < f["ode"]["0.001"]["rho_B"] < 0.1                 # ... a loose adaptive solver does
+    assert c.representations((cfg, 4))["difference"] < 1e-12
