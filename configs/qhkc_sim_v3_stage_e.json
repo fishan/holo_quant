@@ -1,0 +1,210 @@
+{
+ "study": "qhkc_sim_v3_stage_e",
+ "status": "exploratory; criteria fixed before the registered run",
+ "seeds": {
+  "data": 5270,
+  "analysis": 5271
+ },
+ "workers": 4,
+ "export_dir": "datasets/results/qhkc_v3_stage_e",
+ "physics": {
+  "n_train": [
+   1000,
+   8000
+  ],
+  "n_test": 10000,
+  "series": {
+   "slots": 16,
+   "slot": 0.4,
+   "alpha": 0.39269908169872414,
+   "field_B": 0.8,
+   "drive_A": 1.5,
+   "T1": 20.0,
+   "T2": 12.0
+  },
+  "weak": {
+   "weak_1": 0.06,
+   "weak_2": 0.15,
+   "weak_3": 0.3
+  },
+  "phase": {
+   "J": 0.6,
+   "phases": 16,
+   "alpha": 0.7853981633974483
+  },
+  "memory": {
+   "eta": 0.35,
+   "fields": [
+    0.8,
+    1.6
+   ],
+   "dt": 0.5,
+   "T2": 10.0,
+   "steps": 48
+  },
+  "pairs": {
+   "visibility": 0.17,
+   "groups": 24
+  },
+  "triples": {
+   "visibility": 0.25,
+   "groups": 12
+  }
+ },
+ "analysis": {
+  "holo_dimension": 4096,
+  "logistic_C": [
+   0.0001,
+   0.001,
+   0.01,
+   0.1,
+   1.0,
+   10.0
+  ],
+  "boosting": [
+   [
+    4,
+    0.05
+   ],
+   [
+    4,
+    0.1
+   ],
+   [
+    8,
+    0.05
+   ],
+   [
+    8,
+    0.1
+   ],
+   [
+    31,
+    0.05
+   ],
+   [
+    31,
+    0.1
+   ]
+  ],
+  "batch": 128,
+  "epochs": 60,
+  "patience": 8,
+  "initialisations": 3,
+  "networks": {
+   "mlp": [
+    [
+     256,
+     0.001,
+     0.1
+    ],
+    [
+     256,
+     0.003,
+     0.01
+    ],
+    [
+     256,
+     0.001,
+     0.01
+    ],
+    [
+     64,
+     0.003,
+     0.01
+    ],
+    [
+     64,
+     0.001,
+     0.1
+    ],
+    [
+     512,
+     0.001,
+     0.1
+    ]
+   ],
+   "axis_layer": [
+    [
+     1,
+     0.003,
+     0.01
+    ],
+    [
+     1,
+     0.003,
+     1.0
+    ],
+    [
+     1,
+     0.01,
+     0.01
+    ],
+    [
+     1,
+     0.01,
+     1.0
+    ],
+    [
+     1,
+     0.03,
+     0.01
+    ],
+    [
+     1,
+     0.001,
+     0.01
+    ]
+   ],
+   "axis_network": [
+    [
+     32,
+     0.003,
+     0.1
+    ],
+    [
+     64,
+     0.003,
+     0.01
+    ],
+    [
+     32,
+     0.001,
+     0.01
+    ],
+    [
+     64,
+     0.001,
+     0.1
+    ],
+    [
+     8,
+     0.003,
+     0.01
+    ],
+    [
+     64,
+     0.003,
+     0.1
+    ]
+   ]
+  }
+ },
+ "predictions": {
+  "V1": "isolation: the analysis reads only the public package and the training / validation labels; the exact laws recomputed after the analysis are bit-identical; the exact likelihood ratio is calibrated (mean posterior equals the class frequency within 4 standard errors)",
+  "V2": "category 1, Bob's records: no method distinguishes the class (Holm over all methods and sizes, p > 0.01)",
+  "V3": "no method exceeds the exact ceiling on any task (paired DeLong, Holm, p > 0.01)",
+  "V4": "weak linear signals (three couplings, 8000 series): the axis network is within 0.02 AUC of the better of matched filter and logistic regression",
+  "V5": "signals that exist only in correlations (memory, pairs, triples; 8000 series): the linear methods stay at chance, the axis network does not (Holm, p < 0.01 for each task)",
+  "V6": "the axis network is better than the MLP on pair correlations and worse on triple correlations (8000 series, paired DeLong, Holm, p < 0.01 each)",
+  "V7": "no advantage: on no task and size is the axis network significantly better than the best standard method (matched filter, logistic, logistic with products, boosting, MLP; the best on the test set, which favours the standard methods; paired DeLong, Holm, p > 0.01)",
+  "V8": "the linear holographic memory with HoloEngine's binding equals the matched filter within 0.01 AUC everywhere"
+ },
+ "ablation_tasks": [
+  "memory",
+  "pairs",
+  "triples",
+  "phase"
+ ],
+ "development_note": "Task strengths were chosen from the exact ceilings; the grids of settings (six per network) from trials on development data (seed 5382, 8000 series). Seen there, single initialisations: pairs - MLP up to 0.768, axis network up to 0.807; triples - MLP up to 0.859, axis network 0.52-0.58; memory - both about 0.83. V5 and V6 restate this knowledge and are tested on new data; the axis network was not compared there with logistic regression on products."
+}
