@@ -114,3 +114,87 @@ def test_c5_numerics_reduced():
     assert f["expm"]["0.2"]["rho_B"] < 1e-13                       # exponential propagators create no signal ...
     assert 1e-7 < f["ode"]["0.001"]["rho_B"] < 0.1                 # ... a loose adaptive solver does
     assert c.representations((cfg, 4))["difference"] < 1e-12
+
+
+def test_exp_circuit_law_against_qutip():
+    """The vectorised circuit law of the tomography models against an explicit QuTiP calculation."""
+    import qutip as qt
+
+    from holo_quant.qhkc_v3 import stage_c_exp as s
+
+    rng = np.random.default_rng(5392)
+    h = (lambda m: 0.05 * (m + m.conj().T))(rng.normal(size=(4, 4)) + 1j * rng.normal(size=(4, 4)))
+    v = np.r_[0.03, 0.05, 0.04, 0.02, 0.4, 1.1, 0.3]
+    t = (21.0, 30.0)
+    maps, mem0, gap = s._qubit_memory(h, v, t)
+    spam = (0.03, 0.05, 0.1, 0.02, 0.07, 0.12, 0.04)
+    law = s.circuit_law(maps, mem0, spam, gap)
+    assert abs(law.sum((-1, -2)) - 1).max() < 1e-12
+    dims = [[2, 2], [2, 2]]
+    q = lambda m: qt.Qobj(m, dims=dims)                                             # noqa: E731
+    sm = np.array([[0, 1], [0, 0]])
+    r = v[:4] ** 2
+    ls = [np.sqrt(r[0]) * q(np.kron(sm, np.eye(2))), np.sqrt(r[1] / 2) * q(np.kron(np.diag([1, -1]), np.eye(2))),
+          np.sqrt(r[2]) * q(np.kron(np.eye(2), sm)), np.sqrt(r[3] / 2) * q(np.kron(np.eye(2), np.diag([1, -1])))]
+    liou = qt.liouvillian(q(h), ls)
+    g = np.sin(v[6]) ** 2
+    kr = [np.kron(np.eye(2), np.diag([1, np.sqrt(1 - g) * np.exp(1j * v[5])])), np.kron(np.eye(2), np.sqrt(g) * sm)]
+    p0, b10, b01, c10, c01, dec, exc = spam
+    rb, rc = [[1 - b10, b01], [b10, 1 - b01]], [[1 - c10, c01], [c10, 1 - c01]]
+    pro = s._RHO
+    for i, j, k, l in ((0, 1, 3, 2), (4, 0, 5, 1), (3, 2, 2, 0)):
+        rho = q(np.kron((1 - p0) * pro[i] + p0 * pro[i ^ 1], mem0))
+        rho = qt.vector_to_operator((liou * t[0]).expm() * qt.operator_to_vector(rho)).full()
+        exact = np.zeros((2, 2))
+        for x in (0, 1):
+            m = np.einsum("ab,bmcn,ca->mn", pro[2 * j + x], rho.reshape(2, 2, 2, 2), np.eye(2))
+            prep = (1 - exc) * pro[k] + exc * pro[k ^ 1] if x == 0 else (1 - dec) * pro[k ^ 1] + dec * pro[k]
+            full = np.kron(prep, m)
+            full = sum(a @ full @ a.conj().T for a in kr)
+            end = qt.vector_to_operator((liou * t[1]).expm() * qt.operator_to_vector(q(full))).full()
+            for y in (0, 1):
+                w = np.trace(np.kron(pro[2 * l + y], np.eye(2)) @ end).real
+                exact += w * np.outer([rb[0][x], rb[1][x]], [rc[0][y], rc[1][y]])
+        assert np.allclose(law[i, j, k, l], exact, atol=1e-10)
+
+
+def test_exp_process_matrix_and_labels():
+    from holo_quant.qhkc_v3 import exp_data, stage_c_exp as s
+
+    rng = np.random.default_rng(5393)
+    n = rng.integers(0, 100, (6, 3, 6, 3, 2, 2))
+    assert (exp_data.relabel(exp_data.relabel(n)) == n).all()
+    ident = np.eye(4, dtype=complex)
+    law = lambda a, b: exp_data.relabel(s.circuit_law((a, b), np.ones((1, 1), complex), np.zeros(7)))      # noqa: E731
+    w = s.process_matrix(law(ident, ident))
+    m = s.metrics(w)
+    assert abs(m["D"]) < 1e-9 and m["negativity"] < 1e-9 and np.abs(s.nearest_process(w) - w).max() < 1e-8
+    noisy = w + 0.05 * (lambda a: a + a.conj().T)(rng.normal(size=(16, 16)) + 1j * rng.normal(size=(16, 16)))
+    p = s.nearest_process(noisy)
+    assert np.linalg.eigvalsh(p)[0] > -1e-8 and abs(np.trace(p) - 4) < 1e-7
+    for _ in range(20):                                                                             # variational optimality
+        a, b = (s._channel(rng.normal(size=32)) for _ in range(2))
+        q = s.process_matrix(law(a, b))
+        assert np.vdot(noisy - p, q - p).real < 1e-6
+
+
+def test_exp_bell_and_phase_qubits_on_synthetic_data():
+    from holo_quant.qhkc_v3 import stage_c_exp as s
+
+    cfg = config("stage_c_exp")
+    b, u = cfg["bell"], cfg["ucsb"]
+    ideal = s.bell_law(s.pair_state(1.0, 1.0, -1), {"A": 1.0, "B": 1.0}, 0.0)
+    assert abs(s.chsh(ideal, -1) - 2 * np.sqrt(2)) < 1e-12
+    assert abs(s.chsh(s.bell_law(s.pair_state(1.0, 1.0, 1), {"A": 1.0, "B": 1.0}, 0.0), 1) - 2 * np.sqrt(2)) < 1e-12
+    p = s.bell_law(s.pair_state(b["fidelity"], 1.0, -1), b["readout"], b["epsilon"])
+    rng = np.random.default_rng(5394)
+    n = np.array([[rng.multinomial(20000, p[i, j].ravel()).reshape(2, 2) for j in (0, 1)] for i in (0, 1)])
+    assert s.g_test(n, p, rng, 500)["p"] > 0.01 and min(t["p"] for t in s.signalling(n)) > 1e-3
+    bad = n.copy()
+    bad[1, :, :, 0] += 1500                                                                         # a planted signal A -> B
+    assert min(t["p"] for t in s.signalling(bad) if t["who"] == "B given a") < 1e-6
+    labels = ["II", "XI", "YI", "IX", "XX", "YX", "IY", "XY", "YY"]
+    slow = dict(u, S_over_h=1e-9, T1=1e12, T2=1e12, pi_pulse=1e-3, tomography_pulse=1e-3)
+    q = s.ucsb_simulate(slow, labels, (1, -1))
+    rho = s.ucsb_reconstruct(q, labels, (1, -1), (u["F0"], u["F1"]))
+    assert abs(rho[1, 1] - 1) < 1e-6 and np.abs(rho - np.diag([0, 1, 0, 0])).max() < 1e-6            # only B excited

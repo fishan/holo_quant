@@ -1,0 +1,49 @@
+{
+  "study": "qhkc_sim_v3_stage_c_exp",
+  "status": "exploratory; criteria fixed before the registered run",
+  "seeds": {"bell": 5250, "tomo": 5251},
+  "workers": 4,
+  "data": "datasets/external_qhkc",
+  "sha256": {
+    "bell_open_data.txt": "5a6b1853554ad508d35c795415d64922ed9e5bc0469f6052ad222486ad3566ff",
+    "bell_open_data_2_old_detector.txt": "96d51ccfe8d2155b18a8c1d6ed4f620ac5befe152d08d429a74060584b24fc83",
+    "bell_open_data_2_new_detector.txt": "1d07d08266f7dab0a41d44c75264c05a237448ae7ba457a893f519444a5ba864",
+    "nmn_tomo/NMN_lab_rslts.json": "b52afa57cced174839059e6438e17dc49ead33ae6687c44f58f6f2c664dcdc43",
+    "nmn_tomo/NMN_tomog_rerun.json": "450db9360fbd162fd12e5be13655e45e1d19f29049f96c9fdb2ab6616b00c657",
+    "nmn_tomo/Wexp_all.mat": "9d477b8ee7ce5ba791bdaa7b1151eb1af992333604ca304e5d4b5dec6ff82666",
+    "nmn_tomo/Wphys_all.mat": "b218569927447b06fe3357859f5b31dc2214d74fd34af6400b46e02c5a35c981",
+    "nmn_tomo/rels.npy": "3cd19b8749036ac9089cf9e4c6131544c80da0d2fda26d823add2227f9721a5c",
+    "nmn_tomo/negs.npy": "2a62fd95f92c131afc22570a1968193c21f3e6c586504c91fcf4a9a3614932e2",
+    "tomography.json": "0efbc9d388249580a78e38b7d6ad13d2f98ad1f8e3acd973eada4bbad29beb61"
+  },
+  "bell": {
+    "files": {"run 1": ["bell_open_data.txt"], "run 2": ["bell_open_data_2_old_detector.txt", "bell_open_data_2_new_detector.txt"]},
+    "fidelity": 0.92, "fidelity_error": 0.03, "readout": {"A": 0.971, "B": 0.963}, "epsilon": 0.026, "tau": 1.08e-5, "reps": 20000,
+    "published": {"run 1": {"n": 245, "k": 196, "S": 2.42, "dS": 0.20, "p": 0.039}, "run 2": {"n": 300, "k": 237, "S": 2.35, "dS": 0.18, "p": 0.061}}
+  },
+  "tomo": {
+    "models": ["markov", "markov_backaction", "memory_qubit", "channels_and_memory_qubit"],
+    "starts": {"markov": 2, "markov_backaction": 2, "memory_qubit": 4, "channels_and_memory_qubit": 3}, "bootstrap": 4000, "synthetic": 40, "time_window": 6.0, "time_points": 7, "phase_points": 8,
+    "seed_order": ["uq 97,97", "ibm 21.333,21.333", "ibm 21.333,24.889", "ibm 21.333,28.444", "ibm 24.889,21.333", "ibm 24.889,24.889", "ibm 24.889,28.444", "ibm 28.444,21.333", "ibm 28.444,24.889", "ibm 28.444,28.444"],
+    "devices": {
+      "uq": {"file": "nmn_tomo/NMN_lab_rslts.json", "system_GHz": 5.11, "memory_GHz": 5.03, "coupling_GHz": 0.011, "T1": 14000, "T2": 1800, "T1_memory": 10000, "T2_memory": 6000,
+             "readout": {"B": [0.964, 0.914], "C": [0.945, 0.912]}, "gap_ns": 2000},
+      "ibm": {"file": "nmn_tomo/NMN_tomog_rerun.json", "system_GHz": 5.16, "memory_GHz": 4.98, "coupling_GHz": 0.003, "T1": 207000, "T2": 295000, "T1_memory": 102000, "T2_memory": 113000,
+              "readout": {"B": [0.976, 0.973], "C": [0.976, 0.973]}, "gap_ns": 0}
+    }
+  },
+  "ucsb": {"T1": 130.0, "T2": 80.0, "S_over_h": 0.010, "F0": 0.95, "F1": 0.85, "pi_pulse": 10.0, "free": 16.0, "tomography_pulse": 4.0, "noise_nodes": 7,
+           "published": {"F_raw": 0.75, "F_corrected": 0.87, "F_theory": 0.89, "E_formation": 0.42, "E_formation_theory": 0.61}},
+  "development_note": "Known before the registered run: a calculation from published device parameters alone (no counts used) gives D = 0.231 for uq WITHOUT any system-memory interaction, against the published 0.232. X5 was written before that and is kept unchanged.",
+  "predictions": {
+    "X1": "Bell tests: the trial counts n, the number of wins k, S with its error and the p-value of the complete analysis published for both runs are reproduced from the raw records to all published digits",
+    "X2": "Bell tests: the outcome law computed by qhkc_sim from separately published parameters (fidelity 0.92, readout 0.971 / 0.963, angles), without any fit, is compatible with the psi- records of each run (exact multinomial p > 0.01, both for isotropic noise and for maximal ZZ correlation), while the same state without coherence is rejected (p < 1e-3, both runs together)",
+    "X3": "Bell tests: no dependence of either side's outcome on the other side's setting (smallest Fisher p times the number of tests > 0.01), in the valid trials and in all recorded events",
+    "X4": "process tomography: the published W (<= 1e-9), its physical projection (<= 1e-3), D (within 2e-3) and negativity (within 1e-3) are reproduced from the raw counts for all ten data sets",
+    "X5": "process tomography, uq: the measured D exceeds the 97.5 % quantile of the D that the published pipeline returns for synthetic data of the best memoryless model with readout errors",
+    "X6": "process tomography, uq: on held-out circuits, adding one physical memory qubit (exchange coupling) to two arbitrary channels with readout errors improves the prediction (95 % bootstrap interval of the gain above 0)",
+    "X7": "process tomography, uq: channels + memory qubit also beat the memoryless model in which the second channel depends on the outcome at B (95 % interval above 0)",
+    "X8": "coupled phase qubits: the published matrices R1, R2 (<= 5e-4) and the fidelities 0.75 and 0.87 are reproduced from the nine raw settings",
+    "X9": "coupled phase qubits: the simulation from published T1, T2*, S/h and readout fidelities, without a fit, gives the corrected fidelity within 0.05 of 0.87 and is closer to the 27 measured probabilities than the same sequence without decoherence and than an incoherent mixture, for white and for quasi-static dephasing"
+  }
+}
