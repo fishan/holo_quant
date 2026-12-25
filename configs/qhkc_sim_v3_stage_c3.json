@@ -1,0 +1,20 @@
+{
+  "study": "qhkc_sim_v3_stage_c3",
+  "status": "exploratory; criteria fixed before the registered run; no random numbers are used",
+  "dephasing": {"alpha": 0.1, "cutoff": 1.0, "s": [1.0, 3.0], "temperatures": [0.0, 0.5], "omega_max": 12.0, "modes": 120, "t_end": 10.0, "n_t": 41, "tol_modes": 1e-7, "tol_continuum": 3e-3},
+  "heom": {"omega0": 1.0, "lam": 0.2, "g": [0.05, 0.2, 0.5], "n_max": 16, "depth": 20, "t_end": 15.0, "n_t": 61, "tol": 1e-5},
+  "kernel": {"gamma0": [0.2, 5.0], "lam": 1.0, "t_end": 8.0, "n_t": 161, "substeps": 40, "tol": 1e-4},
+  "spin_bath": {"n": [1, 2, 4, 6, 8], "g_scale": 1.0, "t_end": 8.0, "n_t": 81, "tol": 1e-10},
+  "models": {"t_end": 4.0, "n_t": 41, "tol_equal": 1e-9, "min_differ": 1e-3, "alpha": 0.39269908169872414},
+  "chain": {"lengths": [0, 1, 2, 3], "times": [0.05, 0.1], "tol_slope": 0.05},
+  "predictions": {
+    "O1": "pure dephasing: the coherence simulated by qhkc_sim mode by mode (position coupling, no rotating-wave approximation, thermal modes) equals the exact discrete-bath formula within tol_modes and the continuum integral within tol_continuum, for ohmic and super-ohmic baths at zero and finite temperature",
+    "O2": "at zero temperature the ohmic bath (s = 1) gives no information backflow (BLP <= 1e-6) and the super-ohmic bath (s = 3) does (BLP > 1e-3)",
+    "O3": "a damped mode with the full coupling X(a + a^+) in qhkc_sim reproduces HEOM (QuTiP) for the same bath correlation function within tol, for weak and strong coupling",
+    "O4": "the error of the rotating-wave approximation grows with the coupling: max |delta rho| < 0.05 at g = 0.05 and > 0.1 at g = 0.5",
+    "O5": "the exact memory-kernel (Volterra) solution of the damped Jaynes-Cummings model equals the pseudomode of qhkc_sim within tol; BLP is zero (<= 1e-6) in weak coupling and > 0.1 in strong coupling; the intermediate maps lose complete positivity exactly when the trace distance grows",
+    "O6": "Ising spin bath of N spins: coherence equals prod cos(2 g_k t) within tol; for the flip-flop bath Alice's unitary or measurement leaves rho_B unchanged within tol while the joint state changes",
+    "O7": "Bob's state depends on Alice's action (trace distance > min_differ) for: exchange coupling, shared mode, chain through one or two modes, collective decay; it does not (<= tol_equal) for: independent baths, private pseudomodes, private spin bath, collective pure dephasing. Collective dephasing is a common environment that changes the joint state without carrying a signal",
+    "O8": "through a chain of L intermediate modes Bob's population starts as t^(2(L+1)) (log-log slope within tol_slope): the influence has to travel through the medium"
+  }
+}

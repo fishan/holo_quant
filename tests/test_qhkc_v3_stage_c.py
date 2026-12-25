@@ -47,3 +47,28 @@ def test_c2_records_reproduce_the_reported_distance():
         dims = [d for _, d in r["space"]]
         d = abs(np.linalg.eigvalsh(rec("rho_after") - rec("rho_reference"))).sum() / 2
         assert abs(d - r["d_joint"]) < 1e-14 and rec("rho_after").shape[0] == np.prod(dims)
+
+
+def test_c3_signal_follows_the_interaction_graph():
+    from holo_quant.qhkc_v3 import stage_c3 as c
+
+    cfg = config("stage_c3")
+    mc = {**cfg["models"], "n_t": 5, "alpha": 0.6}
+    for name in ("independent Markov baths", "private spin bath of Bob (3)", "collective pure dephasing",
+                 "collective decay", "exchange coupling", "chain through 2 modes"):
+        m = c.model((mc, name))
+        assert m["joint_flip"] > 0.1 and m["physicality"] > -1e-9
+        assert (m["bob_flip"] > 1e-3) if m["expected_signal"] else (m["bob_flip"] < 1e-9), name
+    assert all(abs(x["slope"] - x["expected"]) < 0.05 for x in c.chain(cfg["chain"]))
+
+
+def test_c3_exact_references():
+    from holo_quant.qhkc_v3 import stage_c3 as c
+
+    cfg = config("stage_c3")
+    d = c.dephasing(({**cfg["dephasing"], "modes": 20, "n_t": 6}, 3.0, 0.0))
+    assert d["err_modes"] < 1e-10
+    k = c.kernel(({**cfg["kernel"], "n_t": 41}, 5.0))
+    assert k["err_population"] < 1e-4 and k["blp"] > 0.1 and k["steps_agree"] == k["steps_used"]
+    s = c.spin_bath(({**cfg["spin_bath"], "n_t": 11}, 3))
+    assert s["err_ising"] < 1e-10 and s["max_d_bob"] < 1e-10 and s["min_d_joint"] > 0.1
