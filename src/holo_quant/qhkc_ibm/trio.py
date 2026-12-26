@@ -172,10 +172,10 @@ def test(plan: dict, data: list[dict], jobs: list[int], triples: list[int], link
     return out
 
 
-def table(plan: dict, data: list[dict], jobs: list[int], triples: list[int]) -> list[dict]:
+def table(plan: dict, data: list[dict], jobs: list[int], triples: list[int], kinds=CELLS) -> list[dict]:
     """What a law has to explain: for every cell the counts of all results, the share of B1 = B2 with its standard error (scatter of the slots), and the same sorted by the result of A"""
     cells, out = np.concatenate([np.array(plan["cells"][j]) for j in jobs]), []
-    for cell in CELLS:
+    for cell in kinds:
         row = {"linked": cell[0], "direction_B": 90 * cell[1], "turn_A": 90 * cell[2]}
         for q in QUESTIONS:
             n = np.concatenate([np.concatenate([d[q] for d in data])[(cells[:, g] == cell).all(1), g] for g in triples])
@@ -251,6 +251,7 @@ def draw(plan: dict, prob: np.ndarray, job: int, rng, effect: str = "none", size
     cells, n = np.array(plan["cells"][job]), n or int(reading().sum()) * plan["rounds"]
     e, d, t = np.moveaxis(cells, -1, 0)
     p = prob[np.arange(cells.shape[1]), e, d, t].reshape(*cells.shape[:2], 8)
+    e = np.isin(e, (1, 2))                                                                     # 2: a second kind of link, used on IQM
     equal, out = np.tile(EQUAL > 0, 2), {}
     for q in QUESTIONS:
         on = {"none": 0 * t, "turn": e * t, "read": e * t * (q == "read"), "crosstalk": t}[effect]

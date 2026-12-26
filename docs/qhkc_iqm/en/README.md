@@ -3,9 +3,31 @@
 [Русский оригинал](../README.md) · English translation. If the two differ, the Russian text is the reference.
 
 The same question as in [experiment 6 for IBM](../../qhkc_ibm/en/TRIO.md): one A is linked with B1 and B2. Do B1 and B2 begin to agree more or less often than 50 % if A is turned? Here it is tested on a machine
-of another manufacturer. The decision rules and the analysis are shared with the version for IBM.
+of another manufacturer. The way of comparing and the analysis are shared with the version for IBM.
 
 Status on 26 December 2026: the program is ready and checked on IQM's own model of the chip. A trial has run on the processor, the main experiment has not yet.
+
+## Two kinds of triples
+
+**Equal:** (|000⟩ + |111⟩)/√2. A is turned by 0° or 90°. At any angle A gives 0 and 1 equally often, and its result cannot be set.
+
+**Tilted, 80 to 20:** √0.8·|000⟩ + √0.2·|111⟩. A is turned by 0° or 45°. After the turn A gives 0 in 71 % of cases: we almost set its result ourselves. Ideal particles:
+
+| Result of A after a turn by 45° | How often | B1 = B2 |
+|---|---|---|
+| 0 | 71 % | 70 % |
+| 1 | 29 % | 1 % |
+| together | | 50 % |
+
+Ordinary quantum mechanics says that the balance is exact: the more often a result comes, the weaker the link that goes with it. If the balance is broken even slightly, the turn of A can be seen in B1 and B2
+without the list of A's results.
+
+For each kind there are triples without a link that get the same pulses. All turns use pulses of the same strength and differ only in their phases.
+
+## Decision rules
+
+Written down before the main experiment. There are four questions: does the turn of A change the share of B1 = B2, for equal and for tilted triples, when A is not read and when it is. p is multiplied by 4, and a
+signal means p < 0.01. If the triples without a link give a signal too, it is crosstalk of the chip. A triple counts if the equal kind proves a common link of all three particles.
 
 ## How it differs from the version for IBM
 
@@ -42,16 +64,16 @@ The charge can be seen on IQM's site.
 **4. The main experiment.** The number of runs is chosen after the trial, so that it fits the credits:
 
 ```powershell
-.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.trio plan troika1 --shots 1500
-.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.trio submit troika1
-.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.trio fetch troika1
-.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.trio analyse troika1
+.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.trio plan perekos1 --jobs 3 --shots 600
+.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.trio submit perekos1
+.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.trio fetch perekos1
+.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.trio analyse perekos1
 ```
 
-`submit` always asks for confirmation and sends one job. The experiment can be split into several jobs: `plan troika1 --jobs 3 --shots 600`. If the credits do not suffice for all of them, `close troika1` ends the
+`submit` always asks for confirmation and sends one job. The experiment can be split into several jobs: `plan perekos1 --jobs 3 --shots 600`. If the credits do not suffice for all of them, `close perekos1` ends the
 sending. This is possible only before the result is computed, so the number of jobs cannot depend on the result.
 
-The trial `proba1` ran on 26 December 2026: 1920 runs, 0.8 s, 1 credit. The link is confirmed for all 4 triples. It has too few data to answer the main question.
+The trial `proba1` ran on 26 December 2026: 1920 runs, 0.8 s, 1 credit. The link is confirmed for all 4 triples. It has too few data to answer the main question. There were no tilted triples in the trial yet.
 
 If there is no folder `.venv/iqm`: `python -m venv .venv/iqm`, then `.venv/iqm/Scripts/python -m pip install "iqm-client[qiskit]>=37.1.0" pytest`.
 
@@ -61,17 +83,17 @@ A second of Garnet costs 0.5 credits according to IQM's price list. 30 credits a
 
 ## Check of the program
 
-- **False alarms:** 4 in 500 tests without any effect, 0.8 % at a threshold of 1 %.
-- **Is the link visible:** in the model of the chip B1 and B2 agree in about 90 % of cases if A gave 0 and in 9 % if it gave 1.
-- **Sensitivity**, 4 triples, 96 circuits of 1500 runs. "Size" is how much the turn of an unread A changes the share of B1 = B2:
+- **False alarms:** 12 in 1224 tests without any effect, 1.0 % at a threshold of 1 %.
+- **Is the link visible:** in the model of the chip B1 and B2 of the equal triples agree in about 91 % of cases if A gave 0 and in 9 % if it gave 1; for the tilted ones in 66 % and 12 %.
+- **Sensitivity**, 4 triples, 2 jobs of 96 circuits and 600 runs. "Size" is how much the turn of A changes the share of B1 = B2 for the tilted triples when A is not read:
 
 | Size | Detected |
 |---|---|
-| 1.0 % | 55 % (82 of 150) |
-| 1.3 % | 88 % (132 of 150) |
-| 1.5 % | 94 % (141 of 150) |
+| 1.5 % | 60 % (371 of 617) |
+| 2.0 % | 93 % (569 of 614) |
+| 2.5 % | 99.5 % (612 of 615) |
 
-This is about 20 times coarser than on IBM, because there are far fewer data. The experiment is a quick check on another machine, not a replacement for the one on IBM.
+This is much coarser than on IBM, where the same scheme can be tested to hundredths of a per cent. The experiment is a quick check on another machine.
 
 ## Limitations
 

@@ -7,9 +7,20 @@ import pytest
 
 from holo_quant.qhkc_ibm import journal, plan as planning, trio
 from holo_quant.qhkc_iqm import trio as iqm
-from test_qhkc_ibm_trio import ideal
 
 PATHS = [[0, 1, 2], [3, 4, 5]]
+
+
+def ideal(triples, visible=0.95):
+    """P(A, B1, B2) [triple, kind, direction of B, turn of A, A, B1, B2]"""
+    at = lambda x: np.array([[np.cos(np.radians(x / 2)), np.sin(np.radians(x / 2))], [-np.sin(np.radians(x / 2)), np.cos(np.radians(x / 2))]])      # noqa: E731
+    out = np.zeros((triples, 4, 2, 2, 2, 2, 2))
+    for kind, d, t in np.ndindex(4, 2, 2):
+        state = np.zeros((2, 2, 2))
+        state[0, 0, 0], state[1, 1, 1] = {0: (1, 0), 1: (0.5 ** 0.5, 0.5 ** 0.5), 2: (0.8 ** 0.5, 0.2 ** 0.5), 3: (1, 0)}[kind]
+        p = np.einsum("abc,xa,yb,zc->xyz", state, at(iqm.TURN[kind] * t), at(90 * d), at(90 * d)) ** 2
+        out[:, kind, d, t] = visible * p + (1 - visible) / 8
+    return out
 
 
 def small(shots=60, jobs=1, seed=5394):
@@ -47,7 +58,7 @@ def test_records_come_back_in_the_order_of_the_plan():
 def test_verdicts_and_false_alarms():
     def run(test, size, seed=1, shots=2000):
         plan = small(shots, seed=seed)
-        return trio.analyse(plan, [trio.draw(plan, ideal(2), 0, np.random.default_rng(seed), test, size, shots)], [0], 400)
+        return iqm.analyse(plan, [trio.draw(plan, ideal(2), 0, np.random.default_rng(seed), test, size, shots)], [0], 400)
 
     r = run("none", 0.0)
     assert r["verdict"] == "nothing" and len(r["linked"]) == 2 and r["runs_per_triple"] == 2 * 48 * 2000 and "QB2" in iqm.report(small(), r)
@@ -60,11 +71,18 @@ def test_circuits_give_the_state():
     from qiskit.quantum_info import Statevector
 
     want = ideal(1, 1.0)[0]
-    for cell in np.ndindex(2, 2, 2):
+    for cell in np.ndindex(4, 2, 2):
         c = iqm.build([[0, 1, 2]], [cell], True, 3, measure=False)
         assert set(c.count_ops()) == {"r", "cz", "barrier"} and c.count_ops()["r"] == 12
         p = Statevector(c).probabilities([1, 0, 2]).reshape(2, 2, 2).transpose(2, 1, 0)
         assert np.allclose(p, want[cell], atol=1e-9), cell
+        assert {round(float(i.operation.params[0]), 9) for i in c.data if i.operation.name == "r"} == {round(np.pi / 4, 9), round(np.pi / 2, 9)}      # the same strengths in every cell
+
+
+def test_the_result_of_a_is_tilted_and_known_physics_balances_it():
+    p = ideal(1, 1.0)[0, 2, 1, 1]                                                              # tilted, B at 90 degrees, A turned by 45
+    a, equal = p.sum((1, 2)), p[:, 0, 0] + p[:, 1, 1]
+    assert a[0] == pytest.approx(0.712, abs=0.001) and equal[0] / a[0] == pytest.approx(0.699, abs=0.001) and equal[1] / a[1] == pytest.approx(0.009, abs=0.001) and equal.sum() == pytest.approx(0.5)
 
 
 def test_whole_way_with_iqms_own_model(tmp_path, monkeypatch):
