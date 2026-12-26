@@ -120,6 +120,9 @@ def test_whole_way_of_the_fifth_experiment(tmp_path, monkeypatch):
     for f in out.iterdir():
         body = gzip.decompress(f.read_bytes()) if f.suffix == ".gz" else f.read_bytes()
         assert b"SECRET" not in body and str(tmp_path).encode() not in body and "jobs" not in f.name
+    with pytest.raises(SystemExit) as end:                                                     # anyone can repeat the analysis from the published copy
+        partial.cmd_again(SimpleNamespace(name=str(out)))
+    assert not end.value.code and journal.check(out) == []
     with gzip.open(out / "circuits_0.qpy.gz") as f:
         assert qpy.load(f)[0].num_clbits == 3 * (partial.REPEATS + 1)
     assert np.load(out / "parameters_0.npz")["values"].shape == (partial.SLOTS, 7 + 2 * 3)

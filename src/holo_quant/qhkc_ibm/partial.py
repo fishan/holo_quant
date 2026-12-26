@@ -1,6 +1,6 @@
 """Fifth own experiment: partly linked pairs born in a common position. Does the agreement of B1 and B2 change when A1 and A2 are turned to the position of birth? The owner's idea.
 
-    python -m holo_quant.qhkc_ibm.partial plan NAME --device D     simulate NAME [--test match|turn|crosstalk --size S]     submit NAME     fetch NAME     analyse NAME
+    python -m holo_quant.qhkc_ibm.partial plan NAME --device D     simulate NAME [--test match|turn|crosstalk --size S]     submit NAME     fetch NAME     analyse NAME     again FOLDER
 
 A fully linked pair has no position of its own, and B = 0 or 1 evenly: B1 and B2 agree by chance (50 %). A partly linked pair sqrt(1 - q) |00> + sqrt(q) |11> remembers the position in which it was
 born: along it B gives 0 more often, in every pair alike. Ideal particles:
@@ -28,6 +28,7 @@ import math
 import secrets
 import sys
 from itertools import combinations
+from pathlib import Path
 
 import numpy as np
 
@@ -428,6 +429,17 @@ def cmd_analyse(a) -> None:
     print(report(plan, r))
 
 
+def cmd_again(a) -> None:
+    """The result once more from published records; needs only numpy"""
+    folder = Path(a.name)
+    plan, old = (json.loads((folder / f).read_text(encoding="utf-8")) for f in ("plan.json", "result.json"))
+    jobs = [j for j in range(plan["jobs"]) if (folder / f"raw_{j}.npz").exists()]
+    r = json.loads(json.dumps(analyse(plan, [reduce(**dict(np.load(folder / f"raw_{j}.npz")), pairs=len(plan["paths"])) for j in jobs], jobs)))
+    same = r["verdict"] == old["verdict"] and all(math.isclose(r[k][q]["p"], old[k][q]["p"], abs_tol=0.002) for k in ("partly linked", "not linked", "before the turn") for q in ("match", "turn"))
+    print(report(plan, r) + ("\n\nПересчёт совпал с опубликованным итогом." if same else "\n\nПересчёт НЕ совпал с опубликованным итогом."))
+    raise SystemExit(not same)
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="holo_quant.qhkc_ibm.partial", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="command", required=True)
@@ -445,7 +457,7 @@ def main() -> None:
     q.add_argument("--size", type=float, default=0.005)
     q.add_argument("--seed", type=int, default=1)
     q.set_defaults(run=cmd_simulate)
-    for name, f in (("submit", cmd_submit), ("fetch", cmd_fetch), ("analyse", cmd_analyse)):
+    for name, f in (("submit", cmd_submit), ("fetch", cmd_fetch), ("analyse", cmd_analyse), ("again", cmd_again)):
         q = s.add_parser(name)
         q.add_argument("name")
         q.set_defaults(run=f)

@@ -1,6 +1,6 @@
 """Journal of an experiment: everything needed to repeat the analysis, explain a signal or publish it.
 
-    python -m holo_quant.qhkc_ibm.journal check NAME     export NAME --out FOLDER
+    python -m holo_quant.qhkc_ibm.journal check NAME_OR_FOLDER     export NAME --out FOLDER
 
 ``journal.jsonl`` gets one line per event (plan, sending, sent, received, result) and nothing is ever changed in it: every line holds the SHA-256 of the previous one and of the files it speaks of.
 Kept with it: the exact circuit (QPY) and its parameters, the settings of the job, the state of every qubit at the time of sending and of running, versions of the programs, the raw records of
@@ -161,6 +161,7 @@ def export(folder: Path, out: Path) -> list[str]:
     out.mkdir(parents=True, exist_ok=False)
     for f in names:
         shutil.copyfile(folder / f, out / f)
+    (out / ".gitattributes").write_text("* -text\n", encoding="utf-8", newline="\n")             # git must not touch the line ends: the checksums would change
     return names
 
 
@@ -174,7 +175,7 @@ def main() -> None:
     a = p.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    folder = program.ROOT / a.name
+    folder = Path(a.name) if (Path(a.name) / NAME).exists() else program.ROOT / a.name            # a published copy or an own experiment
     if a.command == "check":
         for line in lines(folder):
             print(f"{line['number']:>3}  {line['time'][:19]}  {line['event']:<9} {line['facts'].get('job', '')}  файлов {len(line['files'])}")

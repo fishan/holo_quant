@@ -5,7 +5,35 @@
 **The question:** all pairs are linked with the same rotation. Then the first particles, A1 and A2, are turned at the same moment, either exactly to the position of birth or away from it. The second ones,
 B1 and B2, are read at the same moment and compared **only with each other**. Does their agreement change when the A particles hit the position of birth?
 
-Status on 26 December 2026: the program is ready and checked on a simulator. This experiment has not run on a processor yet.
+**The answer: no.** The experiment `rod1` ran on 26 December 2026 on `ibm_kingston` and took 6 s.
+
+## Result
+
+The partial link is confirmed for all 14 pairs: the sum of two correlations is between 1.31 and 1.69, while without a link it cannot exceed 1. Every B was measured 393,120 times.
+
+How often B1 = B2, %:
+
+| Share of \|11⟩ | at birth | both A miss | one hits | both hit |
+|---|---|---|---|---|
+| 0 (control) | 93.55 | 93.41 | 93.54 | 93.64 |
+| 0.10 | 77.94 | 77.76 | 77.75 | 77.88 |
+| 0.25 | 61.05 | 61.05 | 61.04 | 60.98 |
+
+| Question | Linked pairs | Unlinked pairs | Read before the turn |
+|---|---|---|---|
+| does a hit matter | **no**, p = 0.20 | no, p = 0.28 | no, p = 1 |
+| does the turn itself matter | **no**, p = 0.87 | no, p = 1 | no, p = 0.95 |
+
+- A hit of one A changes the agreement by +0.055 ± 0.058 % (q = 0.10) and −0.033 ± 0.043 % (q = 0.25), which cannot be told from zero. An effect stronger than about 0.2 % is excluded.
+- B1 and B2 do not agree beyond their common tilt: +0.001 ± 0.007 % and +0.028 ± 0.013 % after the turn, −0.027 ± 0.013 % and −0.009 ± 0.022 % at birth. Two of the four numbers are two standard errors away
+  from zero, but their signs differ, and this quantity was not meant for the conclusion.
+
+All data, the circuit, the state of the chip and the journal: [reports/QHKC_ibm/rod1](../../../reports/QHKC_ibm/rod1). Anyone can compute the result again, only numpy is needed:
+
+```bash
+python -m holo_quant.qhkc_ibm.journal check reports/QHKC_ibm/rod1
+python -m holo_quant.qhkc_ibm.partial again reports/QHKC_ibm/rod1
+```
 
 ## Why a partial link
 
@@ -114,7 +142,7 @@ $env:PYTHONPATH = "src"
 
 # journal
 .venv/ibm/Scripts/python -m holo_quant.qhkc_ibm.journal check rod1
-.venv/ibm/Scripts/python -m holo_quant.qhkc_ibm.journal export rod1 --out reports/QHKC_ibm/rod1_data
+.venv/ibm/Scripts/python -m holo_quant.qhkc_ibm.journal export rod1 --out FOLDER
 ```
 
 ## Limitations
@@ -124,4 +152,4 @@ $env:PYTHONPATH = "src"
 3. The turn at birth is made right after the linking pulse, while the particles are still side by side, not strictly at the same time. There are only two positions: 0° and 90°.
 4. The unlinked pairs differ in more than the link: their B almost always gives 0. Crosstalk that acts only on a one is invisible there.
 5. A readout error of B that depends on the state of the unmeasured A could imitate a signal.
-6. There is no separate trial, because there is no time for it. If the job takes longer than 8 s, the processor stops it and there will be no result.
+6. There was no separate trial, because there was no time for it.

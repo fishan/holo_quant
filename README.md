@@ -38,12 +38,12 @@ This is what standard quantum mechanics predicts. The project is not trying to p
 | Search over all frequencies in the records of experiment 1 | done, exploratory | 0–4478 Hz, **nothing found** |
 | Own experiment 3: the other Schumann frequencies | ready, planned for 23 Jan 2027 | — |
 | Own experiment 4: forced states and time for Bob to respond | ready, planned for 23 Jan 2027 | — |
-| Own experiment 5: pairs with a common position of birth, only B1 and B2 are compared | ready, needs 6.5 s | — |
+| **Own experiment 5: pairs with a common position of birth, only B1 and B2 are compared** | done, 26 Dec 2026 | 14 linked pairs, **the agreement does not change** |
 | "Picture in a dream" experiment with people | protocol and program ready | no data yet |
 
 ## Experiments on a real quantum computer
 
-Both experiments ran on `ibm_kingston`, a 156-qubit superconducting processor, and used 9.9 minutes of processor time on IBM's free plan.
+Three experiments ran on `ibm_kingston`, a 156-qubit superconducting processor, and used 10 minutes of processor time on IBM's free plan.
 
 The idea is the same each time. Two qubits four steps apart on the chip are entangled. The first one is transformed and **not measured**. The second one is listened to.
 The first qubit is left unmeasured on purpose: in published data, a readout error that depends on its outcome imitated a signal.
@@ -71,10 +71,13 @@ delay up to 17.8 ms: 12.9 million places, **no candidate**. The search was explo
 
 **Two second particles.** The agreement between the second particles of different pairs was checked as well, 45 couples: it does not depend on what is done to the first particles.
 
+**A common position of birth (experiment 5).** All pairs were linked partly and with the same rotation. Then A1 and A2 were set at the same moment to that position or away from it, and B1 and B2 were compared
+only with each other. Their agreement does not depend on it (p = 0.20, an effect stronger than about 0.2 % is excluded). [All data and the journal](reports/QHKC_ibm/rod1) are published.
+
 **What this means.** The connection between the particles is real, but it shows only when the records of both sides are brought together. The record of the second particle alone carries no trace of
 what was done to the first.
 
-Details: [experiment 1](docs/qhkc_ibm/en/EXPERIMENT.md) · [experiment 2](docs/qhkc_ibm/en/RHYTHM.md) · [experiment 3, prepared](docs/qhkc_ibm/en/SERIES.md) · [experiment 4, prepared](docs/qhkc_ibm/en/RESPONSE.md) · [experiment 5, prepared](docs/qhkc_ibm/en/PARTIAL.md) · [all numbers](reports/QHKC_ibm)
+Details: [experiment 1](docs/qhkc_ibm/en/EXPERIMENT.md) · [experiment 2](docs/qhkc_ibm/en/RHYTHM.md) · [experiment 3, prepared](docs/qhkc_ibm/en/SERIES.md) · [experiment 4, prepared](docs/qhkc_ibm/en/RESPONSE.md) · [experiment 5](docs/qhkc_ibm/en/PARTIAL.md) · [all numbers](reports/QHKC_ibm)
 
 ### What the open IBM data showed
 
@@ -145,7 +148,7 @@ We put the stream into the simulator ourselves, so this is a test of the receive
 
 These are ideas, not results. The most promising come first.
 
-1. **Give Bob time.** In both experiments the second qubit was read immediately. If quantum mechanics is slightly nonlinear, a signal through entanglement becomes possible in some versions of
+1. **Give Bob time.** In the experiments done so far the second qubit was read immediately. If quantum mechanics is slightly nonlinear, a signal through entanglement becomes possible in some versions of
    the theory, but only if Bob's particle **evolves after Alice's action** (Gisin's "EPR telephone",
    [discussion](https://arxiv.org/abs/quant-ph/0012041)). Laboratory searches for such nonlinearity [have found none](https://arxiv.org/abs/2204.11875). The test on our side is
    [prepared](docs/qhkc_ibm/en/RESPONSE.md): a pause of up to 45 microseconds, then a readout.
