@@ -184,6 +184,6 @@ def test_stage6_line_is_preserved_and_qhkc_only_adds_files():
     untracked = _git("ls-files", "--others", "--exclude-standard").splitlines()
     for path in changed + untracked:
         # not QHKC work: the README rewritten at the owner's request (2026-12-25), the dream experiment, local editor settings
-        if path in ("README.md", "README.ru.md") or path.startswith(("src/holo_quant/dream_link/", "docs/dream_link/", ".vscode/")) or path == "tests/test_dream_link.py":
+        if path in ("README.md", "README.ru.md", "docs/README.md") or path.startswith(("src/holo_quant/dream_link/", "docs/dream_link/", ".vscode/")) or path == "tests/test_dream_link.py":
             continue
         assert "qhkc" in path.lower() or path.startswith("reports/QHKC"), path

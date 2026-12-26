@@ -37,6 +37,7 @@ This is what standard quantum mechanics predicts. The project is not trying to p
 | **Own experiment 2: Alice acts at 7.83 Hz** | done, 26 Dec 2026 | 14 entangled pairs, **no response** |
 | Search over all frequencies in the records of experiment 1 | done, exploratory | 0–4478 Hz, **nothing found** |
 | Own experiment 3: the other Schumann frequencies | ready, planned for 23 Jan 2027 | — |
+| Own experiment 4: forced states and time for Bob to respond | ready, planned for 23 Jan 2027 | — |
 | "Picture in a dream" experiment with people | protocol and program ready | no data yet |
 
 ## Experiments on a real quantum computer
@@ -70,11 +71,11 @@ delay up to 17.8 ms: 12.9 million places, **no candidate**. The search was explo
 **What this means.** The connection between the particles is real, but it shows only when the records of both sides are brought together. The record of the second particle alone carries no trace of
 what was done to the first.
 
-Details: [experiment 1](docs/qhkc_ibm/EXPERIMENT.md) · [experiment 2](docs/qhkc_ibm/RHYTHM.md) · [experiment 3, prepared](docs/qhkc_ibm/SERIES.md) · [raw numbers](reports/QHKC_ibm) (the documents are in Russian)
+Details: [experiment 1](docs/qhkc_ibm/en/EXPERIMENT.md) · [experiment 2](docs/qhkc_ibm/en/RHYTHM.md) · [experiment 3, prepared](docs/qhkc_ibm/en/SERIES.md) · [experiment 4, prepared](docs/qhkc_ibm/en/RESPONSE.md) · [all numbers](reports/QHKC_ibm)
 
 ### What the open IBM data showed
 
-Before our own runs we re-analysed published measurements from IBM processors, up to 30 million runs per setting. [Full analysis](docs/qhkc_ibm/README.md)
+Before our own runs we re-analysed published measurements from IBM processors, up to 30 million runs per setting. [Full analysis](docs/qhkc_ibm/en/README.md)
 
 - **There is a signal, but it does not need entanglement.** It is just as strong without it. It is strong when the qubit frequencies match and fades with distance on the chip.
 - **A weak signal that appears only with entanglement** is fully described by a readout error that depends on the neighbour's outcome.
@@ -143,9 +144,10 @@ These are ideas, not results. The most promising come first.
 
 1. **Give Bob time.** In both experiments the second qubit was read immediately. If quantum mechanics is slightly nonlinear, a signal through entanglement becomes possible in some versions of
    the theory, but only if Bob's particle **evolves after Alice's action** (Gisin's "EPR telephone",
-   [discussion](https://arxiv.org/abs/quant-ph/0012041)). Laboratory searches for such nonlinearity [have found none](https://arxiv.org/abs/2204.11875). The test on our side: a pause of up to
-   tens of microseconds, then a readout. A few minutes of processor time.
-2. **Measured or not measured.** So far the first qubit has received one of two similar transformations. A stronger contrast is to measure it in one half of the runs and leave it alone in the other,
+   [discussion](https://arxiv.org/abs/quant-ph/0012041)). Laboratory searches for such nonlinearity [have found none](https://arxiv.org/abs/2204.11875). The test on our side is
+   [prepared](docs/qhkc_ibm/en/RESPONSE.md): a pause of up to 45 microseconds, then a readout.
+2. **Measured or not measured.** So far the first qubit has received one of two similar transformations. A stronger contrast is to measure it, leave it alone or force it into a chosen state
+   (the prepared experiment 4 does this),
    or to erase and keep the "which path" information. [Quantum erasers have already run on IBM processors](https://arxiv.org/abs/2409.08053). Theory expects interference only after sorting by the partner's result; we would look for it without sorting.
 3. **One transmitter, many receivers.** Entangle not two qubits but a group and listen to all the others at once. The sum of many weak responses is easier to notice.
 4. **Another machine and other distances.** Repeat on `ibm_fez`. A property of one chip would not repeat there.
@@ -183,7 +185,7 @@ Common misunderstandings:
 | `src/holo_quant/dream_link/` | the "picture in a dream" program |
 | `configs/` | settings of the runs together with predictions written before the start |
 | `reports/` | results: numbers, reports, figures |
-| `docs/` | architecture, plans, protocols, conclusions (in Russian) |
+| `docs/` | architecture, plans, protocols, conclusions: [index](docs/README.md); mostly in Russian, the IBM experiments also in English |
 | `datasets/` | run data (not in git) and [external published data](datasets/external_qhkc/README.md) |
 | `tests/` | tests |
 
@@ -232,7 +234,7 @@ python -m holo_quant.qhkc_ibm.series simulate trial3 --at 27.3    # artificial r
 ```
 
 The program sends jobs only on IBM's free plan, asks for confirmation and refuses if there is not enough free time left. The API key is stored by Qiskit in your user folder, never in the project.
-[Step-by-step instructions](docs/qhkc_ibm/EXPERIMENT.md) (in Russian)
+[Step-by-step instructions](docs/qhkc_ibm/en/EXPERIMENT.md)
 
 ### "Picture in a dream"
 

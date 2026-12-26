@@ -12,7 +12,14 @@ from . import __main__ as program, rhythm
 BLUE, GREY = "#2a78d6", "#8a8a86"
 
 
-def figure(plan: dict, r: dict, out: Path) -> None:
+PAIR_WORDS = {"ru": ("{} слушает {}", "сдвиг у второй частицы, %", "Слышит ли вторая частица первую: p = {:.2f}\n(по две настройки на пару, интервалы 95 %)", "частоты Шумана", "посторонние частоты", "частота, Гц",
+                     "отклонение от случайного, сигм", "Ритм второй частицы, зависящий от действий с первой"),
+              "en": ("{} listens to {}", "shift at the second particle, %", "Does the second particle hear the first? p = {:.2f}\n(two settings per pair, 95 % intervals)", "Schumann frequencies", "foreign frequencies",
+                     "frequency, Hz", "deviation from chance, sigma", "Rhythm of the second particle that depends on the first")}
+
+
+def figure(plan: dict, r: dict, out: Path, language: str = "ru") -> None:
+    w = PAIR_WORDS[language]
     import matplotlib
 
     matplotlib.use("Agg")
@@ -23,18 +30,18 @@ def figure(plan: dict, r: dict, out: Path) -> None:
     y = np.arange(len(rows))
     left.axvline(0, color="#c9c8c3", lw=1)
     left.errorbar([100 * x[2] for x in rows], y, xerr=[196 * x[3] for x in rows], fmt="o", color=BLUE, ms=5, lw=1.5)
-    left.set_yticks(y[::2] + 0.5, [f"{p[-1]} слушает {p[0]}" for p, *_ in rows[::2]])
+    left.set_yticks(y[::2] + 0.5, [w[0].format(p[-1], p[0]) for p, *_ in rows[::2]])
     left.invert_yaxis()
-    left.set_xlabel("сдвиг у второй частицы, %")
-    left.set_title(f"Слышит ли вторая частица первую: p = {r['heard']['silent']['p']:.2f}\n(по две настройки на пару, интервалы 95 %)", fontsize=11, loc="left")
-    for name, centres, color, label, mark in (("schumann", rhythm.SCHUMANN, BLUE, "частоты Шумана", "o"), ("comparison", rhythm.COMPARISON, GREY, "посторонние частоты", "s")):
+    left.set_xlabel(w[1])
+    left.set_title(w[2].format(r["heard"]["silent"]["p"]), fontsize=11, loc="left")
+    for name, centres, color, label, mark in (("schumann", rhythm.SCHUMANN, BLUE, w[3], "o"), ("comparison", rhythm.COMPARISON, GREY, w[4], "s")):
         q = r["rhythm"][f"silent {name}"]
         right.plot(centres, np.max([q["score"][k] for k in rhythm.KINDS], axis=0), mark, color=color, ms=8, label=f"{label}: p = {q['p']:.2f}")
     right.axhline(0, color="#c9c8c3", lw=1)
     right.set_ylim(-2, 6)
-    right.set_xlabel("частота, Гц")
-    right.set_ylabel("отклонение от случайного, сигм")
-    right.set_title("Ритм второй частицы, зависящий от действий с первой", fontsize=11, loc="left")
+    right.set_xlabel(w[5])
+    right.set_ylabel(w[6])
+    right.set_title(w[7], fontsize=11, loc="left")
     right.legend(frameon=False, loc="upper right")
     for ax in (left, right):
         ax.spines[["top", "right"]].set_visible(False)
@@ -120,6 +127,7 @@ def main(name: str) -> None:
                                                  "jobs": jobs, "order_test": order, "result": r}, indent=1, ensure_ascii=False), encoding="utf-8", newline="\n")
     (out / "report.txt").write_text((folder / "result.txt").read_text(encoding="utf-8") + f"\n\nSHA-256 плана: {plan['sha256']}\n", encoding="utf-8", newline="\n")
     figure(plan, r, out / "result.png")
+    figure(plan, r, out / "result_en.png", "en")
 
 
 if __name__ == "__main__":
