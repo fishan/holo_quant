@@ -38,6 +38,7 @@ This is what standard quantum mechanics predicts. The project is not trying to p
 | Search over all frequencies in the records of experiment 1 | done, exploratory | 0–4478 Hz, **nothing found** |
 | Own experiment 3: the other Schumann frequencies | ready, planned for 23 Jan 2027 | — |
 | Own experiment 4: forced states and time for Bob to respond | ready, planned for 23 Jan 2027 | — |
+| Own experiment 5: partly linked pairs, only B1 and B2 are compared | ready, needs 6.5 s | — |
 | "Picture in a dream" experiment with people | protocol and program ready | no data yet |
 
 ## Experiments on a real quantum computer
@@ -73,7 +74,7 @@ delay up to 17.8 ms: 12.9 million places, **no candidate**. The search was explo
 **What this means.** The connection between the particles is real, but it shows only when the records of both sides are brought together. The record of the second particle alone carries no trace of
 what was done to the first.
 
-Details: [experiment 1](docs/qhkc_ibm/en/EXPERIMENT.md) · [experiment 2](docs/qhkc_ibm/en/RHYTHM.md) · [experiment 3, prepared](docs/qhkc_ibm/en/SERIES.md) · [experiment 4, prepared](docs/qhkc_ibm/en/RESPONSE.md) · [all numbers](reports/QHKC_ibm)
+Details: [experiment 1](docs/qhkc_ibm/en/EXPERIMENT.md) · [experiment 2](docs/qhkc_ibm/en/RHYTHM.md) · [experiment 3, prepared](docs/qhkc_ibm/en/SERIES.md) · [experiment 4, prepared](docs/qhkc_ibm/en/RESPONSE.md) · [experiment 5, prepared](docs/qhkc_ibm/en/PARTIAL.md) · [all numbers](reports/QHKC_ibm)
 
 ### What the open IBM data showed
 
