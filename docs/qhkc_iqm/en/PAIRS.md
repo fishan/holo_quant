@@ -5,7 +5,25 @@
 The question: do B1 and B2 stand up along the axis of the turn when A1 and A2 are turned at the same moment? What A gives does not matter. What matters is whether the correlation of B1 and B2 becomes higher than
 chance at that moment.
 
-Status on 26 December 2026: the program is ready and checked on a model of the chip. Nothing has run on the processor yet.
+Both experiments were run on 26 December 2026.
+
+## Result
+
+**B1 and B2 do not stand up together.** Across the position of birth B1 = B2 for the pairs in 50.1 ± 0.3 % of cases when A is left alone and in 50.3 ± 0.3 % when it is turned. For the triples 51.1 ± 0.6 % and 52.0 ± 0.3 %, a
+difference within the scatter. Success would look like about 90 %.
+
+| | Link proven | p with a link | p without a link | Verdict by the rules |
+|---|---|---|---|---|
+| Pairs `pary3` | 5 of 5 | **0.0022** | 0.64 | a signal, B alone goes to the angle of A |
+| Triples `troiki3` | 3 of 4 | 0.76 | 0.47 | nothing |
+
+**The signal of the pairs is almost certainly crosstalk of the chip.** The verdict by the rules stays as it is; the breakdown below was made after the result:
+
+- Nearly all of the response comes from one B of five, QB12 (the neighbour of A on QB7). For the others it is weak or of the opposite sign. A response of entanglement itself would be there in all pairs.
+- QB12 responds in the same way **without a link**: 0.083 ± 0.027 against 0.115 ± 0.024 with it. Here 0 means that B does not notice A, 1 that it stands wherever A is turned to. It looks as if the pulse for A slightly turns the neighbouring qubit.
+- The common control did not notice this: it averages all pairs, and the crosstalk of one B was lost in it. This is a weakness of the rules. In the next experiment the control has to be computed for every B separately.
+
+To prove this directly, a repetition on QB7–QB12 with more runs without a link is needed. All records: [reports/QHKC_iqm](../../../reports/QHKC_iqm/README.md).
 
 ## Order of the experiment
 

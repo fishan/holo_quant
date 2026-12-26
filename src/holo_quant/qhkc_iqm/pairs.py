@@ -1,6 +1,6 @@
 """Separate pairs, or triples, born in a turned position on a processor of IQM (Garnet): do B1 and B2 stand up when A is turned? The owner's idea.
 
-    python -m holo_quant.qhkc_iqm.pairs plan NAME [--triples --shots N --jobs J] | simulate NAME [--test stand] | submit NAME | fetch NAME | analyse NAME | again FOLDER
+    python -m holo_quant.qhkc_iqm.pairs plan NAME [--triples --shots N --jobs J] | simulate NAME [--test stand] | submit NAME | fetch NAME | analyse NAME | again FOLDER | each FOLDER
 
 A and B of a pair are linked, sqrt 0.75 |00> + sqrt 0.25 |11> (link 87 %), and right after that both are turned to the position of birth, 0 or 90 degrees, one for all pairs of a circuit. So it is known
 in advance where a B that has "stood up" would point. The pairs stay separate and do not touch. Then all A are turned at the same moment to 0, 30, 60 or 90 degrees, and all B are read at the same
@@ -375,6 +375,26 @@ def report(plan: dict, r: dict) -> str:
     return "\n".join(L)
 
 
+def slopes(plan: dict, raws: list[dict], jobs: list[int]) -> list[dict]:
+    """Added AFTER the result of pary3, for information only: the response of every single B, with a link and without it, before the turn of A and after it. 0 = B does not notice A, 1 = B stands
+    wherever A is turned to. B is read across its birth, where a small turn of B shows best."""
+    seconds, cells = [q for p in plan["pairs"] for q in p[1:]], np.concatenate([np.array(plan["cells"][j]) for j in jobs])
+    share, out = np.concatenate([relative(plan, j, raw)[1].mean(1) for j, raw in zip(jobs, raws)]), []
+    for i, q in enumerate(seconds):
+        row = {"B": int(q)}
+        for link, after in product((1, 0), (False, True)):
+            x, y, groups = [], [], 0
+            for s in STRATA[(STRATA[:, 0] == link) & (STRATA[:, 1] != STRATA[:, 2]) & ((STRATA[:, 3] > 0) == after)]:
+                m = (cells[:, :4] == s).all(1)
+                a = cosine(cells[m, 4] - s[2])
+                x, y, groups = [*x, *(a - a.mean())], [*y, *(share[m, i] - share[m, i].mean())], groups + 1
+            x, y = np.array(x), np.array(y)
+            b = float(x @ y / (x @ x))
+            row[f"{'link' if link else 'no link'}, {'after' if after else 'before'}"] = [b, float(math.sqrt(((y - b * x) ** 2).sum() / (len(x) - groups - 1) / (x @ x)))]
+        out.append(row)
+    return out
+
+
 # ====================================================================== simulation
 def exact(plan: dict) -> np.ndarray:
     """P(A, B) or P(A, B1, B2) [group, link, birth / 90, direction / 90, angle, result as a number with A first] with the errors of IQM's own model of Garnet, which knows nothing of the waiting"""
@@ -491,6 +511,16 @@ def cmd_again(a) -> None:
     raise SystemExit(not same)
 
 
+def cmd_each(a) -> None:
+    folder = Path(a.name)
+    plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+    jobs = list(range(plan["jobs"]))
+    keys = ("link, after", "no link, after", "link, before", "no link, before")
+    print("Отклик каждой Б на угол А (0 = не замечает, 1 = встаёт туда же). Разбор после итога, для сведения.\n" + f"  {'':<8}" + "".join(f"{x:<24}" for x in ("связь, после поворота", "без связи, после", "связь, до поворота", "без связи, до")))
+    for r in slopes(plan, records(folder, plan, jobs), jobs):
+        print(f"  {'QB' + str(r['B'] + 1):<8}" + "".join(f"{r[k][0]:+.3f} ± {r[k][1]:.3f}".ljust(24) for k in keys))
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="holo_quant.qhkc_iqm.pairs", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="command", required=True)
@@ -508,7 +538,7 @@ def main() -> None:
     q.add_argument("--size", type=float, default=0.05)
     q.add_argument("--seed", type=int, default=1)
     q.set_defaults(run=cmd_simulate)
-    for name, f in (("submit", cmd_submit), ("fetch", cmd_fetch), ("analyse", cmd_analyse), ("again", cmd_again)):
+    for name, f in (("submit", cmd_submit), ("fetch", cmd_fetch), ("analyse", cmd_analyse), ("again", cmd_again), ("each", cmd_each)):
         q = s.add_parser(name)
         q.add_argument("name")
         q.set_defaults(run=f)

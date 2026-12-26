@@ -113,6 +113,15 @@ def test_a_return_to_the_own_position_is_found():
     assert np.mean([i["A at home"]["length"] - i["A away"]["length"] for i in r["arrows"]]) > 0.04
 
 
+def test_response_of_every_b():
+    plan = pairs.make("t", "x", FIVE, 1, 240, 3)
+    for effect, linked, unlinked in (("none", 0, 0), ("stand", 0.2, 0), ("crosstalk", 0.2, 0.2)):
+        raw = pairs.draw(plan, ideal(plan["own"]), 0, np.random.default_rng(5), effect, 0.2)
+        for row in pairs.slopes(plan, [raw], [0]):
+            for key, want in (("link, after", linked), ("no link, after", unlinked)):
+                assert abs(row[key][0] - want) < 4.5 * row[key][1] and row[key][1] < 0.05, (effect, row)
+
+
 def test_a_triple_counts_only_if_all_three_are_linked():
     """Mixtures in which one particle is separate: never above 1, whichever particle it is"""
     x = np.array([[0, 1], [1, 0]])
