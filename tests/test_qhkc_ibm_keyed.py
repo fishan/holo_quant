@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from holo_quant.qhkc_ibm import __main__ as program, keyed, plan as planning
+from holo_quant.qhkc_ibm import __main__ as program, keyed, plan as planning, series
 
 
 def small(pairs=6, jobs=2, rounds=60, seed=5384):
@@ -37,6 +37,38 @@ def test_plan_is_a_balanced_square_wave_with_random_beginnings():
             assert np.all(c[:150, 1] == 1) and np.all(c[150:, 1] == 0)
             for half in (c[:150], c[150:]):
                 assert [int(((half[:, 0] == e) & (half[:, 2] == b)).sum()) for e in (1, 0) for b in (0, 1)] == [50, 50, 25, 25]
+
+
+def test_every_frequency_gets_whole_cycles_and_balanced_settings():
+    for f in series.SCHUMANN + series.FOREIGN + (7.83,):
+        slots, cycles = keyed.fit(f, 4.4e-4)
+        assert 240 <= slots <= 300 and cycles / f / slots >= 4.4e-4
+        p = keyed.make("t", "x", [[0, 1, 2, 3, 4]], [6], 2, 10, 3, f, slots, cycles, 50)
+        for job in range(3):
+            c, start = np.array(p["cells"][job][0]), p["begin"][job][0]
+            a = np.roll(c[:, 1], -start).reshape(cycles, -1)
+            assert np.all(a[:, : a.shape[1] // 2] == 1) and np.all(a[:, a.shape[1] // 2:] == 0)
+            assert all(((c[:, 1] == x) & (c[:, 0] == e) & (c[:, 2] == b)).sum() == slots * (2 if e else 1) // 12 for x in (0, 1) for e in (0, 1) for b in (0, 1))
+
+
+def many(test="none", size=0.0, at=(), seed=1):
+    out, rng = {}, np.random.default_rng(seed)
+    for k, f in enumerate(series.SCHUMANN + series.FOREIGN):
+        plan = keyed.make("t", "x", [[10 * g + k for k in range(5)] for g in range(5)], [100, 102, 104], 2, 100, 50 + k, f, *keyed.fit(f, 4.4e-4), 50)
+        out[f] = keyed.analyse(plan, [keyed.draw(plan, ideal(plan), j, rng, test if f in at else "none", size) for j in (0, 1)], [0, 1])
+    return out
+
+
+def test_series_verdicts():
+    everywhere = series.SCHUMANN + series.FOREIGN
+    assert series.summary(many())[0] == "nothing"
+    assert series.summary(many("answer", 0.01, (27.3,)))[0] == series.summary(many("late", 0.01, (14.3,)))[0] == "schumann"
+    assert series.summary(many("answer", 0.01, everywhere))[0] == "any rhythm"
+    assert series.summary(many("answer", 0.01, series.FOREIGN))[0] == "foreign only"
+    assert series.summary(many("crosstalk", 0.01, everywhere))[0] == "chip"
+    r = many()
+    r[14.3] = {"verdict": "no rhythm", "entangled": [], "order": []}
+    assert series.summary(r)[0] == "incomplete" and "неверный порядок" in series.report(r)
 
 
 def test_verdicts():
@@ -128,3 +160,36 @@ def test_result_of_a_sampler_is_read_correctly():
     assert np.array_equal(d["after"].min(1), np.array(plan["flips"][0]).T[take]) and np.array_equal(d["after"].min(1), d["after"].max(1)) and not d["before"].any()
     for n, (e, a, b) in zip(d["both"][0], np.array(plan["cells"][0][0])[take]):
         assert np.all(np.abs(n / shots - ideal(plan)[0, e, a, b]) < 0.11)
+
+
+def test_series_is_sent_in_turn_after_one_trial(tmp_path, monkeypatch):
+    runtime = pytest.importorskip("qiskit_ibm_runtime")
+    device, calls = program.fake_device("fake_kingston"), []
+    monkeypatch.setattr(program, "ROOT", tmp_path)
+    for k, (f, name) in enumerate(series.names("t").items()):
+        plan = keyed.make(name, "ibm_test", [[0, 1, 2, 3, 4]], [6, 8, 10], 2, 50, k, f, *keyed.fit(f, 4.4e-4), 50)
+        keyed.store(plan)
+
+    class Sampler:
+        def __init__(self, mode):
+            self.options = SimpleNamespace(execution=SimpleNamespace(), dynamical_decoupling=SimpleNamespace(), twirling=SimpleNamespace())
+
+        def run(self, pubs):
+            calls.append(pubs[0][1].shape[0])
+            return SimpleNamespace(job_id=lambda: "id")
+
+    account = SimpleNamespace(instances=lambda: [{"crn": "x", "plan": "open"}], active_instance=lambda: "x", usage=lambda: {"usage_remaining_seconds": 600}, backend=lambda name: device)
+    monkeypatch.setattr(runtime, "SamplerV2", Sampler)
+    monkeypatch.setattr(program, "service", lambda: account)
+    monkeypatch.setattr("builtins.input", lambda _: "да")
+    with pytest.raises(SystemExit):
+        series.cmd_submit(SimpleNamespace(name="t"))
+    assert not calls
+    (tmp_path / "t_14.3" / "jobs.json").write_text(json.dumps({"trial": {"id": "x", "ok": True, "extra": 0.0}}))
+    series.cmd_submit(SimpleNamespace(name="t"))
+    once = [keyed.fit(f, 4.4e-4)[0] for f in series.SCHUMANN + series.FOREIGN]
+    assert calls == once * 2
+    with pytest.raises(SystemExit):
+        series.cmd_submit(SimpleNamespace(name="t"))
+    with pytest.raises(SystemExit):                                                          # nothing is finished
+        series.cmd_analyse(SimpleNamespace(name="t"))

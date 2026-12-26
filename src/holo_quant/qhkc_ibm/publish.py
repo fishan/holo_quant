@@ -48,7 +48,8 @@ def cycle(plan: dict, data: list[dict], pairs: list[int], entangled: int, bins: 
     for j, d in enumerate(data):
         for g in pairs:
             c = np.array(plan["cells"][j][g])
-            where = ((np.arange(len(c)) - plan["begin"][j][g]) % len(c)) * bins // len(c)
+            length = len(c) // plan.get("cycles", 1)
+            where = ((np.arange(len(c)) - plan["begin"][j][g]) % length) * bins // length
             for b in (0, 1):
                 m = (c[:, 0] == entangled) & (c[:, 2] == b)
                 x = 1 - d["ones"][g, m] / int(d["runs"])
