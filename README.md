@@ -68,6 +68,8 @@ S above 2 means the pair is entangled. A signal would have been declared at p < 
 **All frequencies at once.** The random order of experiment 1 contains every rhythm at the same time, so its records were also searched for a response at any frequency from 0 to 4478 Hz and with any
 delay up to 17.8 ms: 12.9 million places, **no candidate**. The search was exploratory; it finds an artificial steady rhythm of ±0.18 %.
 
+**Two second particles.** The agreement between the second particles of different pairs was checked as well, 45 couples: it does not depend on what is done to the first particles.
+
 **What this means.** The connection between the particles is real, but it shows only when the records of both sides are brought together. The record of the second particle alone carries no trace of
 what was done to the first.
 

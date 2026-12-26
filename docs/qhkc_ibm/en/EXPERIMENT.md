@@ -82,6 +82,24 @@ particles, because the qubits are reset after every run: that would be a trace i
 
 All numbers: [report.txt](../../../reports/QHKC_ibm/opyt1_sweep/report.txt) (in Russian), [result.json](../../../reports/QHKC_ibm/opyt1_sweep/result.json).
 
+## Agreement between the second particles
+
+An idea of the project's owner: look not at one second particle but at the **agreement of two second particles** from different pairs. All pairs were measured at the same time, so the records contain 45
+such couples. The rules were saved before the check (`18a65b4`); the check is exploratory.
+
+| Question | Result |
+|---|---|
+| Does the correlation of the second particles change with the actions on the first | **no**, p = 1; the mean change is no more visible than 0.05 ± 0.03 % |
+| Is there any correlation between the second particles at all | no, p = 1; 0.00–0.02 % ± 0.03 % on average |
+| The same without entanglement (does the correlation change) | no, p = 0.34 |
+
+For comparison: the correlation of the first and the second particle **inside** a pair, when both are measured, is about 60 %, and turning the first changes it from −61 to +60 %. On artificial records the
+method always finds a change of 0.1 %.
+
+Here every pair is connected on its own. These records do not test the case in which all four particles are connected.
+
+All numbers: [report.txt](../../../reports/QHKC_ibm/opyt1_between/report.txt) (in Russian), [result.json](../../../reports/QHKC_ibm/opyt1_between/result.json).
+
 ## Decision rules
 
 Written before the run and not changed after it.
