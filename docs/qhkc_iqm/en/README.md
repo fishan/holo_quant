@@ -1,6 +1,6 @@
 # Triples on the IQM Garnet processor
 
-[Русский оригинал](../README.md) · English translation. If the two differ, the Russian text is the reference. · [The experiment with separate pairs](PAIRS.md)
+[Русский оригинал](../README.md) · English translation. If the two differ, the Russian text is the reference. · [Pairs and triples born in a turned position](PAIRS.md)
 
 The same question as in [experiment 6 for IBM](../../qhkc_ibm/en/TRIO.md): one A is linked with B1 and B2. Do B1 and B2 begin to agree more or less often than 50 % if A is turned? Here it is tested on a machine
 of another manufacturer. The way of comparing and the analysis are shared with the version for IBM.

@@ -1,6 +1,6 @@
-# Separate pairs born in a turned position, on IQM Garnet
+# Pairs and triples born in a turned position, on IQM Garnet
 
-[Русский оригинал](../PAIRS.md) · English translation. If the two differ, the Russian text is the reference. · [The experiment with triples](README.md)
+[Русский оригинал](../PAIRS.md) · English translation. If the two differ, the Russian text is the reference. · [The earlier triples, not born in a turned position](README.md)
 
 The question: do B1 and B2 stand up along the axis of the turn when A1 and A2 are turned at the same moment? What A gives does not matter. What matters is whether the correlation of B1 and B2 becomes higher than
 chance at that moment.
@@ -25,6 +25,21 @@ The link is partial, 87 %. A fully linked pair does not remember its position, a
 
 **The sample.** In a third of the circuits the particles are not linked and get the same pulses. Their B stand in the position of birth for certain: this is the control and also an example of what success would look like.
 
+## Triples: every particle has its own position of birth
+
+The second scheme, `--triples`: one A is linked with two B at once, four triples. The order and the moments are the same, with one difference: right after the linking **every particle is turned to a position of its own**. The plan
+draws 0° or 90° for A, B1 and B2, never the same for all three. In half of the circuits all angles are exchanged. Everything is written in the plan.
+
+From here on everything is counted from the own position of the particle: A is turned to its position of birth or away from it, B is read along or across its own. Two correlations are tested:
+
+1. **B with its own position of birth.** Does it return there when A is turned.
+2. **B1 with B2** of the same triple.
+
+**The memory of birth.** The direction of every B is not only taken from the plan but also measured, in the circuits in which B is read before A is turned. One and the same particle cannot be read both at birth and after the turn,
+because reading breaks the link. So the average over many equal births is remembered. The result shows for every B where it pointed at birth, where it points when A is in its own position, and where when A is turned away.
+
+In a triple B1 and B2 are linked with each other as well, so along the position of birth they always agree, whatever is done to A. Across it known theory gives 50 %, and a rise is easier to look for there.
+
 ## What counts as a signal
 
 | | B1 = B2 across the position of birth, after A is turned there |
@@ -32,6 +47,7 @@ The link is partial, 87 %. A fully linked pair does not remember its position, a
 | B do not notice the turn (known theory) | 50 % |
 | both B stand at the same end of the axis | about 93 % on this chip |
 | both lie along the axis, the end is random but common | also about 93 %, although each B alone gives 50/50 |
+| B1 and B2 at opposite ends every time | about 7 %, a signal as well |
 
 If the B lie along the axis but each chooses its end by itself, the correlation stays at chance, 50 %. B1 and B2 cannot tell this case from "nothing happened".
 
@@ -39,8 +55,8 @@ If the B lie along the axis but each chooses its end by itself, the correlation 
 
 Written down before any run.
 
-- A pair counts if its link is proven: the sum of two correlations is above 1 by three standard errors.
-- Any dependence of B on the angle of A is looked for: B goes to the angle of A, repeats its turn, or changes in some other way; alone and together; at every moment and at all of them. Clumps of neighbouring runs and
+- A pair or triple counts if the link of all its particles is proven: the number of the link is above 1 by three standard errors.
+- Any dependence of B on the angle of A is looked for: B goes to the angle of A, repeats its turn, returns to the remembered position of birth, or changes in some other way; alone and together; at every moment and at all of them. Clumps of neighbouring runs and
   shifts by up to 10 circuits earlier or later are looked for as well.
 - All tests give one number p. A signal means p < 0.01. If the particles without a link give a signal too, it is crosstalk of the chip.
 - For comparison the angles are reshuffled in the same way as the plan itself did it.
@@ -49,19 +65,17 @@ Clumps and shifts assume that IQM returns the runs in order and executes the cir
 
 ## Checks of the program
 
-On artificial records, one job: 5 pairs, 240 circuits of 240 runs.
+On artificial records from the model of the chip, one job: 240 circuits of 240 runs.
 
-- **False alarms:** 9 in 1046 tests, 0.9 % with a threshold of 1 %.
+- **False alarms:** 7 in 617 tests, 1.1 % with a threshold of 1 %.
 - **What is found:**
 
-| Artificial effect | Share of runs | Found |
-|---|---|---|
-| B stands up at the angle of A | 2 % | 18 of 35 |
-| | 3 % | 31 of 35 |
-| | 5 % | 21 of 21 |
-| All B lie down along the axis, the end is common and random | 10 % | 0 of 35 |
-| | 15 % (B1 = B2 more often by about 1 %) | 30 of 35 |
-| | 20 % (by about 2 %) | 21 of 21 |
+| Artificial effect | Share of runs | Pairs | Triples |
+|---|---|---|---|
+| B stands up at the angle of A | 2 % | 7 of 26 | 17 of 21 |
+| | 3 % | 24 of 26 | 21 of 21 |
+| B1 and B2 lie down along the axis together, the end is common and random | 2 % (B1 = B2 more often by about 1 %) | 15 of 26 | 10 of 21 |
+| | 4 % (by about 2 %) | 26 of 26 | 21 of 21 |
 
 ## How to run it
 
@@ -69,13 +83,15 @@ The key and the installation are described in the [experiment with triples](READ
 
 ```powershell
 $env:PYTHONPATH = "src"
-.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs plan pary1 --shots 240
-.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs submit pary1
-.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs fetch pary1
-.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs analyse pary1
+.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs plan pary2 --shots 240
+.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs submit pary2
+.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs fetch pary2
+.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs analyse pary2
 ```
 
-One job is 57,600 runs, by estimate 25 s and 12–13 credits. `submit` always asks for confirmation.
+For triples it is the same with another name: `plan troiki2 --triples --shots 240`.
+
+One job, pairs or triples, is 57,600 runs, by estimate 25 s and 12–13 credits. `submit` always asks for confirmation.
 
 ## Limits
 

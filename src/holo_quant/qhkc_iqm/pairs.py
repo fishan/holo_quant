@@ -1,6 +1,6 @@
-"""Separate pairs born in a turned position on a processor of IQM (Garnet): do B1 and B2 stand up when A1 and A2 are turned? The owner's idea.
+"""Separate pairs, or triples, born in a turned position on a processor of IQM (Garnet): do B1 and B2 stand up when A is turned? The owner's idea.
 
-    python -m holo_quant.qhkc_iqm.pairs plan NAME [--shots N --jobs J] | simulate NAME [--test stand] | submit NAME | fetch NAME | close NAME | analyse NAME | again FOLDER
+    python -m holo_quant.qhkc_iqm.pairs plan NAME [--triples --shots N --jobs J] | simulate NAME [--test stand] | submit NAME | fetch NAME | close NAME | analyse NAME | again FOLDER
 
 A and B of a pair are linked, sqrt 0.75 |00> + sqrt 0.25 |11> (link 87 %), and right after that both are turned to the position of birth, 0 or 90 degrees, one for all pairs of a circuit. So it is known
 in advance where a B that has "stood up" would point. The pairs stay separate and do not touch. Then all A are turned at the same moment to 0, 30, 60 or 90 degrees, and all B are read at the same
@@ -10,13 +10,21 @@ moment, along 0 or 90 degrees. The results of A are not used to look for the sig
     hold 1   A stays turned for 1 us before B is read         hold 4  the same for 4 us
     read     as "same", and A is read at the same moment as B; this proves the link as well
 
+With ``--triples`` one A is linked with two B, sqrt 0.75 |000> + sqrt 0.25 |111>, and right after that every particle is turned to a position of birth
+of ITS OWN: the plan draws for each of them 0 or 90 degrees, never all three alike, and in half of the circuits all are exchanged (0 for 90). Everything is counted from the own position of the particle: B
+is read along or across its birth, A is turned towards or away from its birth. So two things are looked at: B against its own position of birth, and B1 against B2 of the same triple. Known physics: linked together, B1 and B2 agree always along the birth and by chance
+(50 %) across it, whatever is done to A.
+
 Circuits without a link get the same pulses. Their B stand in the position of birth for certain: they are the control and also show what success would look like.
 
-Rules, fixed before any run. A pair counts if |E(along the birth)| + |E(across)| > 1 by three standard errors, which is impossible without entanglement. The question: do B alone or B1 and B2 together
-depend on the angle of A? Statistics, for every moment of reading and for all of them together:
+Rules, fixed before any run. A pair or triple counts if 2 P(all its particles agree along the birth) - 1 + |E(product of all across it)| > 1 by three standard errors. This is impossible without
+entanglement, for a triple without entanglement of all three: |E| <= 2 (1 - P) for every mixture of states in which one particle is separate. The question: do B alone or B1 and B2 together
+(separate pairs: B of every two pairs; triples: both B of a triple) depend on the angle of A? Statistics, for every moment of reading and for all of them together:
 
     follow          B goes to the angle of A (and B1, B2 together)
     repeat          B makes the same turn as A, starting from the position of birth (and together)
+    home            B returns to its own position of birth when A is turned to its own (and together); the position is not taken from the plan but from the records themselves, from the circuits in
+                    which B is read before A is turned, for every B separately: this is the memory of its birth
     any             B, or the agreement of B1 and B2, depends on the angle in any way, on average and for every pair or couple by itself
     clumps          neighbouring runs become alike, B alone or the agreement
     shift           B or the agreement follows the angle of A in one of the 10 circuits before or after
@@ -51,7 +59,20 @@ CELLS = np.array([(*s, a) for s in STRATA.tolist() for a in ANGLES for _ in rang
 CIRCUITS = len(CELLS)
 
 
-# ====================================================================== plan
+# ====================================================================== plan: a group is [A, B] or [A, B1, B2]
+def second_particles(groups) -> np.ndarray:
+    """Number of the group for every B, in the order of the bits"""
+    return np.array([g for g, p in enumerate(groups) for _ in p[1:]])
+
+
+def couples(groups, chosen: list[int]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Places of the B of the chosen groups; numbers of B1 and B2 among them: B of a triple, or of every two separate pairs"""
+    owner = second_particles(groups)
+    use = np.nonzero(np.isin(owner, chosen))[0]
+    triples = len(groups[0]) == 3
+    return use, *np.array([(i, k) for i, k in combinations(range(len(use)), 2) if not triples or owner[use[i]] == owner[use[k]]]).T
+
+
 def choose(edges, cost: dict, wanted: int) -> list[list[int]]:
     """As many pairs A - B as possible, not touching one another; of these the ones with the smallest errors. B gets the better qubit."""
     near: dict = {}
@@ -76,20 +97,27 @@ def choose(edges, cost: dict, wanted: int) -> list[list[int]]:
 
 
 def make(name: str, device: str, pairs, jobs: int, shots: int, seed: int) -> dict:
-    """cells[job][circuit in the order of execution] = [link, position of birth, direction of B, moment, angle of A]"""
+    """cells[job][circuit in the order of execution] = [link, position of birth, direction of B, moment, angle of A]; own[group][particle] = 1: for this particle every angle x of the cell means 90 - x"""
     rng = np.random.default_rng(seed)
-    body = {"name": name, "device": device, "kind_of_plan": KIND, "pairs": [list(map(int, p)) for p in pairs], "jobs": jobs, "shots": shots, "seed": seed, "cells": [CELLS[rng.permutation(CIRCUITS)].tolist() for _ in range(jobs)]}
+    own = [[int(i) for i in f"{rng.integers(1, 7):03b}"] if len(p) == 3 else [0, 0] for p in pairs]
+    body = {"name": name, "device": device, "kind_of_plan": KIND, "pairs": [list(map(int, p)) for p in pairs], "own": own, "jobs": jobs, "shots": shots, "seed": seed, "cells": [CELLS[rng.permutation(CIRCUITS)].tolist() for _ in range(jobs)]}
     return {**body, "sha256": planning.digest(body)}
 
 
 # ====================================================================== circuits in the native gates r and cz
-def build(pairs, cell, qubits: int, measure: bool = True):
-    """Bits: B of all pairs, then A of all pairs if it is read"""
+def turned(angle, own):
+    """The angle on the chip for an angle of the plan"""
+    return np.where(np.array(own) == 1, 90 - angle, angle)
+
+
+def build(pairs, cell, qubits: int, measure: bool = True, own=None):
+    """Bits: B of all groups, then A of all groups if it is read"""
     from qiskit import QuantumCircuit
 
     link, birth, direction, when, angle = cell
-    when, n, used = WHEN[when], len(pairs), [q for p in pairs for q in p]
-    c = QuantumCircuit(qubits, n * (1 + (when == "read")))
+    when, used, first, seconds = WHEN[when], [q for p in pairs for q in p], [p[0] for p in pairs], [q for p in pairs for q in p[1:]]
+    n, own = len(seconds), dict(zip(used, [i for p in own for i in p] if own else [0] * len(used)))
+    c = QuantumCircuit(qubits, n + len(first) * (when == "read"))
 
     def prepare(q, degrees):
         for phase in trio.pulses(degrees):
@@ -100,23 +128,24 @@ def build(pairs, cell, qubits: int, measure: bool = True):
         for phase in reversed(trio.pulses(degrees)):
             c.r(math.pi / 4, phase + math.pi, q)
 
-    for a, _ in pairs:
+    for a in first:
         prepare(a, SOURCE[link])
-    for _, b in pairs:
+    for b in seconds:
         c.r(math.pi / 2, -math.pi / 2, b)
     c.barrier(used)
-    for a, b in pairs:
-        c.cz(a, b)
-    c.barrier(used)
-    for _, b in pairs:
+    for i in range(1, len(pairs[0])):
+        for p in pairs:
+            c.cz(p[0], p[i])
+        c.barrier(used)
+    for b in seconds:
         c.r(math.pi / 2, math.pi / 2, b)
     c.barrier(used)
-    for q in used:                                                                            # born: both particles of every pair get the same turn
-        prepare(q, birth)
+    for q in used:                                                                            # born: all particles get the same turn
+        prepare(q, float(turned(birth, own[q])))
     c.barrier(used)
     if when != "early":
-        for a, _ in pairs:
-            turn(a, angle)
+        for a in first:
+            turn(a, float(turned(angle, own[a])))
         c.barrier(used)
     if when in WAIT:                                                                          # A stays turned; two half turns of B keep its direction while it waits
         for part in (1, 2, 1):
@@ -124,35 +153,35 @@ def build(pairs, cell, qubits: int, measure: bool = True):
                 c.delay(part * WAIT[when] / 4, q, unit="s")
             c.barrier(used)
             if part == 2 or c.count_ops().get("delay", 0) == len(used):
-                for _, b in pairs:
+                for b in seconds:
                     c.r(math.pi, math.pi / 2, b)
                 c.barrier(used)
-    for _, b in pairs:
-        turn(b, direction)
+    for b in seconds:
+        turn(b, float(turned(direction, own[b])))
     c.barrier(used)
     if measure:
-        for g, (_, b) in enumerate(pairs):
-            c.measure(b, g)
+        for i, b in enumerate(seconds):
+            c.measure(b, i)
         if when == "read":
-            for g, (a, _) in enumerate(pairs):
+            for g, a in enumerate(first):
                 c.measure(a, n + g)
     if when == "early":
         c.barrier(used)
-        for a, _ in pairs:
-            turn(a, angle)
+        for a in first:
+            turn(a, float(turned(angle, own[a])))
     return c
 
 
 def circuits(plan: dict, job: int, qubits: int) -> list:
-    return [build(plan["pairs"], cell, qubits) for cell in plan["cells"][job]]
+    return [build(plan["pairs"], cell, qubits, own=plan["own"]) for cell in plan["cells"][job]]
 
 
 # ====================================================================== records
 def pack(plan: dict, job: int, memories: list[list[str]]) -> dict:
     """b [circuit, run, byte], a [circuit in which A is read, run, byte]"""
-    n, read, a, b = len(plan["pairs"]), WHEN.index("read"), [], []
+    n, read, a, b = len(second_particles(plan["pairs"])), WHEN.index("read"), [], []
     for cell, m in zip(plan["cells"][job], memories):
-        x = trio.bits(m, n * (1 + (cell[3] == read)))
+        x = trio.bits(m, n + len(plan["pairs"]) * (cell[3] == read))
         b.append(np.packbits(x[:, :n], axis=-1))
         if cell[3] == read:
             a.append(np.packbits(x[:, n:], axis=-1))
@@ -164,8 +193,16 @@ def signs(x: np.ndarray, n: int) -> np.ndarray:
     return 1 - 2 * np.unpackbits(x, axis=-1, count=n).astype(np.float32)
 
 
+def relative(plan: dict, job: int, raw: dict) -> tuple[np.ndarray, np.ndarray]:
+    """Results of A (where it is read) and of B seen from the own position of each particle: for an exchanged one the axis across its birth is reversed"""
+    cells, own = np.array(plan["cells"][job]), plan["own"]
+    second, read = np.array([i for p in own for i in p[1:]]), cells[:, 3] == WHEN.index("read")
+    a, b = signs(raw["a"], len(own)), signs(raw["b"], len(second))
+    return a * (1 - 2 * np.outer(cells[read, 4] != cells[read, 1], [p[0] for p in own]))[:, None], b * (1 - 2 * np.outer(cells[:, 2] != cells[:, 1], second))[:, None]
+
+
 def features(z: np.ndarray, first, second) -> dict:
-    """z [circuit, run, pair] -> [circuit, pair] or [circuit, couple]"""
+    """z [circuit, run, B] -> [circuit, B] or [circuit, couple]"""
     out = {}
     for name, v in (("one", z), ("two", z[..., first] * z[..., second])):
         out[name] = v.mean(1)
@@ -176,33 +213,38 @@ def features(z: np.ndarray, first, second) -> dict:
 
 # ====================================================================== analysis
 def linked(plan: dict, raws: list[dict], jobs: list[int]) -> list[dict]:
-    n, along, across = len(plan["pairs"]), [], []
+    owner, along, across = second_particles(plan["pairs"]), [], []
+    n, size = len(plan["pairs"]), len(plan["pairs"][0])
     for raw, j in zip(raws, jobs):
         cells = np.array(plan["cells"][j])
         m = cells[:, 3] == WHEN.index("read")
         link, birth, direction, _, angle = cells[m].T
-        e = signs(raw["a"], n) * signs(raw["b"][m], n)
-        for use, out in ((birth == direction, along), (birth != direction, across)):
+        a, b = relative(plan, j, raw)
+        b = b[m]
+        alike = np.stack([(b[..., owner == g] == a[..., g, None]).all(-1) for g in range(n)], -1)
+        whole = np.stack([b[..., owner == g].prod(-1) * a[..., g] for g in range(n)], -1) * np.where(birth == 90, (-1.0) ** size, 1.0)[:, None, None]      # seen from the birth at 90 the axis across is reversed
+        for use, out, e in ((birth == direction, along, 2.0 * alike - 1), (birth != direction, across, whole)):
             out.append(e[(link == 1) & (angle == direction) & use].reshape(-1, n))
     e = [np.concatenate(v) for v in (along, across)]
     mean = [v.mean(0) for v in e]
-    return [{"witness": float(abs(mean[0][g]) + abs(mean[1][g])), "se": float(math.sqrt(sum((1 - m[g] ** 2) / len(v) for m, v in zip(mean, e))))} for g in range(n)]
+    return [{"witness": float(mean[0][g] + abs(mean[1][g])), "se": float(math.sqrt(sum((1 - m[g] ** 2) / len(v) for m, v in zip(mean, e))))} for g in range(n)]
 
 
 def cosine(degrees):
     return np.cos(np.radians(degrees))
 
 
-NAMES = ("follow one", "follow two", "repeat one", "repeat two", "any one", "any two", "each one", "each two", "clumps one", "clumps two")
+NAMES = ("follow one", "follow two", "repeat one", "repeat two", "home one", "home two", "any one", "any two", "each one", "each two", "clumps one", "clumps two")
 
 
 def test(plan: dict, raws: list[dict], jobs: list[int], pairs: list[int], link: int, draws: int = 5000, seed: int = 0) -> dict:
     """One p for all statistics; the real order of the angles is standardised together with the draws, which keeps the test exact"""
-    rng, first, second = np.random.default_rng(seed), *np.array(list(combinations(range(len(pairs)), 2))).T
+    rng, (seconds, first, second) = np.random.default_rng(seed), couples(plan["pairs"], pairs)
     step, cells = np.array(ANGLES), [np.array(plan["cells"][j]) for j in jobs]
-    data = [features(signs(raw["b"], len(plan["pairs"]))[..., pairs], first, second) for raw in raws]
+    data = [features(relative(plan, j, raw)[1][..., seconds], first, second) for raw, j in zip(raws, jobs)]
     label = [np.tile(np.searchsorted(step, c[:, 4]), (draws + 1, 1)) for c in cells]           # [draw, circuit]; draw 0 is the real order
     centred, table = [{k: np.zeros(v.shape) for k, v in d.items()} for d in data], np.zeros((draws + 1, len(WHEN), len(NAMES)))
+    memory = {(birth, d, k): np.concatenate([x[k][(c[:, :4] == (link, birth, d, 0)).all(1)] for x, c in zip(data, cells)]).mean(0) for birth in (0, 90) for d in (0, 90) for k in ("one", "two")}      # B read before A is turned
     for s in STRATA[STRATA[:, 0] == link]:
         total = {k: 0.0 for k in data[0]}
         for c, d, lab, mid in zip(cells, data, label, centred):
@@ -215,7 +257,9 @@ def test(plan: dict, raws: list[dict], jobs: list[int], pairs: list[int], link: 
         birth, direction, when = s[1:]
         mean = {k: v.mean(-1) for k, v in total.items()}
         follow, repeat = cosine(step - direction), cosine(birth - step - direction)
-        table[:, when] += np.stack([mean["one"] @ follow, mean["two"] @ follow ** 2, mean["one"] @ repeat, mean["two"] @ repeat ** 2, *((mean[k] ** 2).sum(-1) for k in ("one", "two")),
+        home = cosine(step - birth)
+        table[:, when] += np.stack([mean["one"] @ follow, mean["two"] @ follow ** 2, mean["one"] @ repeat, mean["two"] @ repeat ** 2,
+                                    *(np.einsum("daf,a,f->d", total[k], h, memory[birth, direction, k]) for k, h in (("one", home), ("two", home ** 2))), *((mean[k] ** 2).sum(-1) for k in ("one", "two")),
                                     *((total[k] ** 2).sum((1, 2)) for k in ("one", "two")), *((mean[k] ** 2).sum(-1) for k in ("clumps one", "clumps two"))], -1)
     shift = np.zeros((draws + 1, 2 * FAR, 2))
     for c, mid, lab in zip(cells, centred, label):
@@ -227,11 +271,11 @@ def test(plan: dict, raws: list[dict], jobs: list[int], pairs: list[int], link: 
             shift[:, i, 0] += x @ mid["one"][m].mean(1)
             shift[:, i, 1] += x ** 2 @ mid["two"][m].mean(1)
     every = np.concatenate([table, table.sum(1, keepdims=True)], 1)
-    every[..., 4:] = np.cbrt(every[..., 4:])                                                  # sums of squares: the cube root is nearly normal
+    every[..., 6:] = np.cbrt(every[..., 6:])                                                  # sums of squares: the cube root is nearly normal
     every = np.concatenate([every.reshape(draws + 1, -1), shift.reshape(draws + 1, -1)], 1)
     sd = every.std(0)
     z = (every - every.mean(0)) / np.where(sd > 1e-12, sd, np.inf)
-    line = np.array([n < 4 for _ in range(len(WHEN) + 1) for n in range(len(NAMES))] + [True] * 4 * FAR)
+    line = np.array([n < 6 for _ in range(len(WHEN) + 1) for n in range(len(NAMES))] + [True] * 4 * FAR)
     z = np.where(line, np.abs(z), z)
     largest, places = z.max(1), [[w, n] for w in (*WHEN, "all") for n in NAMES] + [["shift", f"{k:+d} {n}"] for k in range(-FAR, FAR + 1) if k for n in ("one", "two")]
     best = np.argsort(-z[0])[:3]
@@ -240,9 +284,9 @@ def test(plan: dict, raws: list[dict], jobs: list[int], pairs: list[int], link: 
 
 def table(plan: dict, raws: list[dict], jobs: list[int], pairs: list[int]) -> list[dict]:
     """Shares of B = 0 and of B1 = B2 with standard errors from the scatter of the circuits, by link, moment, B along the birth or across it, and how far the angle of A is from the direction of B"""
-    first, second = np.array(list(combinations(range(len(pairs)), 2))).T
+    seconds, first, second = couples(plan["pairs"], pairs)
     cells = np.concatenate([plan["cells"][j] for j in jobs])
-    d = [features(signs(raw["b"], len(plan["pairs"]))[..., pairs], first, second) for raw in raws]
+    d = [features(relative(plan, j, raw)[1][..., seconds], first, second) for raw, j in zip(raws, jobs)]
     share = [(1 + np.concatenate([x[k].mean(1) for x in d])) / 2 for k in ("one", "two")]
     away, along, out = np.abs(cells[:, 4] - cells[:, 2]), cells[:, 1] == cells[:, 2], []
     number = lambda v: [float(v.mean()), float(v.std(ddof=1) / math.sqrt(len(v)))]              # noqa: E731
@@ -252,15 +296,33 @@ def table(plan: dict, raws: list[dict], jobs: list[int], pairs: list[int]) -> li
     return out
 
 
+def arrows(plan: dict, raws: list[dict], jobs: list[int], groups: list[int]) -> list[dict]:
+    """Where every linked B points on the chip, degrees, and how long its arrow is (1 = stands for certain): before the turn of A, after A has been turned to its own position of birth, and away from it"""
+    owner, own, cells = second_particles(plan["pairs"]), [i for p in plan["own"] for i in p[1:]], np.concatenate([plan["cells"][j] for j in jobs])
+    qubits, share = [q for p in plan["pairs"] for q in p[1:]], np.concatenate([signs(raw["b"], len(owner)).mean(1) for raw in raws])
+    out = []
+    for i in np.nonzero(np.isin(owner, groups))[0]:
+        birth, direction = turned(cells[:, 1], own[i]), turned(cells[:, 2], own[i])
+        for born in (0, 90):
+            row = {"B": int(qubits[i]), "group": int(owner[i]), "born": born}
+            for name, use in (("at birth", cells[:, 3] == 0), ("A at home", (cells[:, 3] > 0) & (cells[:, 4] == cells[:, 1])), ("A away", (cells[:, 3] > 0) & (np.abs(cells[:, 4] - cells[:, 1]) == 90))):
+                v = [share[(cells[:, 0] == 1) & (birth == born) & (direction == d) & use, i] for d in (0, 90)]
+                z, x = (float(w.mean()) for w in v)
+                runs, length = len(v[0]) * plan["shots"], math.hypot(z, x)
+                row[name] = {"angle": math.degrees(math.atan2(x, z)), "se": math.degrees(math.sqrt((x * x * (1 - z * z) + z * z * (1 - x * x)) / runs) / max(length ** 2, 1e-9)), "length": length}
+            out.append(row)
+    return out
+
+
 def analyse(plan: dict, raws: list[dict], jobs: list[int], draws: int = 5000) -> dict:
     if planning.digest(plan) != plan["sha256"]:
         raise ValueError("the plan was changed after it had been made")
     w = linked(plan, raws, jobs)
     good = [g for g, x in enumerate(w) if x["witness"] - 3 * x["se"] > 1]
     out = {"link": w, "linked": good, "runs_per_pair": len(jobs) * CIRCUITS * plan["shots"]}
-    if len(good) < 2:
+    if len(good) < 2:                                                                         # one place on the chip is not enough
         return {**out, "verdict": "no linked pairs"}
-    out["table"] = table(plan, raws, jobs, good)
+    out["table"], out["arrows"] = table(plan, raws, jobs, good), arrows(plan, raws, jobs, good)
     out["with a link"], out["without a link"] = (test(plan, raws, jobs, good, link, draws, link) for link in (1, 0))
     heard, control = (out[k]["p"] < ALPHA for k in ("with a link", "without a link"))
     return {**out, "verdict": "nothing" if not heard else "crosstalk" if control else "signal"}
@@ -271,22 +333,25 @@ TEXT = {"nothing": "Б1 и Б2 НЕ замечают поворота А1 и А2
         "signal": "Б откликаются на поворот А, без связи отклика нет. НЕОБЪЯСНЁННЫЙ СИГНАЛ, ещё не открытие: повторить на других парах и другой машине.",
         "no linked pairs": "Связь не подтверждена, проверка невозможна."}
 MOMENT = {"early": "Б прочитана ДО поворота А", "same": "сразу после поворота", "hold 1": "А держали 1 мкс", "hold 4": "А держали 4 мкс", "read": "А и Б прочитаны вместе", "all": "все моменты"}
-WHAT = {"follow": "Б идёт к углу А", "repeat": "Б повторяет поворот А", "any": "зависимость от угла", "each": "зависимость от угла у отдельных пар", "clumps": "слипание соседних запусков"}
+WHAT = {"follow": "Б идёт к углу А", "repeat": "Б повторяет поворот А", "home": "Б возвращается в своё положение рождения", "any": "зависимость от угла", "each": "зависимость от угла у отдельных пар", "clumps": "слипание соседних запусков"}
 
 
 def report(plan: dict, r: dict) -> str:
-    L = [f"Опыт {plan['name']} на {plan['device']}: запусков {r['runs_per_pair']}.", "", TEXT[r["verdict"]], "", f"Связь подтверждена у {len(r['linked'])} пар из {len(plan['pairs'])} (число больше 1):"]
-    L += [f"  А QB{a + 1} – Б QB{b + 1}: {w['witness']:.3f} ± {w['se']:.3f}" + ("" if g in r["linked"] else "   НЕ зачтена") for g, ((a, b), w) in enumerate(zip(plan["pairs"], r["link"]))]
+    L = [f"Опыт {plan['name']} на {plan['device']}: запусков {r['runs_per_pair']}.", "", TEXT[r["verdict"]], "", f"Связь подтверждена у {len(r['linked'])} из {len(plan['pairs'])} {'троек' if len(plan['pairs'][0]) == 3 else 'пар'} (число больше 1):"]
+    L += [f"  А QB{p[0] + 1} – " + ", ".join(f"Б QB{b + 1}" for b in p[1:]) + f": {w['witness']:.3f} ± {w['se']:.3f}" + ("" if g in r["linked"] else "   НЕ зачтена") for g, (p, w) in enumerate(zip(plan["pairs"], r["link"]))]
     if "table" not in r:
         return "\n".join(L)
     rows = {(i["link"], i["moment"], i["along"], i["A_away"]): i for i in r["table"]}
     cell = lambda key, k: f"{100 * rows[key][k][0]:.2f} ± {100 * rows[key][k][1]:.2f}".ljust(17)      # noqa: E731
-    for line, title, off, on in ((True, "Б читают ВДОЛЬ положения рождения", "А мимо", "А туда же"), (False, "Б читают ПОПЕРЁК положения рождения", "А не трогали", "А повернули туда")):
-        L += ["", f"{title}, %:", f"  {'':<28}{'Б даёт 0:':<34}{'Б1 = Б2:'}", f"  {'':<28}{off:<17}{on:<17}{off:<17}{on}"]
+    for line, title, place, off, on in ((True, "Б читают ВДОЛЬ положения рождения", "Б в положении рождения:", "А мимо", "А туда же"), (False, "Б читают ПОПЕРЁК положения рождения", "Б в новом положении А:", "А не трогали", "А повернули туда")):
+        L += ["", f"{title}, %:", f"  {'':<28}{place:<34}{'Б1 = Б2:'}", f"  {'':<28}{off:<17}{on:<17}{off:<17}{on}"]
         L.append(f"  {'ОБРАЗЕЦ, Б точно стоит там':<28}" + "".join(" " * 17 + cell((0, "all", True, 0), k) for k in ("zero", "equal")))
         L += [f"  {MOMENT[w]:<28}" + "".join(cell((1, w, line, far), k) for k in ("zero", "equal") for far in (90, 0)) for w in MOMENT]
     L += ["", "Б1 = Б2 по углу между А и направлением чтения Б, все моменты, %:", f"  {'':<28}" + "".join(f"{f'{far}°':<17}" for far in ANGLES)]
     L += [f"  {name:<28}" + "".join(cell((link, "all", line, far), "equal") for far in ANGLES) for link, line, name in ((1, True, "связаны, вдоль рождения"), (1, False, "связаны, поперёк"), (0, True, "без связи, вдоль"), (0, False, "без связи, поперёк"))]
+    show = lambda v: f"{v['angle']:.0f}° ± {v['se']:.0f}°, длина {v['length']:.2f}".ljust(28)      # noqa: E731
+    L += ["", "Куда смотрит каждая Б со связью (длина 1 = точно стоит, 0 = направления нет):", f"  {'':<10}{'рождена в':<12}{'запомнено до поворота А':<28}{'А в своём положении':<28}А повернули прочь"]
+    L += [f"  {'QB' + str(i['B'] + 1):<10}{str(i['born']) + '°':<12}" + "".join(show(i[k]) for k in ("at birth", "A at home", "A away")) for i in r["arrows"]]
     L += ["", f"Зависят ли Б от угла А (порог p < {ALPHA}, одно число на все проверки):"]
     for key, name in (("with a link", "со связью"), ("without a link", "без связи (контроль)")):
         s = r[key]["strongest"][0]
@@ -298,45 +363,49 @@ def report(plan: dict, r: dict) -> str:
 
 # ====================================================================== simulation
 def exact(plan: dict) -> np.ndarray:
-    """P(A, B) [pair, link, birth / 90, direction / 90, angle, A, B] with the errors of IQM's own model of Garnet, which knows nothing of the waiting"""
+    """P(A, B) or P(A, B1, B2) [group, link, birth / 90, direction / 90, angle, result as a number with A first] with the errors of IQM's own model of Garnet, which knows nothing of the waiting"""
+    from functools import reduce
+
     from iqm.qiskit_iqm import IQMFakeGarnet
     from qiskit_aer import AerSimulator
 
     noise, batch = IQMFakeGarnet().noise_model, []
     errors = {e["gate_qubits"][0][0]: np.array(e["probabilities"]) for e in noise.to_dict()["errors"] if e["type"] == "roerror"}
-    for a, b in plan["pairs"]:
+    for p, own in zip(plan["pairs"], plan["own"]):
         for link, birth, direction, angle in product((0, 1), (0, 90), (0, 90), ANGLES):
-            c = build([(a, b)], (link, birth, direction, 1, angle), max(a, b) + 1, measure=False)
-            c.save_probabilities([a, b], label="p")
+            c = build([p], (link, birth, direction, 1, angle), max(p) + 1, measure=False, own=[own])
+            c.save_probabilities(list(reversed(p)), label="p")                                 # the first qubit of the list is the lowest bit
             batch.append(c)
     r = AerSimulator(method="density_matrix", noise_model=noise).run(batch, shots=1).result()
     if not r.success:
         raise SystemExit(r.status)
-    v = np.array([r.data(k)["p"].reshape(2, 2).T for k in range(len(batch))]).reshape(len(plan["pairs"]), 2, 2, 2, 4, 2, 2)
-    return np.stack([np.einsum("...xy,xu,yv->...uv", x, errors.get(a, np.eye(2)), errors.get(b, np.eye(2))) for x, (a, b) in zip(v, plan["pairs"])])
+    v = np.array([r.data(k)["p"] for k in range(len(batch))]).reshape(len(plan["pairs"]), 2, 2, 2, 4, -1)
+    return np.stack([x @ reduce(np.kron, [errors.get(q, np.eye(2)) for q in p]) for x, p in zip(v, plan["pairs"])])
 
 
 def draw(plan: dict, prob: np.ndarray, job: int, rng, effect: str = "none", size: float = 0.0) -> dict:
     """Records as the machine returns them. Artificial effects in a share ``size`` of the runs, only with a link unless it is crosstalk:
     stand / crosstalk    B stands up at the angle of A
-    line                 all B lie down along the line of A with one common end, which is random every time: B alone shows nothing
+    line                 all B lie down at the same moment along the line of A with one common end, which is random every time: B alone shows nothing across its birth
     early                as stand, only if B is read before the turn        ahead    as stand, at the angle of A in the NEXT circuit
     clumps               B repeats its result of the run before if A is turned to the direction of B"""
-    n, shots, cells, a, b = len(plan["pairs"]), plan["shots"], np.array(plan["cells"][job]), [], []
+    shots, cells, a, b = plan["shots"], np.array(plan["cells"][job]), [], []
+    n, each, m = len(second_particles(plan["pairs"])), len(plan["pairs"]), len(plan["pairs"][0])
     for i, (link, birth, direction, when, angle) in enumerate(cells):
-        p = prob[:, link, birth // 90, direction // 90, ANGLES.index(angle)].reshape(n, 4)
-        v = np.minimum((rng.random((shots, n, 1)) > p.cumsum(-1)[None]).sum(-1), 3)
-        x, y = v >> 1, v & 1
+        p = prob[:, link, birth // 90, direction // 90, ANGLES.index(angle)].reshape(each, 2 ** m)
+        v = np.minimum((rng.random((shots, each, 1)) > p.cumsum(-1)[None]).sum(-1), 2 ** m - 1)
+        x, y = v >> (m - 1), np.stack([v >> k & 1 for k in range(m - 2, -1, -1)], -1).reshape(shots, n)
         goal = cells[min(i + 1, len(cells) - 1), 4] if effect == "ahead" else angle
         on = effect != "none" and (link == 1 or effect == "crosstalk") and (effect != "early" or WHEN[when] == "early")
-        hit, up = rng.random((shots, n)) < size * on, (1 + cosine(goal - direction)) / 2
+        flip = np.array([i for p in plan["own"] for i in p[1:]]) * (birth != direction)                # the effects are defined from the own position of B
+        hit, up = rng.random((shots, 1 if effect == "line" else n)) < size * on, (1 + cosine(goal - direction)) / 2
         if effect == "line":
             up = np.where(rng.random((shots, 1)) < 0.5, up, 1 - up)
         if effect == "clumps":
             for k in range(1, shots if on and angle == direction else 0):
                 y[k] = np.where(hit[k], y[k - 1], y[k])
         else:
-            y = np.where(hit, rng.random((shots, n)) >= up, y)
+            y = np.where(hit, (rng.random((shots, n)) >= up) ^ (flip == 1), y)
         b.append(np.packbits(y.astype(np.uint8), axis=-1))
         if WHEN[when] == "read":
             a.append(np.packbits(x.astype(np.uint8), axis=-1))
@@ -356,12 +425,15 @@ def cmd_plan(a) -> None:
     if folder.exists():
         raise SystemExit("Опыт с таким именем уже есть. Выберите другое имя.")
     edges, cost = trio.chip(a.device)
-    plan = make(a.name, a.device, choose(edges, cost, a.pairs), a.jobs, a.shots, a.seed if a.seed is not None else secrets.randbits(63))
+    found = [[p[1], p[0], p[2]] for p in trio.choose(edges, cost, 20)] if a.triples else choose(edges, cost, 10)
+    plan = make(a.name, a.device, found, a.jobs, a.shots, a.seed if a.seed is not None else secrets.randbits(63))
     folder.mkdir(parents=True)
     (folder / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
     journal.write(folder, "plan", ["plan.json"], sha256_of_plan=plan["sha256"], device=plan["device"])
-    n, seconds = len(plan["pairs"]), CIRCUITS * a.shots * trio.SECONDS_PER_RUN
-    print(f"План {a.name}: {n} отдельных пар А–Б, {n * (n - 1) // 2} сочетаний Б1–Б2: " + ", ".join(f"QB{x + 1}–QB{y + 1}" for x, y in plan["pairs"]))
+    n, seconds = len(found), CIRCUITS * a.shots * trio.SECONDS_PER_RUN
+    print(f"План {a.name}: " + (f"{n} троек (А, Б1, Б2)" if a.triples else f"{n} отдельных пар А–Б, {n * (n - 1) // 2} сочетаний Б1–Б2") + ": " + ", ".join("–".join(f"QB{q + 1}" for q in p) for p in found))
+    if a.triples:
+        print("Положения рождения (А, Б1, Б2), в половине схем 0° и 90° меняются местами: " + "; ".join(", ".join(f"{90 * i}°" for i in o) for o in plan["own"]))
     print(f"Заданий {a.jobs}: {CIRCUITS} схем × {a.shots} запусков. Всего запусков {a.jobs * CIRCUITS * a.shots}. Одно задание: около {seconds:.0f} с, {seconds * trio.CREDITS_PER_SECOND:.1f} кр. SHA-256 плана: {plan['sha256']}")
 
 
@@ -404,7 +476,7 @@ def main() -> None:
     q = s.add_parser("plan")
     q.add_argument("name")
     q.add_argument("--device", default="garnet")
-    q.add_argument("--pairs", type=int, default=10)
+    q.add_argument("--triples", action="store_true", help="одна А связана с двумя Б")
     q.add_argument("--jobs", type=int, default=1)
     q.add_argument("--shots", type=int, default=240, help="запусков каждой схемы")
     q.add_argument("--seed", type=int)

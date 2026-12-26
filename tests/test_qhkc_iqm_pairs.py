@@ -9,16 +9,22 @@ import pytest
 from holo_quant.qhkc_ibm import journal, plan as planning
 from holo_quant.qhkc_iqm import pairs, trio
 
-FIVE = [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9]]
+FIVE, THREE = [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9]], [[1, 0, 2], [4, 3, 5], [7, 6, 8], [10, 9, 11]]
 
 
-def ideal(n, visible=0.93):
-    """P(A, B) [pair, link, birth, direction, angle, A, B]"""
+def ideal(own, visible=0.93):
+    """P(A, B ...) [group, link, birth, direction, angle, result]; an exchanged particle has every angle with the other sign"""
+    n, size = len(own), len(own[0])
     at = lambda x: np.array([[np.cos(np.radians(x / 2)), np.sin(np.radians(x / 2))], [-np.sin(np.radians(x / 2)), np.cos(np.radians(x / 2))]])      # noqa: E731
-    out = np.zeros((n, 2, 2, 2, 4, 2, 2))
+    out = np.zeros((n, 2, 2, 2, 4, 2 ** size))
     for link, b, d, a in np.ndindex(2, 2, 2, 4):
-        state = np.diag([1.0, 0.0]) if link == 0 else np.diag([0.75 ** 0.5, 0.5])
-        out[:, link, b, d, a] = visible * (at(pairs.ANGLES[a] - 90 * b) @ state @ at(90 * d - 90 * b).T) ** 2 + (1 - visible) / 4
+        state = np.zeros(2 ** size)
+        state[0], state[-1] = (0.75 ** 0.5, 0.5) if link else (1, 0)
+        for g, o in enumerate(own):
+            turn = at((1 - 2 * o[0]) * (pairs.ANGLES[a] - 90 * b))
+            for i in o[1:]:
+                turn = np.kron(turn, at((1 - 2 * i) * 90 * (d - b)))
+            out[g, link, b, d, a] = visible * (turn @ state) ** 2 + (1 - visible) / 2 ** size
     return out
 
 
@@ -51,9 +57,9 @@ def test_records_come_back():
     assert np.array_equal(pairs.signs(raw["b"], 5), want_b) and np.array_equal(pairs.signs(raw["a"], 5), want_a)
 
 
-def run(effect, size, seed=1, shots=120, draws=1000):
-    plan = pairs.make("t", "fake_garnet", FIVE, 1, shots, seed)
-    return plan, pairs.analyse(plan, [pairs.draw(plan, ideal(5), 0, np.random.default_rng(seed), effect, size)], [0], draws)
+def run(effect, size, seed=1, shots=120, draws=1000, groups=FIVE):
+    plan = pairs.make("t", "fake_garnet", groups, 1, shots, seed)
+    return plan, pairs.analyse(plan, [pairs.draw(plan, ideal(plan["own"]), 0, np.random.default_rng(seed), effect, size)], [0], draws)
 
 
 def test_nothing_and_the_table():
@@ -66,7 +72,7 @@ def test_nothing_and_the_table():
     assert "НЕ замечают" in text and "ОБРАЗЕЦ" in text and "QB2" in text
 
 
-@pytest.mark.parametrize("effect,size,verdict,what", [("stand", 0.15, "signal", "one"), ("crosstalk", 0.15, "crosstalk", None), ("line", 0.2, "signal", "two"), ("early", 0.3, "signal", "one"), ("ahead", 0.25, "signal", "+1"), ("clumps", 0.3, "signal", "clumps")])
+@pytest.mark.parametrize("effect,size,verdict,what", [("stand", 0.15, "signal", "one"), ("crosstalk", 0.15, "crosstalk", None), ("line", 0.08, "signal", "two"), ("early", 0.3, "signal", "one"), ("ahead", 0.25, "signal", "+1"), ("clumps", 0.3, "signal", "clumps")])
 def test_artificial_effects_are_named(effect, size, verdict, what):
     _, r = run(effect, size, shots=240)
     s = r["with a link"]["strongest"][0]
@@ -75,9 +81,52 @@ def test_artificial_effects_are_named(effect, size, verdict, what):
         assert s["moment"] == "early"
 
 
+def test_triples():
+    plan, r = run("none", 0, groups=THREE)
+    rows = {(i["link"], i["moment"], i["along"], i["A_away"]): i for i in r["table"]}
+    assert r["verdict"] == "nothing" and r["linked"] == [0, 1, 2, 3] and r["link"][0]["witness"] == pytest.approx(0.93 * 1.866 - 0.07 / 2, abs=0.08)
+    assert rows[1, "all", True, 0]["zero"][0] == pytest.approx(0.7325, abs=0.015) and rows[1, "all", True, 90]["equal"][0] == pytest.approx(0.965, abs=0.01) and rows[1, "all", False, 0]["equal"][0] == pytest.approx(0.5, abs=0.015)
+    assert "троек" in pairs.report(plan, r) and "Б QB3" in pairs.report(plan, r)
+    for i in r["arrows"]:
+        assert all(abs(i[k]["angle"] - i["born"]) < 4 * i[k]["se"] and 0.3 < i[k]["length"] < 0.65 for k in ("at birth", "A at home", "A away")), i
+    assert "длина" in pairs.report(plan, r)
+    for effect, size, verdict, what in (("stand", 0.12, "signal", "one"), ("line", 0.12, "signal", "two"), ("crosstalk", 0.12, "crosstalk", "")):
+        _, r = run(effect, size, shots=240, groups=THREE)
+        assert r["verdict"] == verdict and what in r["with a link"]["strongest"][0]["what"], r["with a link"]
+
+
+def test_every_particle_of_a_triple_has_its_own_birth():
+    seen = {tuple(o) for k in range(40) for o in pairs.make("t", "x", THREE, 1, 10, k)["own"]}
+    assert seen == set(product((0, 1), repeat=3)) - {(0, 0, 0), (1, 1, 1)} and pairs.make("t", "x", FIVE, 1, 10, 1)["own"] == [[0, 0]] * 5
+
+
+def test_a_return_to_the_own_position_is_found():
+    """B stands up in its own position of birth only when A is turned to its own"""
+    plan = pairs.make("t", "x", THREE, 1, 240, 3)
+    raw, rng, cells = pairs.draw(plan, ideal(plan["own"]), 0, np.random.default_rng(3)), np.random.default_rng(4), np.array(plan["cells"][0])
+    y = np.unpackbits(raw["b"], axis=-1)
+    use = (cells[:, 0] == 1) & (cells[:, 3] > 0) & (cells[:, 1] == cells[:, 2]) & (cells[:, 4] == cells[:, 1])
+    y[use] = np.where(rng.random(y[use].shape) < 0.15, 0, y[use])
+    r = pairs.analyse(plan, [{**raw, "b": np.packbits(y, axis=-1)}], [0], 1000)
+    assert r["verdict"] == "signal" and any("home" in i["what"] for i in r["with a link"]["strongest"])
+    assert np.mean([i["A at home"]["length"] - i["A away"]["length"] for i in r["arrows"]]) > 0.04
+
+
+def test_a_triple_counts_only_if_all_three_are_linked():
+    """Mixtures in which one particle is separate: never above 1, whichever particle it is"""
+    x = np.array([[0, 1], [1, 0]])
+    xxx, rng = np.kron(np.kron(x, x), x), np.random.default_rng(1)
+    worst = 0
+    for _ in range(4000):
+        pair, one = rng.normal(size=4), rng.normal(size=2)
+        state = np.kron(pair / np.linalg.norm(pair), one / np.linalg.norm(one)).reshape(2, 2, 2).transpose(rng.permutation(3)).ravel()
+        worst = max(worst, 2 * (state[0] ** 2 + state[7] ** 2) - 1 + abs(state @ xxx @ state))
+    assert 0.9 < worst <= 1 + 1e-9
+
+
 def test_no_link_no_answer():
     plan = pairs.make("t", "fake_garnet", FIVE, 1, 60, 1)
-    p = ideal(5)
+    p = ideal(plan["own"])
     p[:, 1] = p[:, 0]
     r = pairs.analyse(plan, [pairs.draw(plan, p, 0, np.random.default_rng(1))], [0], 50)
     assert r["verdict"] == "no linked pairs" and "невозможна" in pairs.report(plan, r)
@@ -87,10 +136,13 @@ def test_circuits_give_the_state():
     pytest.importorskip("iqm.qiskit_iqm")
     from qiskit.quantum_info import Statevector
 
-    want = ideal(1, 1.0)[0]
-    for link, b, d, w, a in product((0, 1), (0, 1), (0, 1), range(5), range(4)):
-        c = pairs.build([[0, 1]], (link, 90 * b, 90 * d, w, pairs.ANGLES[a]), 2, measure=False)
-        assert np.allclose(Statevector(c).probabilities([0, 1]).reshape(2, 2).T, want[link, b, d, a], atol=1e-9), (link, b, d, w, a)
+    for group, own in (([0, 1], [0, 0]), ([1, 0, 2], [0, 0, 0]), ([1, 0, 2], [0, 1, 0]), ([1, 0, 2], [1, 0, 1]), ([1, 0, 2], [1, 1, 0])):
+        want = ideal([own], 1.0)[0]
+        for link, b, d, w, a in product((0, 1), (0, 1), (0, 1), range(5), range(4)):
+            c = pairs.build([group], (link, 90 * b, 90 * d, w, pairs.ANGLES[a]), 3, measure=False, own=[own])
+            assert np.allclose(Statevector(c).probabilities(group[::-1]), want[link, b, d, a], atol=1e-9), (group, link, b, d, w, a)
+    for w in range(5):
+        c = pairs.build([[0, 1]], (1, 90, 0, w, 30), 2, measure=False)
         half = 2 if pairs.WHEN[w] in pairs.WAIT else 0
         assert c.count_ops()["r"] == 12 + half and sorted({round(float(i.operation.params[0]) / np.pi, 6) for i in c.data if i.operation.name == "r"}) == [0.25, 0.5] + [1.0] * (half > 0)
         waited = sum(i.operation.duration for i in c.data if i.operation.name == "delay" and c.find_bit(i.qubits[0]).index == 1)
