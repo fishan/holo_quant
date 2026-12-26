@@ -41,7 +41,8 @@ This is what standard quantum mechanics predicts. The project is not trying to p
 | **Own experiment 5: pairs with a common position of birth, only B1 and B2 are compared** | done, 26 Dec 2026 | 14 linked pairs, **the agreement does not change** |
 | Own experiment 6: one A linked with two B, B1 and B2 are compared | ready, needs 150 s | — |
 | Own experiment 7: [map of time](docs/qhkc_ibm/en/TIMEMAP.md), when, how long and how many times to turn A | ready, needs 280 s | — |
-| [Triples on IQM Garnet](docs/qhkc_iqm/en/README.md), a machine of another manufacturer | ready | — |
+| [Separate pairs on IQM Garnet](docs/qhkc_iqm/en/PAIRS.md), a machine of another manufacturer: angles and moments of the turn | ready | — |
+| [Triples on IQM Garnet](docs/qhkc_iqm/en/README.md) | ready | — |
 | "Picture in a dream" experiment with people | protocol and program ready | no data yet |
 
 ## Experiments on a real quantum computer
@@ -191,7 +192,7 @@ Common misunderstandings:
 | `src/holo_quant/qhkc_v3/` | v3 studies by stage; `axis_manifold.py` is the AxisManifold layer |
 | `src/holo_quant/qhkc_stream/` | simulated ether and the tuner |
 | `src/holo_quant/qhkc_ibm/` | open IBM data and our own experiments on IBM processors |
-| `src/holo_quant/qhkc_iqm/` | the experiment with triples on an IQM processor |
+| `src/holo_quant/qhkc_iqm/` | the experiments with separate pairs and triples on an IQM processor |
 | `src/holo_quant/dream_link/` | the "picture in a dream" program |
 | `configs/` | settings of the runs together with predictions written before the start |
 | `reports/` | results: numbers, reports, figures |

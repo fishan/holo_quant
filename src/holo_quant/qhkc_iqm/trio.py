@@ -280,6 +280,15 @@ def edges_of(machine) -> list:
     return sorted({tuple(sorted(p)) for p in machine.target["cz"]})
 
 
+def chip(device: str) -> tuple[list, dict]:
+    if device == "fake_garnet":
+        from iqm.qiskit_iqm import IQMFakeGarnet
+
+        return sorted({tuple(sorted(e)) for e in IQMFakeGarnet().coupling_map.get_edges()}), {q: 0.05 for q in range(20)}
+    m = backend(device)
+    return edges_of(m), errors_of(m)
+
+
 def calibration(machine, file: Path) -> dict:
     """State of the chip: quality metrics of the calibration in use"""
     try:
@@ -322,14 +331,7 @@ def cmd_device(a) -> None:
 def cmd_plan(a) -> None:
     if (ROOT / a.name).exists():
         raise SystemExit("Опыт с таким именем уже есть. Выберите другое имя.")
-    if a.device == "fake_garnet":
-        from iqm.qiskit_iqm import IQMFakeGarnet
-
-        m = IQMFakeGarnet()
-        edges, cost = sorted({tuple(sorted(e)) for e in m.coupling_map.get_edges()}), {q: 0.05 for q in range(20)}
-    else:
-        m = backend(a.device)
-        edges, cost = edges_of(m), errors_of(m)
+    edges, cost = chip(a.device)
     plan = make(a.name, a.device, choose(edges, cost, a.triples), a.jobs, a.shots, a.seed if a.seed is not None else secrets.randbits(63))
     folder = ROOT / a.name
     folder.mkdir(parents=True)
@@ -358,7 +360,7 @@ def cmd_close(a) -> None:
     print(f"Отправка закрыта: {len(sent)} заданий из {plan['jobs']}. Теперь можно считать итог.")
 
 
-def cmd_submit(a) -> None:
+def cmd_submit(a, prepare=circuits, count: int = 2 * SLOTS) -> None:
     folder, plan, sent = files(a.name)
     if plan["device"].startswith("fake_"):
         raise SystemExit("Это план для симулятора, отправлять его некуда.")
@@ -369,11 +371,11 @@ def cmd_submit(a) -> None:
         raise SystemExit("Уже отправлено.")
     journal.committed()
     key, m = left[0], backend(plan["device"])
-    if input(f"Отправить на IQM {plan['device']} одно задание: {2 * SLOTS} схем × {plan['shots']} запусков? Напишите «да»: ").strip().lower() != "да":
+    if input(f"Отправить на IQM {plan['device']} одно задание: {count} схем × {plan['shots']} запусков? Напишите «да»: ").strip().lower() != "да":
         raise SystemExit("Ничего не отправлено.")
     from qiskit import qpy
 
-    batch, names = circuits(plan, int(key), m.num_qubits), [f"circuits_{key}.qpy.gz"]
+    batch, names = prepare(plan, int(key), m.num_qubits), [f"circuits_{key}.qpy.gz"]
     with gzip.open(folder / names[0], "wb") as f:
         qpy.dump(batch, f)
     state = calibration(m, folder / f"calibration_{key}.json.gz")
@@ -387,7 +389,7 @@ def cmd_submit(a) -> None:
     print(f"задание {key}: отправлено")
 
 
-def cmd_fetch(a) -> None:
+def cmd_fetch(a, keep=pack, count: int = 2 * SLOTS) -> None:
     folder, plan, sent = files(a.name)
     waiting = {k: r for k, r in sent.items() if "done" not in r and "failed" not in r}
     m = backend(plan["device"]) if waiting else None
@@ -400,7 +402,7 @@ def cmd_fetch(a) -> None:
             journal.write(folder, "failed", job=k, state=state)
         elif state == "DONE":
             answer = job.result()
-            raw = pack(plan, int(k), [answer.get_memory(i) for i in range(2 * SLOTS)])
+            raw = keep(plan, int(k), [answer.get_memory(i) for i in range(count)])
             np.savez_compressed(folder / f"raw_{k}.npz", **raw)
             r["done"] = True
             marks = {}
@@ -417,17 +419,17 @@ def records(folder: Path, plan: dict, jobs: list[int]) -> list[dict]:
     return [dict(np.load(folder / f"raw_{j}.npz")) for j in jobs]
 
 
-def cmd_analyse(a) -> None:
+def cmd_analyse(a, compute=analyse, write=report) -> None:
     folder, plan, sent = files(a.name)
     state = [sent.get(str(j), {}) for j in range(plan["jobs"]) if str(j) in sent or not closed(folder)]
     if not all("done" in r or "failed" in r for r in state) or not any("done" in r for r in state):
         raise SystemExit("Итог считается один раз, когда готовы все задания.")
     jobs = [j for j in range(plan["jobs"]) if "done" in sent.get(str(j), {})]
-    r = analyse(plan, records(folder, plan, jobs), jobs)
+    r = compute(plan, records(folder, plan, jobs), jobs)
     (folder / "result.json").write_text(json.dumps(r, indent=1), encoding="utf-8")
-    (folder / "result.txt").write_text(report(plan, r), encoding="utf-8")
+    (folder / "result.txt").write_text(write(plan, r), encoding="utf-8")
     journal.write(folder, "result", ["result.json", "result.txt"], jobs=jobs)
-    print(report(plan, r))
+    print(write(plan, r))
 
 
 def cmd_again(a) -> None:
