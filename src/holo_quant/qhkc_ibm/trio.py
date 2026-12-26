@@ -152,7 +152,6 @@ def linked(plan: dict, data: list[dict], jobs: list[int]) -> list[dict]:
 def test(plan: dict, data: list[dict], jobs: list[int], triples: list[int], link: int, draws: int = 5000, seed: int = 0) -> dict:
     """Effect of the turn of A on the share of B1 = B2 along 90 degrees"""
     rng, out = np.random.default_rng(seed), {}
-    size = CELLS[(link, 1, 0)] * 2
     effects = {q: np.zeros((draws + 1, len(triples))) for q in QUESTIONS}
     for d, j in zip(data, jobs):
         cells = np.array(plan["cells"][j])
@@ -163,7 +162,7 @@ def test(plan: dict, data: list[dict], jobs: list[int], triples: list[int], link
             for q in QUESTIONS:
                 n = pairs_only(d[q])[m, g]
                 y = n @ EQUAL / n.sum(1)
-                effects[q][:, i] += sign @ (y - y.mean()) / size / len(jobs)
+                effects[q][:, i] += sign @ (y - y.mean()) / len(m) / len(jobs)
     for q, e in effects.items():
         z = np.stack([(e ** 2).sum(1), e.mean(1)], 1)
         sd = z.std(0)
@@ -194,7 +193,7 @@ def analyse(plan: dict, data: list[dict], jobs: list[int], draws: int = 5000) ->
         raise ValueError("the plan was changed after it had been made")
     w = linked(plan, data, jobs)
     good = [g for g, x in enumerate(w) if x["witness"] - 3 * x["se"] > 1.5]
-    out = {"link": w, "linked": good, "runs_per_triple": len(jobs) * SLOTS * plan["rounds"] * REPEATS}
+    out = {"link": w, "linked": good, "runs_per_triple": int(sum(d[q][:, 0].sum() for d in data for q in QUESTIONS))}
     if len(good) < 2:
         return {**out, "verdict": "no linked triples"}
     out["with a link"], out["without a link"], out["table"] = test(plan, data, jobs, good, 1, draws), test(plan, data, jobs, good, 0, draws, 1), table(plan, data, jobs, good)
@@ -247,15 +246,16 @@ def exact(plan: dict, device=None) -> np.ndarray:
     return np.stack([np.einsum("...xyz,xu,yv,zw->...uvw", v, *(errors.get(q, np.eye(2)) for q in (path[2], path[0], path[4]))) for v, path in zip(p, plan["paths"])])
 
 
-def draw(plan: dict, prob: np.ndarray, job: int, rng, effect: str = "none", size: float = 0.0) -> dict:
-    """``effect``: B1 = B2 becomes more frequent by ``size`` when A is turned to 90 degrees: 'turn' with a link, 'read' with a link and only if A is read, 'crosstalk' with or without a link."""
-    cells, n = np.array(plan["cells"][job]), int(reading().sum()) * plan["rounds"]
+def draw(plan: dict, prob: np.ndarray, job: int, rng, effect: str = "none", size: float = 0.0, n: int | None = None) -> dict:
+    """``n``: repetitions of a slot for each question. ``effect``: B1 = B2 becomes more frequent by ``size`` when A is turned to 90 degrees: 'turn' with a link, 'read' with a link and only if A is read, 'crosstalk' with or without a link."""
+    cells, n = np.array(plan["cells"][job]), n or int(reading().sum()) * plan["rounds"]
     e, d, t = np.moveaxis(cells, -1, 0)
     p = prob[np.arange(cells.shape[1]), e, d, t].reshape(*cells.shape[:2], 8)
     equal, out = np.tile(EQUAL > 0, 2), {}
     for q in QUESTIONS:
         on = {"none": 0 * t, "turn": e * t, "read": e * t * (q == "read"), "crosstalk": t}[effect]
-        share, more = p[..., equal].sum(-1, keepdims=True), size * on[..., None]
+        share = p[..., equal].sum(-1, keepdims=True)
+        more = np.minimum(size * on[..., None], 1 - share)
         x = p * np.where(equal, 1 + more / np.maximum(share, 1e-12), 1 - more / np.maximum(1 - share, 1e-12))
         x = rng.multinomial(n, x / x.sum(-1, keepdims=True))
         out[q] = x if q == "read" else pairs_only(x)

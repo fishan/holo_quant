@@ -62,14 +62,14 @@ def git(*command: str) -> str:
 def code() -> dict:
     """Commit of the program, and files of the experiment that differ from it"""
     try:
-        return {"commit": git("rev-parse", "HEAD"), "changed": [x[3:].strip() for x in git("status", "--porcelain", "--", ".").splitlines()]}
+        return {"commit": git("rev-parse", "HEAD"), "changed": [x[3:].strip() for x in git("status", "--porcelain", "--", ".", "../qhkc_iqm").splitlines()]}
     except (OSError, subprocess.CalledProcessError):
         return {"commit": None, "changed": []}
 
 
 def versions() -> dict:
     out = {"python": sys.version.split()[0]}
-    for name in ("numpy", "qiskit", "qiskit-ibm-runtime", "qiskit-aer"):
+    for name in ("numpy", "qiskit", "qiskit-ibm-runtime", "qiskit-aer", "iqm-client"):
         try:
             out[name] = metadata.version(name)
         except metadata.PackageNotFoundError:
