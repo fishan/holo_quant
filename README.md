@@ -1,236 +1,261 @@
-# holo_quant — квантово-голографическая связь
+# holo_quant
 
-Исследовательский проект с одним главным вопросом:
+**English** · [Русский](README.ru.md)
 
-> Может ли действие Алисы стать наблюдаемым для Боба исключительно через запутанную квантовую систему, без классического канала и без
-> дополнительного физического взаимодействия?
+A research project built around one question:
 
-**Ответ на сегодня: нет.** Ни в одной модели, где есть только запутанность, действие Алисы в данных Боба не проявилось. Для стандартной квантовой механики это
-ещё и доказано математически. Там, где сигнал появляется, его создаёт физическая связь или канал, явно заложенный в модель.
+> Can Alice's action become visible to Bob through an entangled quantum system alone, with no classical channel and no additional physical interaction?
 
-Отдельно начат опыт другого рода, с людьми: [«картинка во сне»](#опыт-картинка-во-сне). Данных в нём ещё нет.
+**The answer so far: no.** We looked for such a signal in simulations, in published laboratory data and in our own experiments on a real IBM quantum processor.
+Wherever a signal appeared, it came from ordinary physical coupling, from a readout error, or from a channel written into the model by hand.
 
-## Содержание
+This is what standard quantum mechanics predicts. The project is not trying to prove a belief. It is meant to either find such a channel or show, with numbers, how weak it would have to be.
 
-- [Что сделано и что получилось](#что-сделано-и-что-получилось)
-- [Как читать результаты](#как-читать-результаты)
-- [Как устроен проект](#как-устроен-проект)
-- [Установка и тесты](#установка-и-тесты)
-- [Запуск: этапы 1–4](#запуск-этапы-14)
-- [Запуск: QHKC-sim v3](#запуск-qhkc-sim-v3)
-- [Опыт «картинка во сне»](#опыт-картинка-во-сне)
-- [Воспроизводимость и правила](#воспроизводимость-и-правила)
-- [Ограничения](#ограничения)
+## Contents
 
-## Что сделано и что получилось
+- [Where things stand](#where-things-stand)
+- [Experiments on a real quantum computer](#experiments-on-a-real-quantum-computer)
+- [Simulations and published data](#simulations-and-published-data)
+- [Goals](#goals)
+- [Where to dig next](#where-to-dig-next)
+- [How to read the results](#how-to-read-the-results)
+- [Project layout](#project-layout)
+- [Installation and usage](#installation-and-usage)
+- [Research rules](#research-rules)
+- [Limitations](#limitations)
 
-### Этапы 1–4: предрегистрированный опыт на симуляторе
+## Where things stand
 
-Моделируются запутанные пары, действия Алисы, измерения Боба и шум. Данные Боба кодируются в векторы длиной 16384 и разбираются двумя независимыми
-голографическими кубами HoloCube (HRR + FFT + фаза) и классическими методами. Куб получает только то, что реально доступно Бобу.
-
-| Этап | Содержание | Статус |
+| Work | Status | Result |
 |---|---|---|
-| 1 | квантовое ядро, классические LHV-модели, проверка, данные A–D | готов |
-| 2 | кодирование окон наблюдений Боба в 16384 (8 блоков) | готов |
-| 3 | HoloEngine (fhrr / hrr / vectron), HoloCube, CubePair с контролями | готов |
-| 4 | предрегистрация, декодирование E0–E4, базовые методы, перестановочные тесты, TOST, чувствительность | готов, заморожен |
+| Stages 1–4: preregistered experiment on a simulator | done, frozen | no signal; the method does detect an artificial leak of 0.5 % |
+| QHKC-sim v2 and its audit | done | no signal; a misleading claim was found and corrected |
+| QHKC-sim v3: independent check of the physics | stages A–E done, F not started | no signal; 4 of 9 predictions about published experiments failed |
+| Tuner: a receiver for an unknown signature | done on a simulator | finds a tone 36 times weaker than the noise |
+| Re-analysis of open IBM data | done | signals explained by crosstalk and readout errors |
+| **Own experiment 1 on `ibm_kingston`** | done, 25 Dec 2026 | 10 entangled pairs, **no signal** |
+| **Own experiment 2: Alice acts at 7.83 Hz** | done, 26 Dec 2026 | 14 entangled pairs, **no response** |
+| Own experiment 3: the other Schumann frequencies | ready, planned for 23 Jan 2027 | — |
+| "Picture in a dream" experiment with people | protocol and program ready | no data yet |
 
-Итог запуска `E_decoding_s20261125_30e20845`:
+## Experiments on a real quantum computer
 
-- **сигнала нет:** для всех 11 сравнений качество различения (AUC) эквивалентно случайному, |AUC − 0,5| < 0,05;
-- **метод чувствителен:** искусственную утечку 0,5 % на пару тот же конвейер находит;
-- **кубы не лучше классики:** они достигают классического оптимума (эффективность 0,97), но не превосходят его.
+Both experiments ran on `ibm_kingston`, a 156-qubit superconducting processor, and used 9.9 minutes of processor time on IBM's free plan.
 
-[Отчёт этапа 4](reports/E_decoding_s20261125_30e20845/decoding_report.md) · [архитектура](docs/ARCHITECTURE.md)
+The idea is the same each time. Two qubits four steps apart on the chip are entangled. The first one is transformed and **not measured**. The second one is listened to.
+The first qubit is left unmeasured on purpose: in published data, a readout error that depends on its outcome imitated a signal.
 
-### QHKC-sim v2 и аудит
+Controls running in the same jobs:
 
-Расширенный симулятор: открытые системы, память окружения, многовременные измерения, альтернативные теории. Аудит нашёл ошибку подачи: модель
-Тонера–Бэкона, где Алиса **посылает Бобу обычный бит**, была представлена как источник сигнала через запутанность. Это исправлено, итог отрицательный.
+- the same pulses without entanglement, which reveals ordinary crosstalk inside the chip;
+- both qubits measured, which proves through the Bell inequality that the pair really is entangled.
 
-[Действующий отчёт после аудита](reports/QHKC_sim_audit/FINAL_REPORT.md) (заменяет прежний `docs/qhkc_sim/FINAL_REPORT.md`) · [разбор ошибок](docs/qhkc_sim/AUDIT.md)
+| | Experiment 1 | Experiment 2 |
+|---|---|---|
+| What is done to the first qubit | one of two transformations in random order | the same two transformations alternate at 7.83 Hz |
+| Entangled pairs | 10 of 10, S from 2.03 to 2.58 | 14 of 14, S from 2.32 to 2.56 |
+| Data per pair | 2.15 million main runs of 4.3 million | 3.8 million main measurements |
+| **Does the second qubit respond?** | **no**, p = 0.24 | **no**, p = 1 |
+| Upper limit (95 %) | shift below 0.10 % | difference between half-cycles below 0.08 % |
+| Schumann resonance frequencies | a rhythm at 7.83, 14.3, 20.8, 27.3 and 33.8 Hz was searched for in the second qubit: none, p = 0.35 | — |
 
-### QHKC-sim v3: независимая проверка физики
+S above 2 means the pair is entangled. A signal would have been declared at p < 0.01, a rule fixed before the runs.
 
-| Этап | Что проверено | Предсказаний выполнено | Документ |
+![Response of the second qubit along the cycle](reports/QHKC_ibm/ritm1/result_en.png)
+
+**What this means.** The connection between the particles is real, but it shows only when the records of both sides are brought together. The record of the second particle alone carries no trace of
+what was done to the first.
+
+Details: [experiment 1](docs/qhkc_ibm/EXPERIMENT.md) · [experiment 2](docs/qhkc_ibm/RHYTHM.md) · [experiment 3, prepared](docs/qhkc_ibm/SERIES.md) · [raw numbers](reports/QHKC_ibm) (the documents are in Russian)
+
+### What the open IBM data showed
+
+Before our own runs we re-analysed published measurements from IBM processors, up to 30 million runs per setting. [Full analysis](docs/qhkc_ibm/README.md)
+
+- **There is a signal, but it does not need entanglement.** It is just as strong without it. It is strong when the qubit frequencies match and fades with distance on the chip.
+- **A weak signal that appears only with entanglement** is fully described by a readout error that depends on the neighbour's outcome.
+- **On `ibm_kingston`** there was entanglement and no signal, which our own experiments confirmed.
+
+## Simulations and published data
+
+### Stages 1–4: a preregistered experiment
+
+Entangled pairs, Alice's actions, Bob's measurements and noise are simulated. Bob's data are encoded into vectors of length 16384 and analysed by two independent holographic cubes, HoloCube
+(HRR + FFT + phase), and by classical methods. The cube receives only what Bob could really have. Run `E_decoding_s20261125_30e20845`:
+
+- **No signal:** in all 11 comparisons the discrimination quality is equivalent to chance, |AUC − 0.5| < 0.05.
+- **The method is sensitive:** the same pipeline finds an artificial leak of 0.5 % per pair.
+- **The cubes do not beat classical methods:** they come close to the classical optimum (efficiency 0.97) and do not exceed it.
+
+[Stage 4 report](reports/E_decoding_s20261125_30e20845/decoding_report.md) · [architecture](docs/ARCHITECTURE.md)
+
+### QHKC-sim v2 and its audit
+
+An extended simulator: open systems, environment with memory, measurements at many times, alternative theories. The audit found a mistake in how results were presented: the Toner–Bacon model,
+in which Alice **sends Bob an ordinary bit**, had been described as a source of signalling through entanglement. This was corrected, and the result is negative.
+
+[Current report after the audit](reports/QHKC_sim_audit/FINAL_REPORT.md) · [analysis of the mistakes](docs/qhkc_sim/AUDIT.md)
+
+### QHKC-sim v3: an independent check of the physics
+
+| Stage | What was checked | Predictions fulfilled | Document |
 |---|---|---|---|
-| A | план | — | [план](docs/qhkc_sim_v3/PHYSICS_VALIDATION_PLAN.md) |
-| B | три независимых движка (QuTiP, собственный, квантовые скачки), 74 сценария | 7 из 7 | [независимая реализация](docs/qhkc_sim_v3/INDEPENDENT_IMPLEMENTATION.md) |
-| C | состояния, каналы, измерения, сходимость | 16 из 17 | [численная проверка](docs/qhkc_sim_v3/NUMERICAL_VALIDATION.md) |
-| C | открытые системы | 8 из 8 | [открытые системы](docs/qhkc_sim_v3/OPEN_SYSTEMS_REPORT.md) |
-| C | серии измерений Боба во времени | 7 из 7 | [многовременная динамика](docs/qhkc_sim_v3/MULTI_TIME_DYNAMICS.md) |
-| C | сравнение с опубликованными экспериментами | **5 из 9** | [эксперименты](docs/qhkc_sim_v3/EXPERIMENTAL_VALIDATION.md) |
-| D | модель де Бройля–Бома, обзор альтернативных теорий | 8 из 8 | [аудит моделей](docs/qhkc_sim_v3/PHYSICS_MODEL_AUDIT.md) |
-| E | нейронный слой AxisManifold против стандартных методов | 8 из 8 | [анализ Vectron](docs/qhkc_sim_v3/VECTRON_ANALYSIS.md) |
-| F | итоговый отчёт | не начат | — |
+| A | plan | — | [plan](docs/qhkc_sim_v3/PHYSICS_VALIDATION_PLAN.md) |
+| B | three independent engines, 74 scenarios | 7 of 7 | [independent implementation](docs/qhkc_sim_v3/INDEPENDENT_IMPLEMENTATION.md) |
+| C | states, channels, measurements, convergence | 16 of 17 | [numerical validation](docs/qhkc_sim_v3/NUMERICAL_VALIDATION.md) |
+| C | open systems | 8 of 8 | [open systems](docs/qhkc_sim_v3/OPEN_SYSTEMS_REPORT.md) |
+| C | series of Bob's measurements over time | 7 of 7 | [multi-time dynamics](docs/qhkc_sim_v3/MULTI_TIME_DYNAMICS.md) |
+| C | comparison with published experiments | **5 of 9** | [experiments](docs/qhkc_sim_v3/EXPERIMENTAL_VALIDATION.md) |
+| D | de Broglie–Bohm model, review of alternative theories | 8 of 8 | [audit of models](docs/qhkc_sim_v3/PHYSICS_MODEL_AUDIT.md) |
+| E | AxisManifold neural layer against standard methods | 8 of 8 | [Vectron analysis](docs/qhkc_sim_v3/VECTRON_ANALYSIS.md) |
+| F | final report | not started | — |
 
-Главное из v3:
+- **The Delft Bell experiment** agrees with our calculation without fitting. The result on one side shows no dependence on the setting of the other (limit about 2–4 %).
+- **Numerical errors can fake a signal:** solvers with coarse accuracy create a "transmission" from Alice to Bob that does not exist in the physics.
+- **De Broglie–Bohm:** in equilibrium it matches quantum mechanics and gives no signal. Out of equilibrium a signal appears, but this is a known property of the theory, not a finding.
+- **AxisManifold** finds weak correlations invisible to linear methods, but it did not beat the best standard method on any task.
 
-- **Эксперимент Белла в Делфте** согласуется с расчётом без подгонки. Зависимости результата от настройки на дальней стороне не видно (граница около 2–4 %).
-- **Ложный сигнал бывает от численной ошибки:** решатели с грубой точностью создают «передачу» от Алисы к Бобу, которой в физике нет.
-- **Де Бройль–Бом:** в равновесии результаты совпадают с квантовой механикой, и сигнала нет. Вне равновесия сигнал появляется, но это известное свойство самой теории,
-  а не находка.
-- **AxisManifold** находит слабые корреляции, невидимые линейным методам, но лучший стандартный метод не превзошёл ни на одной задаче. Полная архитектура Vectron с
-  резонансом и динамическим состоянием не проверялась.
+[Tables and numbers](reports/QHKC_sim_v3/README.md)
 
-Таблицы и числа v3: [reports/QHKC_sim_v3](reports/QHKC_sim_v3/README.md).
+### Tuner: a receiver for a stream with an unknown signature
 
-### Тюнер: приёмник для потока с неизвестной подписью
+If some carrier exists, the receiver first has to find its "frequency". The tuner searches for a signature in the open half of a record and tests itself on the sealed half.
 
-Если какой-то носитель существует, приёмник должен сначала найти его «частоту». Тюнер ищет подпись на открытой половине записи и проверяет себя на запечатанной.
+- **It finds** a steady tone 36 times weaker than the noise in 80 % of sessions.
+- **It stays silent** when there is no stream, including on records of an entangled pair with no physical coupling.
 
-- **Находит** ровный тон в 36 раз слабее шума (в 80 % сеансов); без настройки даже тон в 7 раз слабее шума находится только в 60 %.
-- **Настройка острая:** при небольшой ошибке частоты поток исчезает.
-- **Молчит**, когда потока нет, в том числе на записях запутанной пары без физической связи.
+We put the stream into the simulator ourselves, so this is a test of the receiver, not a discovery. [Description and results](docs/qhkc_stream/README.md)
 
-Поток в симулятор заложен нами, поэтому это проверка приёмника, а не открытие. [Описание и результаты](docs/qhkc_stream/README.md)
+## Goals
 
-### Настоящие квантовые процессоры: открытые данные и свой опыт
+1. **Find the channel or bound it.** Every experiment ends with a finding that must be repeated elsewhere, or with a number: a signal, if any, is weaker than this.
+2. **Build a receiver that can tune itself** to an unknown transmitter and does not mistake noise, crosstalk or its own errors for a signal.
+3. **Test where the known theory could actually fail**, instead of repeating what it forbids most firmly.
+4. **Keep everything reproducible**, including failed predictions and our own mistakes.
 
-Два кубита связаны, один меняют, другой слушают. Пересчитаны опубликованные измерения на процессорах IBM, до 30 млн запусков на настройку.
+## Where to dig next
 
-- **Сигнал есть, но запутанность для него не нужна:** без неё он такой же силы. Он силён, когда частоты кубитов совпадают, и слабеет с расстоянием по чипу.
-- **Слабый сигнал, который появляется только с запутанностью,** целиком описывает ошибка чтения, зависящая от исхода соседа.
-- **На новейшем из проверенных процессоров** (ibm_kingston) запутанность есть, а сигнала нет.
+These are ideas, not results. The most promising come first.
 
-[Разбор, ограничения и схема своего опыта](docs/qhkc_ibm/README.md)
+1. **Give Bob time.** In both experiments the second qubit was read immediately. If quantum mechanics is slightly nonlinear, a signal through entanglement becomes possible in some versions of
+   the theory, but only if Bob's particle **evolves after Alice's action** (Gisin's "EPR telephone",
+   [discussion](https://arxiv.org/abs/quant-ph/0012041)). Laboratory searches for such nonlinearity [have found none](https://arxiv.org/abs/2204.11875). The test on our side: a pause of up to
+   tens of microseconds, then a readout. A few minutes of processor time.
+2. **All frequencies at once, in data we already have.** In experiment 1 the transformations came in a random order, which contains many rhythms at the same time, from 56 Hz to 4.5 kHz. The
+   records can be searched for a response at any of them and with any delay up to 18 ms. No processor time needed. This is an exploratory search: anything it finds must be confirmed by a new run.
+3. **Measured or not measured.** So far the first qubit has received one of two similar transformations. A stronger contrast is to measure it in one half of the runs and leave it alone in the other,
+   or to erase and keep the "which path" information. [Quantum erasers have already run on IBM processors](https://arxiv.org/abs/2409.08053). Theory expects interference only after sorting by the partner's result; we would look for it without sorting.
+4. **One transmitter, many receivers.** Entangle not two qubits but a group and listen to all the others at once. The sum of many weak responses is easier to notice.
+5. **Another machine and other distances.** Repeat on `ibm_fez`. A property of one chip would not repeat there.
+6. **More data.** IBM offers active free users 180 more minutes, 18 times the monthly allowance. That would lower the limits about fourfold.
 
-#### Свой опыт на процессоре IBM
+There is also a direction where entanglement is known to work: teleportation, superdense coding and quantum keys. All of them need an ordinary channel or the transfer of a particle.
+They do not answer the main question, but they are a working use of the same tools.
 
-25.12.2026 на `ibm_kingston` связали 10 пар частиц. Первую преобразовывали и не измеряли, вторую слушали, 4,3 млн запусков на пару.
+## How to read the results
 
-- **Запутанность есть** у всех 10 пар.
-- **Вторая частица не слышит**, что делают с первой: сдвиг не больше 0,10 %.
-- **На частотах резонанса Шумана** (7,83–33,8 Гц) тоже тишина.
+Every scenario belongs to one of three categories:
 
-[Итог, правила вывода и пошаговая инструкция](docs/qhkc_ibm/EXPERIMENT.md)
-
-**Второй опыт: ритм 7,83 Гц.** Первую частицу преобразовывали в ритме, вторую слушали на той же частоте. Все 14 пар запутаны, **отклика нет**: разница не больше 0,08 %.
-
-[Итог и правила второго опыта](docs/qhkc_ibm/RHYTHM.md)
-
-Подготовлен [третий опыт](docs/qhkc_ibm/SERIES.md): остальные частоты Шумана и одна посторонняя. На процессоре он ещё не запускался.
-
-## Как читать результаты
-
-Каждый сценарий отнесён к одной из трёх категорий:
-
-| Категория | Что есть между A и B | Что значит сигнал у Боба |
+| Category | What connects A and B | What a signal at Bob's side means |
 |---|---|---|
-| **1** | только запутанность | был бы открытием; **не обнаружен** |
-| **2** | физическое взаимодействие | обычная физика, контроль |
-| **3** | канал или нелокальный закон, заданный моделью | контроль: модель показывает то, что в неё вложили |
+| **1** | entanglement only | would be a discovery; **not found** |
+| **2** | physical interaction | ordinary physics, a control |
+| **3** | a channel or nonlocal law set by the model | a control: the model shows what was put into it |
 
-Частые недоразумения:
+Common misunderstandings:
 
-- **Нарушение неравенства Белла — не передача сигнала.** Корреляции видны, только когда записи обеих сторон сведены вместе.
-- **Общее состояние меняется, а состояние Боба — нет.** Чтобы увидеть перемену, Бобу нужен результат Алисы.
-- **Симулятор не может открыть неизвестную физику.** В нём есть только те законы, которые в него записали.
+- **Violating the Bell inequality is not signalling.** The correlations are visible only when the records of both sides are brought together.
+- **The joint state changes, Bob's state does not.** To see the change, Bob needs Alice's result.
+- **A simulator cannot discover unknown physics.** It contains only the laws written into it. That is why the real processor matters.
 
-## Как устроен проект
+## Project layout
 
-| Папка | Что внутри |
+| Folder | Contents |
 |---|---|
-| `src/holo_quant/` | ядро этапов 1–4: симулятор, кодирование, голографические кубы, декодирование, команда `holo-quant` |
-| `src/holo_quant/qhkc_sim/` | физический симулятор v2–v3: состояния, каналы, измерения, окружение, модели теорий, экспорт |
-| `src/holo_quant/qhkc_ref/` | независимые движки для перекрёстной проверки |
-| `src/holo_quant/qhkc_v3/` | исследования v3 по этапам; `axis_manifold.py` — слой AxisManifold |
-| `src/holo_quant/qhkc_stream/` | симулятор эфира и тюнер |
-| `src/holo_quant/qhkc_ibm/` | разбор открытых измерений на процессорах IBM и программа своего опыта |
-| `src/holo_quant/dream_link/` | программа опыта «картинка во сне» |
-| `configs/` | настройки прогонов вместе с предсказаниями, записанными до запуска |
-| `reports/` | результаты: `results.json`, `report.md`, рисунки |
-| `docs/` | архитектура, планы, протоколы, выводы |
-| `datasets/` | данные прогонов (в git не входят) и [внешние опубликованные данные](datasets/external_qhkc/README.md) |
-| `tests/` | тесты |
+| `src/holo_quant/` | core of stages 1–4: simulator, encoding, holographic cubes, decoding, the `holo-quant` command |
+| `src/holo_quant/qhkc_sim/` | physics simulator v2–v3 |
+| `src/holo_quant/qhkc_ref/` | independent engines for cross-checks |
+| `src/holo_quant/qhkc_v3/` | v3 studies by stage; `axis_manifold.py` is the AxisManifold layer |
+| `src/holo_quant/qhkc_stream/` | simulated ether and the tuner |
+| `src/holo_quant/qhkc_ibm/` | open IBM data and our own experiments on IBM processors |
+| `src/holo_quant/dream_link/` | the "picture in a dream" program |
+| `configs/` | settings of the runs together with predictions written before the start |
+| `reports/` | results: numbers, reports, figures |
+| `docs/` | architecture, plans, protocols, conclusions (in Russian) |
+| `datasets/` | run data (not in git) and [external published data](datasets/external_qhkc/README.md) |
+| `tests/` | tests |
 
-Физика отделена от анализа: генератор данных ничего не знает о методах анализа, а методы не получают скрытых меток. Это проверяют тесты.
+Physics is separated from analysis: the data generator knows nothing about the analysis methods, and the methods never receive hidden labels. Tests check this.
 
-## Установка и тесты
+## Installation and usage
 
-Нужен Python 3.11 или новее.
+Python 3.11 or newer.
 
 ```bash
 git clone https://github.com/fishan/holo_quant.git
 cd holo_quant
 pip install -e ".[dev,analysis]"
-pip install qutip torch scikit-learn     # для QHKC-sim v3 и его тестов
-python -m pytest                         # полный набор, несколько минут
+pip install qutip torch scikit-learn     # for QHKC-sim v3 and its tests
+python -m pytest                         # full set, several minutes
 ```
 
-Без установки пакета укажите путь к исходникам: `PYTHONPATH=src` перед командой в bash или `$env:PYTHONPATH = "src"` в PowerShell.
+Without installing the package, set the path to the sources: `PYTHONPATH=src` before the command in bash or `$env:PYTHONPATH = "src"` in PowerShell.
 
-## Запуск: этапы 1–4
+### Stages 1–4
 
 ```bash
-python -m holo_quant run all                                   # A, B, C, D с seed 42 → datasets/
-python -m holo_quant run A --pairs 100000 --design blocks --block-size 250
-python -m holo_quant run B --engine causal --seed 7
-python -m holo_quant run A B --design blocks --encode          # и векторы 16384 → datasets/encoded/
-python -m holo_quant encode datasets/raw/<run_id> --series all --preset hrr
-python -m holo_quant prereg status                             # цела ли предрегистрация
-python -m holo_quant decode                                    # подтверждающий запуск E0–E4, около 25 минут
-python -m holo_quant decode --quick 40 40 --families E2_positive_controls   # разведочный, другие сиды
-python -m holo_quant report datasets/results/<E_decoding_run_id>            # пересобрать отчёт
-python scripts/dev_cube_check.py                               # быстрая проверка кубов, около 1,5 минуты
+python -m holo_quant run all                                   # A, B, C, D with seed 42 -> datasets/
+python -m holo_quant run A B --design blocks --encode          # plus 16384 vectors -> datasets/encoded/
+python -m holo_quant prereg status                             # is the preregistration intact
+python -m holo_quant decode                                    # confirmatory run E0-E4, about 25 minutes
+python -m holo_quant decode --quick 40 40 --families E2_positive_controls   # exploratory, other seeds
 ```
 
-Куда попадает результат:
-
-- `datasets/raw/<run_id>/` — наблюдения Боба, скрытые метки и диагностика в разных файлах, `manifest.json` с хешами;
-- `datasets/encoded/<run_id>/` — векторы, построенные только из наблюдений Боба;
-- `datasets/results/<run_id>/` — отчёты; итог этапа 4 подводится по правилам [предрегистрации](preregistration.yaml).
-
-## Запуск: QHKC-sim v3
-
-Каждое исследование — модуль с файлом настроек:
+### QHKC-sim v3
 
 ```bash
 python -m holo_quant.qhkc_v3.stage_e --config configs/qhkc_sim_v3_stage_e.json --out reports/my_stage_e
 ```
 
-Существующий отчёт программа не перезапишет. Этап E занимает около 10 минут на 4 ядрах, этап D — около 25. Этап E сохраняет данные в папку
-`export_dir` из настроек; для повторного запуска укажите в копии файла настроек новую папку.
+An existing report is never overwritten. Stage E takes about 10 minutes on 4 cores, stage D about 25. Stage E stores its data in the `export_dir` of the settings file; for a repeat, name a new
+folder there.
 
-## Опыт «картинка во сне»
+### Experiments on IBM processors
 
-Проверяемый вопрос: угадывает ли спящий человек картинку, на которую вечером смотрел другой человек, чаще, чем случайно (25 %)?
-
-В литературе есть и обнадёживающие опыты, и неудачные повторы, поэтому протокол рассчитан так, чтобы исключить обычные причины совпадений. О механизме, в том числе
-квантовом, опыт ничего не говорит.
-
-1. Программа случайно выбирает картинки на все ночи вперёд и запечатывает выбор хэшем SHA-256.
-2. Вечером отправитель смотрит картинку. В случайные контрольные ночи картинки нет.
-3. Утром получатель записывает сон и запечатывает запись. Только потом он видит четыре картинки и расставляет их по сходству.
-4. Ответы раскрываются после последней ночи, и подсчёт делается один раз по заранее заданному критерию.
+They need a separate environment with Qiskit. The simulator part works without an account:
 
 ```bash
-python -m holo_quant.dream_link pictures                                  # скачать 54 картины, один раз
-python -m holo_quant.dream_link setup proba --start 2027-01-01 --nights 6 --controls 2 --demo   # тренировка
-python -m holo_quant.dream_link plan --sending 80                         # что заметит опыт такого размера
-python -m holo_quant.dream_link setup study1 --start 2027-01-10           # настоящее исследование, 100 ночей
-python -m holo_quant.dream_link analyse --receiver dreams_….json --key key_….json
+python -m holo_quant.qhkc_ibm.series plan trial3 --device fake_kingston
+python -m holo_quant.qhkc_ibm.series simulate trial3 --at 27.3    # artificial response at one frequency
 ```
 
-Команда `setup` создаёт две страницы, `sender.html` и `receiver.html`. Участникам нужен только браузер, ничего устанавливать не надо. Подготовку делает не получатель:
-внутри `sender.html` лежат ответы.
+The program sends jobs only on IBM's free plan, asks for confirmation and refuses if there is not enough free time left. The API key is stored by Qiskit in your user folder, never in the project.
+[Step-by-step instructions](docs/qhkc_ibm/EXPERIMENT.md) (in Russian)
 
-Записи снов остаются в браузере получателя и в его файлах, программа их никуда не отправляет. Папка `dream_data/` исключена из git.
+### "Picture in a dream"
 
-**Перед началом прочитайте [протокол](docs/dream_link/PROTOCOL.md):** роли, распорядок, правила зачёта, критерий и слабые места.
+A separate experiment with people. Does a sleeping person guess the picture another person looked at in the evening more often than by chance (25 %)? The choice of pictures is sealed with SHA-256
+in advance, some nights are blind controls, and the result is computed once. It says nothing about the mechanism, quantum or not.
 
-## Воспроизводимость и правила
+```bash
+python -m holo_quant.dream_link pictures                                  # download 54 paintings, once
+python -m holo_quant.dream_link setup proba --start 2027-01-01 --nights 6 --controls 2 --demo   # practice
+python -m holo_quant.dream_link setup study1 --start 2027-01-10           # real study, 100 nights
+```
 
-- **Критерии — до запуска.** Код и предсказания фиксируются коммитом до основного прогона и после него не меняются. Несбывшиеся предсказания остаются в отчётах.
-- **Один seed — одни данные.** На этапах 1–4 `run_id` включает эксперимент, seed и хеш настроек, данные повторяются побитно.
-- **Заморожено:** `preregistration.yaml`, `preregistration.lock.json` и отчёт этапа 4 не меняются.
-- **Предрегистрирован только этап 4.** Всё, что относится к QHKC-sim, — разведочные исследования. Этап 6 спланирован, подтверждающий запуск не проводился.
-- **Исключение — опыт со снами:** его картинки выбирает системный генератор случайных чисел, повторить выбор нельзя намеренно.
+Participants need only a browser. Dream records stay with the receiver, the program sends them nowhere. Read the [protocol](docs/dream_link/PROTOCOL.md) (in Russian) before starting.
 
-## Ограничения
+## Research rules
 
-1. Выводы относятся к рассмотренным моделям и не доказывают невозможность неизвестного физического механизма.
-2. Большая часть данных синтетическая. Реальные измерения разбирались на этапе C (4 из 9 предсказаний не подтвердились) и в разделе об IBM. Своих опытов на процессоре два, оба на одном чипе.
-3. Совпадение чисел у независимых программ снижает риск ошибки, но не является доказательством.
-4. Лицензия для кода проекта пока не выбрана. У внешних данных свои условия, они указаны рядом с данными.
+- **Criteria come before the run.** Code and predictions are committed before the main run and not changed afterwards. Corrections made later are described openly. Failed predictions stay in the reports.
+- **One seed, one data set.** In stages 1–4 the data repeat bit by bit.
+- **Frozen:** `preregistration.yaml`, `preregistration.lock.json` and the stage 4 report do not change.
+- **Only stage 4 is preregistered.** Everything else is exploratory. Stage 6 is planned; its confirmatory run has not been carried out.
+
+## Limitations
+
+1. The conclusions apply to the models and experiments described here. They do not prove that an unknown mechanism is impossible.
+2. Both of our own experiments ran on one chip and with one kind of transformation. Effects smaller than about 0.1 % are not excluded.
+3. Qubits on one chip can interact in ordinary ways. Only an experiment with separated particles can rule that out completely.
+4. Agreement between independent programs lowers the risk of error but is not proof.
+5. No licence has been chosen for the project code yet. External data have their own terms, stated next to the data.

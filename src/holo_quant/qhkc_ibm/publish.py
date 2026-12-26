@@ -58,7 +58,14 @@ def cycle(plan: dict, data: list[dict], pairs: list[int], entangled: int, bins: 
     return np.nanmean(rows, 0), np.nanstd(rows, 0, ddof=1) / np.sqrt((~np.isnan(rows)).sum(0))
 
 
-def keyed_figure(plan: dict, r: dict, data: list[dict], out: Path) -> None:
+WORDS = {"ru": ("связь есть", "связи нет, те же импульсы", "первую преобразуют способом 1", "способом 2", "доля цикла {:.2f} Гц", "отклонение у второй частицы, %",
+                "Меняется ли вторая частица в ритме первой (среднее по парам: {}, интервалы 95 %)"),
+         "en": ("entangled", "not entangled, same pulses", "first particle: transformation 1", "transformation 2", "part of the {:.2f} Hz cycle", "change at the second particle, %",
+                "Does the second particle follow the rhythm of the first? (mean of {} pairs, 95 % intervals)")}
+
+
+def keyed_figure(plan: dict, r: dict, data: list[dict], out: Path, language: str = "ru") -> None:
+    w = WORDS[language]
     import matplotlib
 
     matplotlib.use("Agg")
@@ -67,17 +74,17 @@ def keyed_figure(plan: dict, r: dict, data: list[dict], out: Path) -> None:
     fig, ax = plt.subplots(figsize=(9, 4.8), constrained_layout=True)
     ax.axvspan(0, 0.5, color="#f1f0ec", lw=0)
     ax.axhline(0, color="#c9c8c3", lw=1)
-    for e, color, label, mark, shift in ((1, BLUE, "связь есть", "o", -0.006), (0, GREY, "связи нет, те же импульсы", "s", 0.006)):
+    for e, color, label, mark, shift in ((1, BLUE, w[0], "o", -0.006), (0, GREY, w[1], "s", 0.006)):
         y, se = cycle(plan, data, r["entangled"], e)
         x = (np.arange(len(y)) + 0.5) / len(y) + shift
         ax.errorbar(x, 100 * y, yerr=196 * se, fmt=mark, color=color, ms=6, lw=1.5, label=f"{label}: p = {r['silent' if e else 'product']['p']:.2f}")
     ax.set_xlim(0, 1)
     ax.set_ylim(-0.25, 0.25)
-    ax.text(0.25, -0.235, "первую преобразуют способом 1", ha="center", color="#52514e", fontsize=9)
-    ax.text(0.75, -0.235, "способом 2", ha="center", color="#52514e", fontsize=9)
-    ax.set_xlabel(f"доля цикла {r['hertz']:.2f} Гц")
-    ax.set_ylabel("отклонение у второй частицы, %")
-    ax.set_title("Меняется ли вторая частица в ритме первой (среднее по 14 парам, интервалы 95 %)".replace("14", str(len(r["entangled"]))), fontsize=11, loc="left")
+    ax.text(0.25, -0.235, w[2], ha="center", color="#52514e", fontsize=9)
+    ax.text(0.75, -0.235, w[3], ha="center", color="#52514e", fontsize=9)
+    ax.set_xlabel(w[4].format(r["hertz"]))
+    ax.set_ylabel(w[5])
+    ax.set_title(w[6].format(len(r["entangled"])), fontsize=11, loc="left")
     ax.legend(frameon=False, loc="upper right", ncols=2)
     ax.spines[["top", "right"]].set_visible(False)
     fig.savefig(out, dpi=130)
@@ -95,6 +102,7 @@ def keyed_main(folder: Path, plan: dict, out: Path) -> None:
     (out / "result.json").write_text(json.dumps(body, indent=1, ensure_ascii=False), encoding="utf-8", newline="\n")
     (out / "report.txt").write_text((folder / "result.txt").read_text(encoding="utf-8") + f"\n\nSHA-256 плана: {plan['sha256']}\n", encoding="utf-8", newline="\n")
     keyed_figure(plan, r, data, out / "result.png")
+    keyed_figure(plan, r, data, out / "result_en.png", "en")
 
 
 def main(name: str) -> None:
