@@ -53,7 +53,8 @@ def test_records_come_back():
         want_b.append(1 - 2 * x[:, :5])
         if read:
             want_a.append(1 - 2 * x[:, 5:])
-    raw = pairs.pack(plan, 0, memories)
+    raw = pairs.pack(plan, plan["cells"][0], memories)
+    assert pairs.parts(plan) == ["0a", "0b", "0c"] and sum((pairs.cells_of(plan, p) for p in pairs.parts(plan)), []) == plan["cells"][0]
     assert np.array_equal(pairs.signs(raw["b"], 5), want_b) and np.array_equal(pairs.signs(raw["a"], 5), want_a)
 
 
@@ -166,7 +167,7 @@ def test_whole_way_with_iqms_own_model(tmp_path, monkeypatch):
 
     monkeypatch.setattr(trio, "ROOT", tmp_path)
     monkeypatch.setattr(journal, "committed", lambda: None)
-    fake, kept, name, folder = IQMFakeGarnet(), {}, SimpleNamespace(name="t"), tmp_path / "t"
+    fake, kept, name, folder = IQMFakeGarnet(), [], SimpleNamespace(name="t"), tmp_path / "t"
     edges, cost = trio.chip("fake_garnet")
     plan = pairs.make("t", "garnet", pairs.choose(edges, cost, 2), 1, 40, 3)
     folder.mkdir()
@@ -180,12 +181,16 @@ def test_whole_way_with_iqms_own_model(tmp_path, monkeypatch):
             from qiskit_aer import AerSimulator
 
             native = [list(serialize_instructions(c, qubit_index_to_name={q: f"QB{q + 1}" for q in range(20)})) for c in batch]
-            assert len(native) == pairs.CIRCUITS and {i.name for c in native for i in c} == {"prx", "cz", "barrier", "measure", "delay"}
-            kept["answer"] = AerSimulator(noise_model=fake.noise_model, seed_simulator=1).run(batch, shots=shots, memory=True).result()
-            return SimpleNamespace(job_id=lambda: "SECRET-ID")
+            assert len(native) <= 100 and {i.name for c in native for i in c} == {"prx", "cz", "barrier", "measure", "delay"}
+            if len(kept) == 1 and "refused" not in kept:
+                kept.append("refused")
+                return SimpleNamespace(job_id=lambda: "1-SECRET-ID")
+            kept.append(AerSimulator(noise_model=fake.noise_model, seed_simulator=1).run(batch, shots=shots, memory=True).result())
+            return SimpleNamespace(job_id=lambda: f"{len(kept) - 1}-SECRET-ID")
 
         def retrieve_job(self, i):
-            return SimpleNamespace(status=lambda: SimpleNamespace(name="DONE"), result=lambda: kept["answer"])
+            answer = kept[int(i.split("-")[0])]
+            return SimpleNamespace(status=lambda: SimpleNamespace(name="ERROR" if answer == "refused" else "DONE"), result=lambda: answer)
 
     monkeypatch.setattr(trio, "backend", lambda device: Machine())
     monkeypatch.setattr("builtins.input", lambda _: "нет")
@@ -193,7 +198,14 @@ def test_whole_way_with_iqms_own_model(tmp_path, monkeypatch):
         pairs.cmd_submit(name)
     assert not kept
     monkeypatch.setattr("builtins.input", lambda _: "да")
-    pairs.cmd_submit(name)
+    for _ in range(3):
+        pairs.cmd_submit(name)
+    with pytest.raises(SystemExit, match="Уже"):
+        pairs.cmd_submit(name)
+    pairs.cmd_fetch(name)
+    with pytest.raises(SystemExit, match="один раз"):
+        pairs.cmd_analyse(name)
+    pairs.cmd_submit(name)                                                                     # the second part was refused by the machine
     pairs.cmd_fetch(name)
     pairs.cmd_analyse(name)
     r = json.loads((folder / "result.json").read_text(encoding="utf-8"))

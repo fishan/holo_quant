@@ -83,15 +83,17 @@ The key and the installation are described in the [experiment with triples](READ
 
 ```powershell
 $env:PYTHONPATH = "src"
-.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs plan pary2 --shots 240
-.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs submit pary2
-.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs fetch pary2
-.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs analyse pary2
+.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs plan pary3 --shots 220
+.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs submit pary3
+.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs fetch pary3
+.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs analyse pary3
 ```
 
-For triples it is the same with another name: `plan troiki2 --triples --shots 240`.
+For triples it is the same with another name: `plan troiki3 --triples --shots 220`.
 
-One job, pairs or triples, is 57,600 runs, by estimate 25 s and 12–13 credits. `submit` always asks for confirmation.
+IQM takes at most 100 circuits at once, so the experiment goes in three parts of 80 circuits: `submit` is repeated three times and asks for confirmation every time. The experiment, pairs or triples, is 52,800 runs, by estimate 23 s and about 12 credits.
+
+The first trial on 26 December 2026 (240 circuits at once) was refused by the server and gave no data. After that, before any data, only the division into parts and the number of runs were changed, 220 instead of 240. The rules are the same.
 
 ## Limits
 

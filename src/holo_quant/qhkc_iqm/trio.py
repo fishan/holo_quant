@@ -360,11 +360,12 @@ def cmd_close(a) -> None:
     print(f"Отправка закрыта: {len(sent)} заданий из {plan['jobs']}. Теперь можно считать итог.")
 
 
-def cmd_submit(a, prepare=circuits, count: int = 2 * SLOTS) -> None:
+def cmd_submit(a, prepare=circuits, count: int = 2 * SLOTS, keys: list[str] | None = None) -> None:
+    """``keys``: names of the parts, if the jobs of the plan are sent in parts; a part that failed has no records and is sent once more"""
     folder, plan, sent = files(a.name)
     if plan["device"].startswith("fake_"):
         raise SystemExit("Это план для симулятора, отправлять его некуда.")
-    left = [str(j) for j in range(plan["jobs"]) if str(j) not in sent]
+    left = [k for k in keys if "failed" in sent.get(k, {"failed": 1})] if keys else [str(j) for j in range(plan["jobs"]) if str(j) not in sent]
     if closed(folder):
         raise SystemExit("Отправка по этому плану закрыта.")
     if not left:
@@ -375,7 +376,7 @@ def cmd_submit(a, prepare=circuits, count: int = 2 * SLOTS) -> None:
         raise SystemExit("Ничего не отправлено.")
     from qiskit import qpy
 
-    batch, names = prepare(plan, int(key), m.num_qubits), [f"circuits_{key}.qpy.gz"]
+    batch, names = prepare(plan, key if keys else int(key), m.num_qubits), [f"circuits_{key}.qpy.gz"]
     with gzip.open(folder / names[0], "wb") as f:
         qpy.dump(batch, f)
     state = calibration(m, folder / f"calibration_{key}.json.gz")
@@ -389,7 +390,7 @@ def cmd_submit(a, prepare=circuits, count: int = 2 * SLOTS) -> None:
     print(f"задание {key}: отправлено")
 
 
-def cmd_fetch(a, keep=pack, count: int = 2 * SLOTS) -> None:
+def cmd_fetch(a, keep=pack, count: int | None = 2 * SLOTS) -> None:
     folder, plan, sent = files(a.name)
     waiting = {k: r for k, r in sent.items() if "done" not in r and "failed" not in r}
     m = backend(plan["device"]) if waiting else None
@@ -402,7 +403,7 @@ def cmd_fetch(a, keep=pack, count: int = 2 * SLOTS) -> None:
             journal.write(folder, "failed", job=k, state=state)
         elif state == "DONE":
             answer = job.result()
-            raw = keep(plan, int(k), [answer.get_memory(i) for i in range(count)])
+            raw = keep(plan, int(k), [answer.get_memory(i) for i in range(count)]) if count else keep(plan, k, answer)
             np.savez_compressed(folder / f"raw_{k}.npz", **raw)
             r["done"] = True
             marks = {}

@@ -81,15 +81,17 @@
 
 ```powershell
 $env:PYTHONPATH = "src"
-.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs plan pary2 --shots 240
-.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs submit pary2
-.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs fetch pary2
-.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs analyse pary2
+.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs plan pary3 --shots 220
+.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs submit pary3
+.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs fetch pary3
+.venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.pairs analyse pary3
 ```
 
-Для троек то же самое с другим именем: `plan troiki2 --triples --shots 240`.
+Для троек то же самое с другим именем: `plan troiki3 --triples --shots 220`.
 
-Одно задание, пары или тройки, — 57 600 запусков, по расчёту 25 с и 12–13 кредитов. `submit` всегда спрашивает подтверждение.
+IQM принимает не больше 100 схем за раз, поэтому опыт идёт тремя частями по 80 схем: `submit` повторяют три раза, каждый раз он спрашивает подтверждение. Опыт, пары или тройки, — 52 800 запусков, по расчёту 23 с и около 12 кредитов.
+
+Первая проба 26.12.2026 (240 схем сразу) была отклонена сервером, данных она не дала. После этого до любых данных изменено только деление на части и число запусков, 220 вместо 240. Правила вывода те же.
 
 ## Ограничения
 

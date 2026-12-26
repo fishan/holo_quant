@@ -1,6 +1,6 @@
 """Separate pairs, or triples, born in a turned position on a processor of IQM (Garnet): do B1 and B2 stand up when A is turned? The owner's idea.
 
-    python -m holo_quant.qhkc_iqm.pairs plan NAME [--triples --shots N --jobs J] | simulate NAME [--test stand] | submit NAME | fetch NAME | close NAME | analyse NAME | again FOLDER
+    python -m holo_quant.qhkc_iqm.pairs plan NAME [--triples --shots N --jobs J] | simulate NAME [--test stand] | submit NAME | fetch NAME | analyse NAME | again FOLDER
 
 A and B of a pair are linked, sqrt 0.75 |00> + sqrt 0.25 |11> (link 87 %), and right after that both are turned to the position of birth, 0 or 90 degrees, one for all pairs of a circuit. So it is known
 in advance where a B that has "stood up" would point. The pairs stay separate and do not touch. Then all A are turned at the same moment to 0, 30, 60 or 90 degrees, and all B are read at the same
@@ -56,7 +56,7 @@ WAIT = {"hold 1": 1e-6, "hold 4": 4e-6}
 STRATA = np.array(list(product((0, 1), (0, 90), (0, 90), range(len(WHEN)))))                   # link, position of birth, direction of B, moment
 REPEAT = (1, 2)                                                                               # circuits of a cell in a job: without a link, with it
 CELLS = np.array([(*s, a) for s in STRATA.tolist() for a in ANGLES for _ in range(REPEAT[s[0]])])
-CIRCUITS = len(CELLS)
+CIRCUITS, PART = len(CELLS), 80                                                                # IQM takes at most 100 circuits at once: a job of the plan is sent in three parts, "0a", "0b", "0c"
 
 
 # ====================================================================== plan: a group is [A, B] or [A, B1, B2]
@@ -172,20 +172,34 @@ def build(pairs, cell, qubits: int, measure: bool = True, own=None):
     return c
 
 
-def circuits(plan: dict, job: int, qubits: int) -> list:
-    return [build(plan["pairs"], cell, qubits, own=plan["own"]) for cell in plan["cells"][job]]
+def parts(plan: dict) -> list[str]:
+    return [f"{j}{'abc'[k]}" for j in range(plan["jobs"]) for k in range(CIRCUITS // PART)]
+
+
+def cells_of(plan: dict, part: str) -> list:
+    k = "abc".index(part[-1]) * PART
+    return plan["cells"][int(part[:-1])][k:k + PART]
+
+
+def circuits(plan: dict, part: str, qubits: int) -> list:
+    return [build(plan["pairs"], cell, qubits, own=plan["own"]) for cell in cells_of(plan, part)]
 
 
 # ====================================================================== records
-def pack(plan: dict, job: int, memories: list[list[str]]) -> dict:
+def pack(plan: dict, cells: list, memories: list[list[str]]) -> dict:
     """b [circuit, run, byte], a [circuit in which A is read, run, byte]"""
     n, read, a, b = len(second_particles(plan["pairs"])), WHEN.index("read"), [], []
-    for cell, m in zip(plan["cells"][job], memories):
+    for cell, m in zip(cells, memories):
         x = trio.bits(m, n + len(plan["pairs"]) * (cell[3] == read))
         b.append(np.packbits(x[:, :n], axis=-1))
         if cell[3] == read:
             a.append(np.packbits(x[:, n:], axis=-1))
     return {"b": np.array(b), "a": np.array(a)}
+
+
+def records(folder: Path, plan: dict, jobs: list[int]) -> list[dict]:
+    each = [[dict(np.load(folder / f"raw_{p}.npz")) for p in parts(plan) if int(p[:-1]) == j] for j in jobs]
+    return [{k: np.concatenate([x[k] for x in job]) for k in ("b", "a")} for job in each]
 
 
 def signs(x: np.ndarray, n: int) -> np.ndarray:
@@ -434,7 +448,7 @@ def cmd_plan(a) -> None:
     print(f"План {a.name}: " + (f"{n} троек (А, Б1, Б2)" if a.triples else f"{n} отдельных пар А–Б, {n * (n - 1) // 2} сочетаний Б1–Б2") + ": " + ", ".join("–".join(f"QB{q + 1}" for q in p) for p in found))
     if a.triples:
         print("Положения рождения (А, Б1, Б2), в половине схем 0° и 90° меняются местами: " + "; ".join(", ".join(f"{90 * i}°" for i in o) for o in plan["own"]))
-    print(f"Заданий {a.jobs}: {CIRCUITS} схем × {a.shots} запусков. Всего запусков {a.jobs * CIRCUITS * a.shots}. Одно задание: около {seconds:.0f} с, {seconds * trio.CREDITS_PER_SECOND:.1f} кр. SHA-256 плана: {plan['sha256']}")
+    print(f"Заданий {a.jobs}: {CIRCUITS} схем × {a.shots} запусков. Всего запусков {a.jobs * CIRCUITS * a.shots}. Каждое идёт {CIRCUITS // PART} частями по {PART} схем; часть: около {seconds * PART / CIRCUITS:.1f} с, {seconds * PART / CIRCUITS * trio.CREDITS_PER_SECOND:.1f} кр. SHA-256 плана: {plan['sha256']}")
 
 
 def cmd_simulate(a) -> None:
@@ -446,25 +460,32 @@ def cmd_simulate(a) -> None:
 
 def cmd_submit(a) -> None:
     files(a.name)
-    trio.cmd_submit(a, circuits, CIRCUITS)
+    trio.cmd_submit(a, circuits, PART, parts(files(a.name)[1]))
 
 
 def cmd_fetch(a) -> None:
     files(a.name)
-    trio.cmd_fetch(a, pack, CIRCUITS)
+    trio.cmd_fetch(a, lambda plan, part, answer: pack(plan, cells_of(plan, part), [answer.get_memory(i) for i in range(PART)]), None)
 
 
 def cmd_analyse(a) -> None:
-    files(a.name)
-    trio.cmd_analyse(a, analyse, report)
+    folder, plan, sent = files(a.name)
+    if not all("done" in sent.get(p, {}) for p in parts(plan)):
+        raise SystemExit("Итог считается один раз, когда готовы все части.")
+    jobs = list(range(plan["jobs"]))
+    r = analyse(plan, records(folder, plan, jobs), jobs)
+    (folder / "result.json").write_text(json.dumps(r, indent=1), encoding="utf-8")
+    (folder / "result.txt").write_text(report(plan, r), encoding="utf-8")
+    journal.write(folder, "result", ["result.json", "result.txt"], jobs=jobs)
+    print(report(plan, r))
 
 
 def cmd_again(a) -> None:
     """The result once more from published records; needs only numpy"""
     folder = Path(a.name)
     plan, old = (json.loads((folder / f).read_text(encoding="utf-8")) for f in ("plan.json", "result.json"))
-    jobs = [j for j in range(plan["jobs"]) if (folder / f"raw_{j}.npz").exists()]
-    r = analyse(plan, trio.records(folder, plan, jobs), jobs)
+    jobs = list(range(plan["jobs"]))
+    r = analyse(plan, records(folder, plan, jobs), jobs)
     same = r["verdict"] == old["verdict"] and all(math.isclose(r[k]["p"], old[k]["p"], abs_tol=0.002) for k in ("with a link", "without a link") if k in old)
     print(report(plan, r) + ("\n\nПересчёт совпал с опубликованным итогом." if same else "\n\nПересчёт НЕ совпал с опубликованным итогом."))
     raise SystemExit(not same)
@@ -487,7 +508,7 @@ def main() -> None:
     q.add_argument("--size", type=float, default=0.05)
     q.add_argument("--seed", type=int, default=1)
     q.set_defaults(run=cmd_simulate)
-    for name, f in (("submit", cmd_submit), ("fetch", cmd_fetch), ("close", trio.cmd_close), ("analyse", cmd_analyse), ("again", cmd_again)):
+    for name, f in (("submit", cmd_submit), ("fetch", cmd_fetch), ("analyse", cmd_analyse), ("again", cmd_again)):
         q = s.add_parser(name)
         q.add_argument("name")
         q.set_defaults(run=f)
