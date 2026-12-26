@@ -14,6 +14,7 @@ Most documents are in Russian. Those about the experiments on IBM processors are
 | [Опыт 3](qhkc_ibm/SERIES.md) | [Experiment 3](qhkc_ibm/en/SERIES.md) | остальные частоты Шумана, подготовлен / other Schumann frequencies, prepared |
 | [Опыт 4](qhkc_ibm/RESPONSE.md) | [Experiment 4](qhkc_ibm/en/RESPONSE.md) | сильные действия и время на отклик, подготовлен / strong actions and time to respond, prepared |
 | [Опыт 5](qhkc_ibm/PARTIAL.md) | [Experiment 5](qhkc_ibm/en/PARTIAL.md) | пары с общим положением рождения, журнал / pairs with a common position of birth, journal |
+| [Опыт 6](qhkc_ibm/TRIO.md) | [Experiment 6](qhkc_ibm/en/TRIO.md) | одна А связана с двумя Б, подготовлен / one A linked with two B, prepared |
 
 ## Физика и расчёты / Physics and simulations
 

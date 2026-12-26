@@ -39,6 +39,7 @@ This is what standard quantum mechanics predicts. The project is not trying to p
 | Own experiment 3: the other Schumann frequencies | ready, planned for 23 Jan 2027 | — |
 | Own experiment 4: forced states and time for Bob to respond | ready, planned for 23 Jan 2027 | — |
 | **Own experiment 5: pairs with a common position of birth, only B1 and B2 are compared** | done, 26 Dec 2026 | 14 linked pairs, **the agreement does not change** |
+| Own experiment 6: one A linked with two B, B1 and B2 are compared | ready, needs 150 s | — |
 | "Picture in a dream" experiment with people | protocol and program ready | no data yet |
 
 ## Experiments on a real quantum computer
@@ -77,7 +78,7 @@ only with each other. Their agreement does not depend on it (p = 0.20, an effect
 **What this means.** The connection between the particles is real, but it shows only when the records of both sides are brought together. The record of the second particle alone carries no trace of
 what was done to the first.
 
-Details: [experiment 1](docs/qhkc_ibm/en/EXPERIMENT.md) · [experiment 2](docs/qhkc_ibm/en/RHYTHM.md) · [experiment 3, prepared](docs/qhkc_ibm/en/SERIES.md) · [experiment 4, prepared](docs/qhkc_ibm/en/RESPONSE.md) · [experiment 5](docs/qhkc_ibm/en/PARTIAL.md) · [all numbers](reports/QHKC_ibm)
+Details: [experiment 1](docs/qhkc_ibm/en/EXPERIMENT.md) · [experiment 2](docs/qhkc_ibm/en/RHYTHM.md) · [experiment 3, prepared](docs/qhkc_ibm/en/SERIES.md) · [experiment 4, prepared](docs/qhkc_ibm/en/RESPONSE.md) · [experiment 5](docs/qhkc_ibm/en/PARTIAL.md) · [experiment 6, prepared](docs/qhkc_ibm/en/TRIO.md) · [all numbers](reports/QHKC_ibm)
 
 ### What the open IBM data showed
 
