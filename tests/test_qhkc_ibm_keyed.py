@@ -118,6 +118,7 @@ def test_submit_needs_a_good_trial_and_enough_time(tmp_path, monkeypatch, left, 
     monkeypatch.setattr(program, "service", lambda: account)
     monkeypatch.setattr(program, "ROOT", tmp_path)
     monkeypatch.setattr("builtins.input", lambda _: "да")
+    monkeypatch.setattr("holo_quant.qhkc_ibm.journal.committed", lambda: None)
     if sent:
         keyed.send("t", False)
         assert calls[0][:2] == ((300, 6), 242)
@@ -182,6 +183,7 @@ def test_series_is_sent_in_turn_after_one_trial(tmp_path, monkeypatch):
     monkeypatch.setattr(runtime, "SamplerV2", Sampler)
     monkeypatch.setattr(program, "service", lambda: account)
     monkeypatch.setattr("builtins.input", lambda _: "да")
+    monkeypatch.setattr("holo_quant.qhkc_ibm.journal.committed", lambda: None)
     with pytest.raises(SystemExit):
         series.cmd_submit(SimpleNamespace(name="t"))
     assert not calls

@@ -28,7 +28,7 @@ import numpy as np
 from scipy.optimize import brentq
 from scipy.stats import chi2, ncx2
 
-from . import __main__ as program, plan as planning
+from . import __main__ as program, journal, plan as planning
 from .plan import ANGLE_A, ANGLE_B
 
 SLOTS, REPEATS, HERTZ, WATCHMEN = 300, 40, 7.83, 4
@@ -388,6 +388,7 @@ def new_plan(name: str, backend, device: str, paths, guard, jobs: int, seconds: 
 def store(plan: dict) -> None:
     (program.ROOT / plan["name"]).mkdir(parents=True)
     (program.ROOT / plan["name"] / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+    journal.write(program.ROOT / plan["name"], "plan", ["plan.json"], sha256_of_plan=plan["sha256"], device=plan["device"])
 
 
 def need(plan: dict, rounds: int) -> float:
@@ -417,6 +418,7 @@ def cmd_simulate(a) -> None:
 
 def allowed(seconds: float, jobs: int, device: str):
     """The account, after the check of the free time and the consent of the owner."""
+    journal.committed()
     s = program.service()
     left = program.free_seconds(s)
     print(f"Бесплатного времени осталось {left:.0f} с; нужно около {seconds:.0f} с.")
@@ -425,6 +427,11 @@ def allowed(seconds: float, jobs: int, device: str):
     if input(f"Отправить на {device} заданий: {jobs}? Напишите «да»: ").strip().lower() != "да":
         raise SystemExit("Ничего не отправлено.")
     return s
+
+
+def settings(o) -> dict:
+    return {"rep_delay": o.execution.rep_delay, "init_qubits": o.execution.init_qubits, "dynamical_decoupling": o.dynamical_decoupling.enable, "twirling_gates": o.twirling.enable_gates,
+            "twirling_measure": o.twirling.enable_measure, "max_execution_time": o.max_execution_time}
 
 
 def deliver(folder, plan: dict, sent: dict, key: str, backend) -> None:
@@ -440,9 +447,12 @@ def deliver(folder, plan: dict, sent: dict, key: str, backend) -> None:
     o.execution.rep_delay, o.execution.init_qubits, o.dynamical_decoupling.enable = delay, False, False
     o.twirling.enable_gates = o.twirling.enable_measure = False
     o.max_execution_time = math.ceil(need(plan, rounds) * 1.1) + 3
-    job = sampler.run([(circuit, bind(circuit, par, values(plan, plan["jobs"] if trial else int(key))), rounds)])
+    table = bind(circuit, par, values(plan, plan["jobs"] if trial else int(key)))
+    journal.before_sending(folder, key, backend, circuit, table, settings(o), rounds)
+    job = sampler.run([(circuit, table, rounds)])
     sent[key] = {"id": job.job_id(), "rep_delay": delay, "rounds": rounds}
     (folder / "jobs.json").write_text(json.dumps(sent, indent=1))
+    journal.write(folder, "sent", job=key)
     print(f"{plan['name']}, {'проба' if trial else 'задание ' + key}: {job.job_id()}")
 
 
@@ -473,6 +483,7 @@ def cmd_fetch(a) -> None:
         print(f"{k}: {state}")
         if state in ("ERROR", "CANCELLED"):
             r["failed"] = state
+            journal.write(folder, "failed", job=k, state=state)
         elif state == "DONE":
             answer = job.result()
             raw = {n: getattr(answer[0].data, n).array for n in ("b", "a", "before", "after")}
@@ -482,6 +493,7 @@ def cmd_fetch(a) -> None:
             m = order(d["before"], d["after"])
             r.update(t, hertz=cycles / t["period"] / n, order=m, ok=in_turn(m) and t["blocks"] == 1, used=job.usage(), extra=t["period"] - cycles / plan["hertz"] / n)
             print(f"   использовано {r['used']:.0f} с, ритм {r['hertz']:.3f} Гц, порядок {'верный' if r['ok'] else 'НЕ подходит'}: {m}")
+            journal.received(folder, k, job, [f"raw_{k}.npz"], timing=t, order=m, used=r["used"])
         (folder / "jobs.json").write_text(json.dumps(sent, indent=1))
 
 
@@ -498,6 +510,7 @@ def evaluate(name: str) -> tuple[dict, dict]:
     r["hertz"] = float(np.mean([sent[str(j)]["hertz"] for j in jobs]))
     (folder / "result.json").write_text(json.dumps(r, indent=1), encoding="utf-8")
     (folder / "result.txt").write_text(report(plan, r), encoding="utf-8")
+    journal.write(folder, "result", ["result.json", "result.txt"], jobs=jobs)
     return plan, r
 
 

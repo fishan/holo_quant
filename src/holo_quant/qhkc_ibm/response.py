@@ -36,7 +36,7 @@ from functools import lru_cache
 import numpy as np
 from scipy.stats import chi2
 
-from . import __main__ as program, keyed, plan as planning
+from . import __main__ as program, journal, keyed, plan as planning
 
 ACTIONS = ("leave", "zero", "one", "tilted")
 CONTRASTS = {"force": ("one", "zero"), "basis": ("tilted", "zero"), "measured": ("leave", "zero")}
@@ -357,9 +357,12 @@ def send(name: str, trial: bool) -> None:
         o.execution.rep_delay, o.execution.init_qubits, o.dynamical_decoupling.enable = PAUSE, False, False
         o.twirling.enable_gates = o.twirling.enable_measure = False
         o.max_execution_time = 15 if trial else math.ceil(plan["job_seconds"] * 1.1) + 3
-        job = sampler.run([build(plan, 0 if trial else int(k), n, backend.num_qubits, backend.target) for n in range(CIRCUITS)], shots=shots)
+        circuits = [build(plan, 0 if trial else int(k), n, backend.num_qubits, backend.target) for n in range(CIRCUITS)]
+        journal.before_sending(folder, k, backend, circuits, None, keyed.settings(o), shots)
+        job = sampler.run(circuits, shots=shots)
         sent[k] = {"id": job.job_id(), "shots": shots}
         (folder / "jobs.json").write_text(json.dumps(sent, indent=1))
+        journal.write(folder, "sent", job=k)
         print(f"{'проба' if trial else 'задание ' + k}: {job.job_id()}")
 
 
@@ -374,12 +377,15 @@ def cmd_fetch(a) -> None:
         print(f"{k}: {state}")
         if state in ("ERROR", "CANCELLED"):
             r["failed"] = state
+            journal.write(folder, "failed", job=k, state=state)
         elif state == "DONE":
             answer = job.result()
+            np.savez_compressed(folder / f"raw_{k}.npz", b=np.array([x.data.b.array for x in answer]), a=np.array([x.data.a.array for x in answer]))
             counts = np.array([reduce(x.data.b.array, x.data.a.array, len(plan["paths"])) for x in answer])
             np.savez_compressed(folder / f"counts_{k}.npz", counts=counts)
             r.update(ok=bool(np.all(counts.sum((-1, -2)) == r["shots"])), used=job.usage())
             print(f"   использовано {r['used']:.0f} с, данные {'полные' if r['ok'] else 'НЕ полные'}")
+            journal.received(folder, k, job, [f"raw_{k}.npz", f"counts_{k}.npz"], used=r["used"])
         (folder / "jobs.json").write_text(json.dumps(sent, indent=1))
 
 
@@ -392,6 +398,7 @@ def cmd_analyse(a) -> None:
     r = analyse(plan, np.array([np.load(folder / f"counts_{j}.npz")["counts"] for j in jobs]), jobs)
     (folder / "result.json").write_text(json.dumps(r, indent=1), encoding="utf-8")
     (folder / "result.txt").write_text(report(plan, r), encoding="utf-8")
+    journal.write(folder, "result", ["result.json", "result.txt"], jobs=jobs)
     print(report(plan, r))
 
 

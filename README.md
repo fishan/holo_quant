@@ -38,7 +38,7 @@ This is what standard quantum mechanics predicts. The project is not trying to p
 | Search over all frequencies in the records of experiment 1 | done, exploratory | 0–4478 Hz, **nothing found** |
 | Own experiment 3: the other Schumann frequencies | ready, planned for 23 Jan 2027 | — |
 | Own experiment 4: forced states and time for Bob to respond | ready, planned for 23 Jan 2027 | — |
-| Own experiment 5: partly linked pairs, only B1 and B2 are compared | ready, needs 6.5 s | — |
+| Own experiment 5: pairs with a common position of birth, only B1 and B2 are compared | ready, needs 6.5 s | — |
 | "Picture in a dream" experiment with people | protocol and program ready | no data yet |
 
 ## Experiments on a real quantum computer
