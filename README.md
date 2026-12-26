@@ -35,6 +35,7 @@ This is what standard quantum mechanics predicts. The project is not trying to p
 | Re-analysis of open IBM data | done | signals explained by crosstalk and readout errors |
 | **Own experiment 1 on `ibm_kingston`** | done, 25 Dec 2026 | 10 entangled pairs, **no signal** |
 | **Own experiment 2: Alice acts at 7.83 Hz** | done, 26 Dec 2026 | 14 entangled pairs, **no response** |
+| Search over all frequencies in the records of experiment 1 | done, exploratory | 0–4478 Hz, **nothing found** |
 | Own experiment 3: the other Schumann frequencies | ready, planned for 23 Jan 2027 | — |
 | "Picture in a dream" experiment with people | protocol and program ready | no data yet |
 
@@ -62,6 +63,9 @@ Controls running in the same jobs:
 S above 2 means the pair is entangled. A signal would have been declared at p < 0.01, a rule fixed before the runs.
 
 ![Response of the second qubit along the cycle](reports/QHKC_ibm/ritm1/result_en.png)
+
+**All frequencies at once.** The random order of experiment 1 contains every rhythm at the same time, so its records were also searched for a response at any frequency from 0 to 4478 Hz and with any
+delay up to 17.8 ms: 12.9 million places, **no candidate**. The search was exploratory; it finds an artificial steady rhythm of ±0.18 %.
 
 **What this means.** The connection between the particles is real, but it shows only when the records of both sides are brought together. The record of the second particle alone carries no trace of
 what was done to the first.
@@ -141,13 +145,11 @@ These are ideas, not results. The most promising come first.
    the theory, but only if Bob's particle **evolves after Alice's action** (Gisin's "EPR telephone",
    [discussion](https://arxiv.org/abs/quant-ph/0012041)). Laboratory searches for such nonlinearity [have found none](https://arxiv.org/abs/2204.11875). The test on our side: a pause of up to
    tens of microseconds, then a readout. A few minutes of processor time.
-2. **All frequencies at once, in data we already have.** In experiment 1 the transformations came in a random order, which contains many rhythms at the same time, from 56 Hz to 4.5 kHz. The
-   records can be searched for a response at any of them and with any delay up to 18 ms. No processor time needed. This is an exploratory search: anything it finds must be confirmed by a new run.
-3. **Measured or not measured.** So far the first qubit has received one of two similar transformations. A stronger contrast is to measure it in one half of the runs and leave it alone in the other,
+2. **Measured or not measured.** So far the first qubit has received one of two similar transformations. A stronger contrast is to measure it in one half of the runs and leave it alone in the other,
    or to erase and keep the "which path" information. [Quantum erasers have already run on IBM processors](https://arxiv.org/abs/2409.08053). Theory expects interference only after sorting by the partner's result; we would look for it without sorting.
-4. **One transmitter, many receivers.** Entangle not two qubits but a group and listen to all the others at once. The sum of many weak responses is easier to notice.
-5. **Another machine and other distances.** Repeat on `ibm_fez`. A property of one chip would not repeat there.
-6. **More data.** IBM offers active free users 180 more minutes, 18 times the monthly allowance. That would lower the limits about fourfold.
+3. **One transmitter, many receivers.** Entangle not two qubits but a group and listen to all the others at once. The sum of many weak responses is easier to notice.
+4. **Another machine and other distances.** Repeat on `ibm_fez`. A property of one chip would not repeat there.
+5. **More data.** IBM offers active free users 180 more minutes, 18 times the monthly allowance. That would lower the limits about fourfold.
 
 There is also a direction where entanglement is known to work: teleportation, superdense coding and quantum keys. All of them need an ordinary channel or the transfer of a particle.
 They do not answer the main question, but they are a working use of the same tools.

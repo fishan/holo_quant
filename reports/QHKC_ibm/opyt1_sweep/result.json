@@ -1,0 +1,866 @@
+{
+ "jobs": 12,
+ "period": 0.00011165568875,
+ "silent": {
+  "p": 1.0,
+  "p_by_search": {
+   "tone": 1.0,
+   "echo": 1.0,
+   "filter": 1.0
+  },
+  "searches": {
+   "tone plain": {
+    "places": 6450660,
+    "best": {
+     "kind": "single pair",
+     "width_hz": 0.999565217917684,
+     "frequency_hz": 2541.182158946904,
+     "pair": 9,
+     "p_single": 1.766516834195738e-07
+    },
+    "all": [
+     {
+      "kind": "single pair",
+      "width_hz": 0.024989130447942102,
+      "frequency_hz": 1307.731174601706,
+      "pair": 8,
+      "p_single": 1.8361537292359273e-06
+     },
+     {
+      "kind": "single pair",
+      "width_hz": 0.09995652179176841,
+      "frequency_hz": 900.7956798221929,
+      "pair": 0,
+      "p_single": 4.5117987082952425e-07
+     },
+     {
+      "kind": "single pair",
+      "width_hz": 0.999565217917684,
+      "frequency_hz": 2541.182158946904,
+      "pair": 9,
+      "p_single": 1.766516834195738e-07
+     },
+     {
+      "kind": "all pairs",
+      "width_hz": 0.024989130447942102,
+      "frequency_hz": 2665.2656861861606,
+      "pair": null,
+      "p_single": 4.507205166829956e-06
+     },
+     {
+      "kind": "all pairs",
+      "width_hz": 0.09995652179176841,
+      "frequency_hz": 2555.7508219980546,
+      "pair": null,
+      "p_single": 1.2465828941059595e-05
+     },
+     {
+      "kind": "all pairs",
+      "width_hz": 0.999565217917684,
+      "frequency_hz": 4412.543170801944,
+      "pair": null,
+      "p_single": 1.0791339376386376e-05
+     },
+     {
+      "kind": "sum of pairs",
+      "width_hz": 0.024989130447942102,
+      "frequency_hz": 1971.2425662554647,
+      "pair": null,
+      "p_single": 9.086124833777556e-07
+     },
+     {
+      "kind": "sum of pairs",
+      "width_hz": 0.09995652179176841,
+      "frequency_hz": 3929.753170547703,
+      "pair": null,
+      "p_single": 7.343567519576012e-06
+     },
+     {
+      "kind": "sum of pairs",
+      "width_hz": 0.999565217917684,
+      "frequency_hz": 1921.8015716642112,
+      "pair": null,
+      "p_single": 1.0234684503875425e-06
+     }
+    ]
+   },
+   "echo plain": {
+    "places": 1920,
+    "best": {
+     "kind": "single pair",
+     "delay_ms": 13.510338338750001,
+     "pair": 1,
+     "p_single": 0.0011714584370348625
+    },
+    "all": [
+     {
+      "kind": "single pair",
+      "delay_ms": 13.510338338750001,
+      "pair": 1,
+      "p_single": 0.0011714584370348625
+     },
+     {
+      "kind": "all pairs",
+      "delay_ms": 13.510338338750001,
+      "pair": null,
+      "p_single": 0.010561306161112392
+     },
+     {
+      "kind": "sum of pairs",
+      "delay_ms": 3.46132635125,
+      "pair": null,
+      "p_single": 0.002471911335480796
+     }
+    ]
+   },
+   "filter plain": {
+    "places": 960,
+    "best": {
+     "kind": "single pair",
+     "frequency_hz": 2798.7826101695155,
+     "pair": 7,
+     "p_single": 0.0005481733579818681
+    },
+    "all": [
+     {
+      "kind": "single pair",
+      "frequency_hz": 2798.7826101695155,
+      "pair": 7,
+      "p_single": 0.0005481733579818681
+     },
+     {
+      "kind": "all pairs",
+      "frequency_hz": 3750.3686976271506,
+      "pair": null,
+      "p_single": 0.013159651346769406
+     },
+     {
+      "kind": "sum of pairs",
+      "frequency_hz": 3694.39304542376,
+      "pair": null,
+      "p_single": 0.001756617333876541
+     }
+    ]
+   },
+   "tone with basis": {
+    "places": 6450660,
+    "best": {
+     "kind": "single pair",
+     "width_hz": 0.024989130447942102,
+     "frequency_hz": 138.8895870296622,
+     "pair": 2,
+     "p_single": 2.5324476896184577e-07
+    },
+    "all": [
+     {
+      "kind": "single pair",
+      "width_hz": 0.024989130447942102,
+      "frequency_hz": 138.8895870296622,
+      "pair": 2,
+      "p_single": 2.5324476896184577e-07
+     },
+     {
+      "kind": "single pair",
+      "width_hz": 0.09995652179176841,
+      "frequency_hz": 3754.604355238077,
+      "pair": 1,
+      "p_single": 2.1792004200744996e-06
+     },
+     {
+      "kind": "single pair",
+      "width_hz": 0.999565217917684,
+      "frequency_hz": 1005.1252994423512,
+      "pair": 6,
+      "p_single": 1.0109677919066252e-06
+     },
+     {
+      "kind": "all pairs",
+      "width_hz": 0.024989130447942102,
+      "frequency_hz": 3410.3415996220024,
+      "pair": null,
+      "p_single": 6.264378563531476e-06
+     },
+     {
+      "kind": "all pairs",
+      "width_hz": 0.09995652179176841,
+      "frequency_hz": 1386.709321382427,
+      "pair": null,
+      "p_single": 7.245084812066341e-06
+     },
+     {
+      "kind": "all pairs",
+      "width_hz": 0.999565217917684,
+      "frequency_hz": 390.4926469447673,
+      "pair": null,
+      "p_single": 7.985801426871056e-05
+     },
+     {
+      "kind": "sum of pairs",
+      "width_hz": 0.024989130447942102,
+      "frequency_hz": 2434.0662512818003,
+      "pair": null,
+      "p_single": 3.6806008007661683e-06
+     },
+     {
+      "kind": "sum of pairs",
+      "width_hz": 0.09995652179176841,
+      "frequency_hz": 221.5411359862307,
+      "pair": null,
+      "p_single": 2.617818295451047e-06
+     },
+     {
+      "kind": "sum of pairs",
+      "width_hz": 0.999565217917684,
+      "frequency_hz": 4474.616170834633,
+      "pair": null,
+      "p_single": 2.311943720773932e-05
+     }
+    ]
+   },
+   "echo with basis": {
+    "places": 1920,
+    "best": {
+     "kind": "single pair",
+     "delay_ms": 13.621994027500001,
+     "pair": 8,
+     "p_single": 0.0006017212448969254
+    },
+    "all": [
+     {
+      "kind": "single pair",
+      "delay_ms": 13.621994027500001,
+      "pair": 8,
+      "p_single": 0.0006017212448969254
+     },
+     {
+      "kind": "all pairs",
+      "delay_ms": 16.3017305575,
+      "pair": null,
+      "p_single": 0.006117236232206192
+     },
+     {
+      "kind": "sum of pairs",
+      "delay_ms": 14.626895226250001,
+      "pair": null,
+      "p_single": 0.0020248749766921714
+     }
+    ]
+   },
+   "filter with basis": {
+    "places": 960,
+    "best": {
+     "kind": "single pair",
+     "frequency_hz": 3414.5147844068088,
+     "pair": 0,
+     "p_single": 0.0008057672153262907
+    },
+    "all": [
+     {
+      "kind": "single pair",
+      "frequency_hz": 3414.5147844068088,
+      "pair": 0,
+      "p_single": 0.0008057672153262907
+     },
+     {
+      "kind": "all pairs",
+      "frequency_hz": 671.7078264406837,
+      "pair": null,
+      "p_single": 0.0009924428162054878
+     },
+     {
+      "kind": "sum of pairs",
+      "frequency_hz": 1455.3669572881481,
+      "pair": null,
+      "p_single": 0.004570203124351348
+     }
+    ]
+   }
+  }
+ },
+ "product": {
+  "p": 0.9809566177518804,
+  "p_by_search": {
+   "tone": 0.3269855392506268,
+   "echo": 1.0,
+   "filter": 1.0
+  },
+  "searches": {
+   "tone plain": {
+    "places": 6450660,
+    "best": {
+     "kind": "single pair",
+     "width_hz": 0.024989130447942102,
+     "frequency_hz": 1063.012620125009,
+     "pair": 3,
+     "p_single": 2.5345122766556197e-08
+    },
+    "all": [
+     {
+      "kind": "single pair",
+      "width_hz": 0.024989130447942102,
+      "frequency_hz": 1063.012620125009,
+      "pair": 3,
+      "p_single": 2.5345122766556197e-08
+     },
+     {
+      "kind": "single pair",
+      "width_hz": 0.09995652179176841,
+      "frequency_hz": 2887.6564526076213,
+      "pair": 8,
+      "p_single": 2.802041143823884e-07
+     },
+     {
+      "kind": "single pair",
+      "width_hz": 0.999565217917684,
+      "frequency_hz": 1300.1719626412037,
+      "pair": 8,
+      "p_single": 1.0489193240487559e-06
+     },
+     {
+      "kind": "all pairs",
+      "width_hz": 0.024989130447942102,
+      "frequency_hz": 4085.6978391080856,
+      "pair": null,
+      "p_single": 6.264378563531476e-06
+     },
+     {
+      "kind": "all pairs",
+      "width_hz": 0.09995652179176841,
+      "frequency_hz": 4301.166616395467,
+      "pair": null,
+      "p_single": 1.777861793671012e-05
+     },
+     {
+      "kind": "all pairs",
+      "width_hz": 0.999565217917684,
+      "frequency_hz": 410.65887521625655,
+      "pair": null,
+      "p_single": 2.3585922133886525e-05
+     },
+     {
+      "kind": "sum of pairs",
+      "width_hz": 0.024989130447942102,
+      "frequency_hz": 1346.3143920133286,
+      "pair": null,
+      "p_single": 3.4107814824876287e-07
+     },
+     {
+      "kind": "sum of pairs",
+      "width_hz": 0.09995652179176841,
+      "frequency_hz": 2012.8619630165124,
+      "pair": null,
+      "p_single": 1.3645022053029129e-05
+     },
+     {
+      "kind": "sum of pairs",
+      "width_hz": 0.999565217917684,
+      "frequency_hz": 3533.3755833824453,
+      "pair": null,
+      "p_single": 2.1656217970079e-05
+     }
+    ]
+   },
+   "echo plain": {
+    "places": 1920,
+    "best": {
+     "kind": "single pair",
+     "delay_ms": 8.374176656249999,
+     "pair": 4,
+     "p_single": 0.0002838488128323624
+    },
+    "all": [
+     {
+      "kind": "single pair",
+      "delay_ms": 8.374176656249999,
+      "pair": 4,
+      "p_single": 0.0002838488128323624
+     },
+     {
+      "kind": "all pairs",
+      "delay_ms": 14.29192816,
+      "pair": null,
+      "p_single": 0.0066283349584830295
+     },
+     {
+      "kind": "sum of pairs",
+      "delay_ms": 0.55827844375,
+      "pair": null,
+      "p_single": 0.007963861696510338
+     }
+    ]
+   },
+   "filter plain": {
+    "places": 960,
+    "best": {
+     "kind": "sum of pairs",
+     "frequency_hz": 1903.1721749152705,
+     "pair": null,
+     "p_single": 0.0006410264390119972
+    },
+    "all": [
+     {
+      "kind": "single pair",
+      "frequency_hz": 559.7565220339031,
+      "pair": 0,
+      "p_single": 0.0021236852706480245
+     },
+     {
+      "kind": "all pairs",
+      "frequency_hz": 1903.1721749152705,
+      "pair": null,
+      "p_single": 0.003984756370277399
+     },
+     {
+      "kind": "sum of pairs",
+      "frequency_hz": 1903.1721749152705,
+      "pair": null,
+      "p_single": 0.0006410264390119972
+     }
+    ]
+   },
+   "tone with basis": {
+    "places": 6450660,
+    "best": {
+     "kind": "single pair",
+     "width_hz": 0.024989130447942102,
+     "frequency_hz": 223.37783707415446,
+     "pair": 3,
+     "p_single": 3.6055758747815397e-08
+    },
+    "all": [
+     {
+      "kind": "single pair",
+      "width_hz": 0.024989130447942102,
+      "frequency_hz": 223.37783707415446,
+      "pair": 3,
+      "p_single": 3.6055758747815397e-08
+     },
+     {
+      "kind": "single pair",
+      "width_hz": 0.09995652179176841,
+      "frequency_hz": 24.95164675227019,
+      "pair": 4,
+      "p_single": 6.569216682696672e-07
+     },
+     {
+      "kind": "single pair",
+      "width_hz": 0.999565217917684,
+      "frequency_hz": 3178.1051158040527,
+      "pair": 0,
+      "p_single": 1.9095099604382227e-07
+     },
+     {
+      "kind": "all pairs",
+      "width_hz": 0.024989130447942102,
+      "frequency_hz": 2923.403403713403,
+      "pair": null,
+      "p_single": 8.233267597441857e-07
+     },
+     {
+      "kind": "all pairs",
+      "width_hz": 0.09995652179176841,
+      "frequency_hz": 2931.9871700222707,
+      "pair": null,
+      "p_single": 1.4897205195245786e-05
+     },
+     {
+      "kind": "all pairs",
+      "width_hz": 0.999565217917684,
+      "frequency_hz": 3456.4340507332317,
+      "pair": null,
+      "p_single": 2.108574142534348e-05
+     },
+     {
+      "kind": "sum of pairs",
+      "width_hz": 0.024989130447942102,
+      "frequency_hz": 4060.658730399248,
+      "pair": null,
+      "p_single": 7.314983548528599e-06
+     },
+     {
+      "kind": "sum of pairs",
+      "width_hz": 0.09995652179176841,
+      "frequency_hz": 2500.4248871863106,
+      "pair": null,
+      "p_single": 8.926697930707547e-07
+     },
+     {
+      "kind": "sum of pairs",
+      "width_hz": 0.999565217917684,
+      "frequency_hz": 4146.758779357632,
+      "pair": null,
+      "p_single": 2.311943720773932e-05
+     }
+    ]
+   },
+   "echo with basis": {
+    "places": 1920,
+    "best": {
+     "kind": "sum of pairs",
+     "delay_ms": 15.743452113750001,
+     "pair": null,
+     "p_single": 0.000988128579736761
+    },
+    "all": [
+     {
+      "kind": "single pair",
+      "delay_ms": 11.27722456375,
+      "pair": 9,
+      "p_single": 0.001445322105871077
+     },
+     {
+      "kind": "all pairs",
+      "delay_ms": 4.019604795,
+      "pair": null,
+      "p_single": 0.0034415123817009867
+     },
+     {
+      "kind": "sum of pairs",
+      "delay_ms": 15.743452113750001,
+      "pair": null,
+      "p_single": 0.000988128579736761
+     }
+    ]
+   },
+   "filter with basis": {
+    "places": 960,
+    "best": {
+     "kind": "single pair",
+     "frequency_hz": 2015.1234793220513,
+     "pair": 4,
+     "p_single": 0.0017965536012846844
+    },
+    "all": [
+     {
+      "kind": "single pair",
+      "frequency_hz": 2015.1234793220513,
+      "pair": 4,
+      "p_single": 0.0017965536012846844
+     },
+     {
+      "kind": "all pairs",
+      "frequency_hz": 1455.3669572881481,
+      "pair": null,
+      "p_single": 0.03225148619050235
+     },
+     {
+      "kind": "sum of pairs",
+      "frequency_hz": 223.90260881356124,
+      "pair": null,
+      "p_single": 0.023114616178625366
+     }
+    ]
+   }
+  }
+ },
+ "sham": {
+  "p": 1.0,
+  "p_by_search": {
+   "tone": 0.9645976879030908,
+   "echo": 1.0,
+   "filter": 1.0
+  },
+  "searches": {
+   "tone plain": {
+    "places": 6450660,
+    "best": {
+     "kind": "single pair",
+     "width_hz": 0.024989130447942102,
+     "frequency_hz": 1019.7314461891733,
+     "pair": 4,
+     "p_single": 7.476736395214527e-08
+    },
+    "all": [
+     {
+      "kind": "single pair",
+      "width_hz": 0.024989130447942102,
+      "frequency_hz": 1019.7314461891733,
+      "pair": 4,
+      "p_single": 7.476736395214527e-08
+     },
+     {
+      "kind": "single pair",
+      "width_hz": 0.09995652179176841,
+      "frequency_hz": 1743.9789193966553,
+      "pair": 3,
+      "p_single": 1.704683948977367e-07
+     },
+     {
+      "kind": "single pair",
+      "width_hz": 0.999565217917684,
+      "frequency_hz": 796.1661906366593,
+      "pair": 5,
+      "p_single": 1.1429017180739447e-06
+     },
+     {
+      "kind": "all pairs",
+      "width_hz": 0.024989130447942102,
+      "frequency_hz": 395.75285890405905,
+      "pair": null,
+      "p_single": 2.4075419800923834e-06
+     },
+     {
+      "kind": "all pairs",
+      "width_hz": 0.09995652179176841,
+      "frequency_hz": 4187.216181552851,
+      "pair": null,
+      "p_single": 1.766516834195738e-07
+     },
+     {
+      "kind": "all pairs",
+      "width_hz": 0.999565217917684,
+      "frequency_hz": 3399.9586159208825,
+      "pair": null,
+      "p_single": 2.108574142534348e-05
+     },
+     {
+      "kind": "sum of pairs",
+      "width_hz": 0.024989130447942102,
+      "frequency_hz": 3744.096425884717,
+      "pair": null,
+      "p_single": 4.461773359663794e-07
+     },
+     {
+      "kind": "sum of pairs",
+      "width_hz": 0.09995652179176841,
+      "frequency_hz": 1873.7224846823708,
+      "pair": null,
+      "p_single": 2.7553049574020546e-06
+     },
+     {
+      "kind": "sum of pairs",
+      "width_hz": 0.999565217917684,
+      "frequency_hz": 4171.423051109751,
+      "pair": null,
+      "p_single": 1.2747539113937061e-05
+     }
+    ]
+   },
+   "echo plain": {
+    "places": 1920,
+    "best": {
+     "kind": "single pair",
+     "delay_ms": 4.46622755,
+     "pair": 5,
+     "p_single": 0.0009561065809184172
+    },
+    "all": [
+     {
+      "kind": "single pair",
+      "delay_ms": 4.46622755,
+      "pair": 5,
+      "p_single": 0.0009561065809184172
+     },
+     {
+      "kind": "all pairs",
+      "delay_ms": 16.971664689999997,
+      "pair": null,
+      "p_single": 0.006600062997595778
+     },
+     {
+      "kind": "sum of pairs",
+      "delay_ms": 7.03430839125,
+      "pair": null,
+      "p_single": 0.0027184684960288143
+     }
+    ]
+   },
+   "filter plain": {
+    "places": 960,
+    "best": {
+     "kind": "single pair",
+     "frequency_hz": 4254.149567457664,
+     "pair": 5,
+     "p_single": 0.004809079597395522
+    },
+    "all": [
+     {
+      "kind": "single pair",
+      "frequency_hz": 4254.149567457664,
+      "pair": 5,
+      "p_single": 0.004809079597395522
+     },
+     {
+      "kind": "all pairs",
+      "frequency_hz": 3862.3200020339314,
+      "pair": null,
+      "p_single": 0.018319715946372793
+     },
+     {
+      "kind": "sum of pairs",
+      "frequency_hz": 111.95130440678062,
+      "pair": null,
+      "p_single": 0.012335249948464558
+     }
+    ]
+   },
+   "tone with basis": {
+    "places": 6450660,
+    "best": {
+     "kind": "single pair",
+     "width_hz": 0.09995652179176841,
+     "frequency_hz": 4156.504540232329,
+     "pair": 0,
+     "p_single": 2.9805147140547805e-07
+    },
+    "all": [
+     {
+      "kind": "single pair",
+      "width_hz": 0.024989130447942102,
+      "frequency_hz": 2555.2635339543194,
+      "pair": 1,
+      "p_single": 6.965211112033801e-07
+     },
+     {
+      "kind": "single pair",
+      "width_hz": 0.09995652179176841,
+      "frequency_hz": 4156.504540232329,
+      "pair": 0,
+      "p_single": 2.9805147140547805e-07
+     },
+     {
+      "kind": "single pair",
+      "width_hz": 0.999565217917684,
+      "frequency_hz": 3534.025300774092,
+      "pair": 1,
+      "p_single": 1.5684640939240701e-06
+     },
+     {
+      "kind": "all pairs",
+      "width_hz": 0.024989130447942102,
+      "frequency_hz": 3669.3039584540265,
+      "pair": null,
+      "p_single": 1.6426310546617838e-06
+     },
+     {
+      "kind": "all pairs",
+      "width_hz": 0.09995652179176841,
+      "frequency_hz": 2713.7820829508405,
+      "pair": null,
+      "p_single": 6.02995325879414e-06
+     },
+     {
+      "kind": "all pairs",
+      "width_hz": 0.999565217917684,
+      "frequency_hz": 2426.7569306257774,
+      "pair": null,
+      "p_single": 4.0331131929544e-05
+     },
+     {
+      "kind": "sum of pairs",
+      "width_hz": 0.024989130447942102,
+      "frequency_hz": 1943.954435806312,
+      "pair": null,
+      "p_single": 3.5249247978335367e-06
+     },
+     {
+      "kind": "sum of pairs",
+      "width_hz": 0.09995652179176841,
+      "frequency_hz": 1943.966930371536,
+      "pair": null,
+      "p_single": 3.5810563423469796e-06
+     },
+     {
+      "kind": "sum of pairs",
+      "width_hz": 0.999565217917684,
+      "frequency_hz": 2293.589854468694,
+      "pair": null,
+      "p_single": 1.8990784265722195e-05
+     }
+    ]
+   },
+   "echo with basis": {
+    "places": 1920,
+    "best": {
+     "kind": "single pair",
+     "delay_ms": 1.45152395375,
+     "pair": 7,
+     "p_single": 0.00033907005271207414
+    },
+    "all": [
+     {
+      "kind": "single pair",
+      "delay_ms": 1.45152395375,
+      "pair": 7,
+      "p_single": 0.00033907005271207414
+     },
+     {
+      "kind": "all pairs",
+      "delay_ms": 7.9275539012500005,
+      "pair": null,
+      "p_single": 0.007063034588680696
+     },
+     {
+      "kind": "sum of pairs",
+      "delay_ms": 9.04411078875,
+      "pair": null,
+      "p_single": 0.008575296379384747
+     }
+    ]
+   },
+   "filter with basis": {
+    "places": 960,
+    "best": {
+     "kind": "single pair",
+     "frequency_hz": 3582.44174101698,
+     "pair": 1,
+     "p_single": 0.001392312764904966
+    },
+    "all": [
+     {
+      "kind": "single pair",
+      "frequency_hz": 3582.44174101698,
+      "pair": 1,
+      "p_single": 0.001392312764904966
+     },
+     {
+      "kind": "all pairs",
+      "frequency_hz": 3078.660871186467,
+      "pair": null,
+      "p_single": 0.012646295926835803
+     },
+     {
+      "kind": "sum of pairs",
+      "frequency_hz": 1623.2939138983188,
+      "pair": null,
+      "p_single": 0.0019399223256175763
+     }
+    ]
+   }
+  }
+ },
+ "own_lines": [
+  {
+   "frequency_hz": 2391.80963169433,
+   "p": 1.0
+  },
+  {
+   "frequency_hz": 917.5758809179861,
+   "p": 1.0
+  },
+  {
+   "frequency_hz": 997.1662613946817,
+   "p": 1.0
+  },
+  {
+   "frequency_hz": 3750.8934693665574,
+   "p": 1.0
+  },
+  {
+   "frequency_hz": 703.8188590662893,
+   "p": 1.0
+  },
+  {
+   "frequency_hz": 339.57729365708525,
+   "p": 1.0
+  },
+  {
+   "frequency_hz": 1272.421533278764,
+   "p": 1.0
+  },
+  {
+   "frequency_hz": 2970.4329472164295,
+   "p": 1.0
+  }
+ ]
+}
