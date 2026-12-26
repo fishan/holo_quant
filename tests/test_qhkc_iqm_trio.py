@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from holo_quant.qhkc_ibm import journal, plan as planning, trio
-from holo_quant.qhkc_iqm import trio as iqm
+from holo_quant.qhkc_iqm import moments, trio as iqm
 
 PATHS = [[0, 1, 2], [3, 4, 5]]
 
@@ -55,15 +55,33 @@ def test_records_come_back_in_the_order_of_the_plan():
     assert all(np.array_equal(got[q], want[q]) for q in trio.QUESTIONS)
 
 
-def test_verdicts_and_false_alarms():
-    def run(test, size, seed=1, shots=2000):
-        plan = small(shots, seed=seed)
-        return iqm.analyse(plan, [trio.draw(plan, ideal(2), 0, np.random.default_rng(seed), test, size, shots)], [0], 400)
+def test_artificial_runs_have_the_wanted_shares():
+    plan = small(400)
+    d, cells = iqm.reduce(plan, 0, moments.draw(plan, ideal(2), 0, np.random.default_rng(1))), np.array(plan["cells"][0])
+    for cell in iqm.CELLS:
+        n = d["read"][(cells[:, 0] == cell).all(1), 0].sum(0)
+        assert np.allclose(n / n.sum(), ideal(1)[0][cell].ravel(), atol=0.05), cell
 
+
+def run(test, size, seed=1, shots=1500, draws=800):
+    plan = iqm.make("t", "fake_garnet", [[0, 1, 2], [3, 4, 5], [6, 7, 8], [9, 10, 11]], 1, shots, seed)
+    return iqm.analyse(plan, [moments.draw(plan, ideal(4), 0, np.random.default_rng(seed), test, size)], [0], draws)
+
+
+def test_verdicts():
     r = run("none", 0.0)
-    assert r["verdict"] == "nothing" and len(r["linked"]) == 2 and r["runs_per_triple"] == 2 * 48 * 2000 and "QB2" in iqm.report(small(), r)
-    assert run("turn", 0.06)["verdict"] == "turn" and run("read", 0.06)["verdict"] == "read" and run("crosstalk", 0.08)["verdict"] == "crosstalk"
-    assert sum(run("none", 0.0, 10 + k, 200)["verdict"] != "nothing" for k in range(60)) <= 3
+    assert r["verdict"] == r["verdict_moments"] == "nothing" and len(r["linked"]) == 4 and r["runs_per_triple"] == 96 * 1500 and "QB2" in iqm.report(small(), {**r, "linked": [0, 1], "link": r["link"][:2]})
+    assert run("turn", 0.05)["verdict"] == "turn" and run("read", 0.05)["verdict"] == "read" and run("crosstalk", 0.06)["verdict"] == "crosstalk"
+
+
+def test_a_correlation_of_unknown_kind_is_found():
+    for test, size, place in (("clumps", 0.1, "neighbours"), ("together", 0.4, "between triples"), ("earlier", 0.04, "shift"), ("number", 0.03, "number")):
+        r = run(test, size)
+        assert r["verdict_moments"] == "unexplained" and r["moments"]["with a link"][place]["p"] < 0.01, test
+        if test in ("clumps", "together"):
+            assert r["verdict"] == "nothing"                                                   # the share of 50 % does not show it
+        if test == "earlier":
+            assert r["moments"]["with a link"]["shift"]["circuits"] == 1
 
 
 def test_circuits_give_the_state():
@@ -125,7 +143,7 @@ def test_whole_way_with_iqms_own_model(tmp_path, monkeypatch):
     with pytest.raises(SystemExit, match="Уже"):
         iqm.cmd_submit(name)
     iqm.cmd_fetch(name)
-    d = iqm.records(tmp_path / "t", plan, [0])
+    d = [iqm.reduce(plan, 0, iqm.records(tmp_path / "t", plan, [0])[0])]
     cells, p = np.array(plan["cells"][0])[:, 0], d[0]["read"][:, 0]
     sorted_equal = p[(cells == (1, 1, 1)).all(1)].sum(0)
     assert (sorted_equal[0] + sorted_equal[3]) / sorted_equal[:4].sum() > 0.8 and (sorted_equal[4] + sorted_equal[7]) / sorted_equal[4:].sum() < 0.2

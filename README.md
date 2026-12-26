@@ -40,6 +40,7 @@ This is what standard quantum mechanics predicts. The project is not trying to p
 | Own experiment 4: forced states and time for Bob to respond | ready, planned for 23 Jan 2027 | — |
 | **Own experiment 5: pairs with a common position of birth, only B1 and B2 are compared** | done, 26 Dec 2026 | 14 linked pairs, **the agreement does not change** |
 | Own experiment 6: one A linked with two B, B1 and B2 are compared | ready, needs 150 s | — |
+| Own experiment 7: [map of time](docs/qhkc_ibm/en/TIMEMAP.md), when, how long and how many times to turn A | ready, needs 280 s | — |
 | [Triples on IQM Garnet](docs/qhkc_iqm/en/README.md), a machine of another manufacturer | ready | — |
 | "Picture in a dream" experiment with people | protocol and program ready | no data yet |
 

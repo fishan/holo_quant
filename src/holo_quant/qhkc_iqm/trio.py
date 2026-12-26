@@ -12,6 +12,8 @@ For both kinds there are triples without a link that get the same pulses. The re
 counts if the equal kind proves a common link of all three (as there). Four questions: does the turn of A change the share of B1 = B2, for each kind of link, A not read and read. p is multiplied by
 4; a signal is p < 0.01. It is crosstalk if the triples without a link give a signal as well (also with p multiplied by 4).
 
+Besides this ``moments`` looks for a correlation of B1 and B2 of any kind at the moment of the turn: clumps, shifts in time, the number of A turned at once. Its rules are written there.
+
 What differs from the version for IBM:
 
 * A stands next to both B (B1 - A - B2), because the chip has 20 qubits.
@@ -39,6 +41,7 @@ from pathlib import Path
 import numpy as np
 
 from ..qhkc_ibm import journal, plan as planning, trio
+from . import moments
 
 URL, ROOT = "https://resonance.iqm.tech/", journal.CODE.parents[2] / "datasets" / "results" / "iqm"
 TOKEN = Path.home() / ".iqm" / "resonance_token"
@@ -178,9 +181,10 @@ def pack(plan: dict, job: int, memories: list[list[str]]) -> dict:
 
 
 # ====================================================================== analysis
-def analyse(plan: dict, data: list[dict], jobs: list[int], draws: int = 5000) -> dict:
+def analyse(plan: dict, raws: list[dict], jobs: list[int], draws: int = 5000) -> dict:
     if planning.digest(plan) != plan["sha256"]:
         raise ValueError("the plan was changed after it had been made")
+    data = [reduce(plan, j, raw) for j, raw in zip(jobs, raws)]
     w = trio.linked(plan, data, jobs)
     good = [g for g, x in enumerate(w) if x["witness"] - 3 * x["se"] > 1.5]
     out = {"link": w, "linked": good, "runs_per_triple": int(sum(d[q][:, 0].sum() for d in data for q in trio.QUESTIONS))}
@@ -194,11 +198,19 @@ def analyse(plan: dict, data: list[dict], jobs: list[int], draws: int = 5000) ->
                 r[q]["p"] = min(1.0, 2 * r[q]["p"])                                          # there for two questions, here for four
     heard, control = ({q for r in out[key].values() for q in trio.QUESTIONS if r[q]["p"] < trio.ALPHA} for key in ("with a link", "without a link"))
     out["verdict"] = "nothing" if not heard else "crosstalk" if control else "turn" if "not read" in heard else "read"
+    m = out["moments"] = {key: moments.test(plan, raws, jobs, good, tuple(kinds.values()), max(1000, draws * 2 // 5), kinds["equal"]) for key, kinds in (("with a link", LINKED), ("without a link", CONTROL))}
+    heard, control = ({k for k, v in m[key].items() if v["p"] < trio.ALPHA} for key in ("with a link", "without a link"))
+    out["verdict_moments"] = "nothing" if not heard else "crosstalk" if control else "unexplained"
     return out
 
 
+MOMENTS = {"nothing": "Корреляции Б1 и Б2 другого вида (слипания, сдвига, накопления) НЕ видно.",
+           "crosstalk": "Слипание, сдвиг или накопление есть, но и у троек без связи: это память или помеха чипа.",
+           "unexplained": "В момент поворота А видна корреляция Б1 и Б2 (слипание, сдвиг или накопление), без связи её нет. НЕОБЪЯСНЁННЫЙ СИГНАЛ, ещё не открытие: повторить на другой машине."}
+
+
 def report(plan: dict, r: dict) -> str:
-    L = [f"Опыт {plan['name']} на {plan['device']}: запусков {r['runs_per_triple']}.", "", trio.TEXT[r["verdict"]], "", f"Общая связь всех трёх частиц подтверждена у {len(r['linked'])} троек из {len(plan['paths'])} (число больше 1,5):"]
+    L = [f"Опыт {plan['name']} на {plan['device']}: запусков {r['runs_per_triple']}.", "", trio.TEXT[r["verdict"]], *([MOMENTS[r["verdict_moments"]]] if "moments" in r else []), "", f"Общая связь всех трёх частиц подтверждена у {len(r['linked'])} троек из {len(plan['paths'])} (число больше 1,5):"]
     L += [f"  Б1 QB{p[0] + 1} – А QB{p[1] + 1} – Б2 QB{p[2] + 1}: {w['witness']:.3f} ± {w['se']:.3f}" + ("" if g in r["linked"] else "   НЕ зачтена") for g, (p, w) in enumerate(zip(plan["paths"], r["link"]))]
     if "table" in r:
         rows = {(i["linked"], i["turn_A"]): i for i in r["table"] if i["direction_B"] == 90}
@@ -213,6 +225,8 @@ def report(plan: dict, r: dict) -> str:
         for key, end in (("with a link", ""), ("without a link", ", без связи (контроль)")):
             for name, label in (("equal", "равная, 90°"), ("tilted", "перекошенная, 45°")):
                 L += [f"  {label}{end}, А {'не читали' if q == 'not read' else 'прочитали'}: {100 * r[key][name][q]['effect'][0]:+.2f} ± {100 * r[key][name][q]['effect'][1]:.2f} %, p = {r[key][name][q]['p']:.3g}" for q in trio.QUESTIONS]
+    if "moments" in r:
+        L += moments.report(r["moments"])
     return "\n".join(L)
 
 
@@ -329,7 +343,7 @@ def cmd_simulate(a) -> None:
     _, plan, _ = files(a.name)
     prob, rng, jobs = exact(plan), np.random.default_rng(a.seed), list(range(plan["jobs"]))
     print(f"СИМУЛЯТОР, искусственный эффект: {a.test}, {100 * a.size:g} %. Это проверка программы, не результат опыта.\n")
-    print(report(plan, analyse(plan, [trio.draw(plan, prob, j, rng, a.test, a.size, plan["shots"]) for j in jobs], jobs)))
+    print(report(plan, analyse(plan, [moments.draw(plan, prob, j, rng, a.test, a.size) for j in jobs], jobs)))
 
 
 def closed(folder: Path) -> bool:
@@ -400,7 +414,7 @@ def cmd_fetch(a) -> None:
 
 
 def records(folder: Path, plan: dict, jobs: list[int]) -> list[dict]:
-    return [reduce(plan, j, dict(np.load(folder / f"raw_{j}.npz"))) for j in jobs]
+    return [dict(np.load(folder / f"raw_{j}.npz")) for j in jobs]
 
 
 def cmd_analyse(a) -> None:
@@ -422,7 +436,7 @@ def cmd_again(a) -> None:
     plan, old = (json.loads((folder / f).read_text(encoding="utf-8")) for f in ("plan.json", "result.json"))
     jobs = [j for j in range(plan["jobs"]) if (folder / f"raw_{j}.npz").exists()]
     r = analyse(plan, records(folder, plan, jobs), jobs)
-    same = r["verdict"] == old["verdict"] and all(math.isclose(r[k][n][q]["p"], old[k][n][q]["p"], abs_tol=0.004) for k in ("with a link", "without a link") if k in old for n in LINKED for q in trio.QUESTIONS)
+    same = r["verdict"] == old["verdict"] and all(math.isclose(r[k][n][q]["p"], old[k][n][q]["p"], abs_tol=0.004) for k in ("with a link", "without a link") if k in old for n in LINKED for q in trio.QUESTIONS) and r.get("verdict_moments") == old.get("verdict_moments")
     print(report(plan, r) + ("\n\nПересчёт совпал с опубликованным итогом." if same else "\n\nПересчёт НЕ совпал с опубликованным итогом."))
     raise SystemExit(not same)
 
@@ -444,7 +458,7 @@ def main() -> None:
     q.set_defaults(run=cmd_plan)
     q = s.add_parser("simulate")
     q.add_argument("name")
-    q.add_argument("--test", choices=("none", "turn", "read", "crosstalk"), default="none")
+    q.add_argument("--test", choices=("none", "turn", "read", "crosstalk", "clumps", "together", "earlier", "number"), default="none")
     q.add_argument("--size", type=float, default=0.02)
     q.add_argument("--seed", type=int, default=1)
     q.set_defaults(run=cmd_simulate)

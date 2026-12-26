@@ -29,6 +29,19 @@ For each kind there are triples without a link that get the same pulses. All tur
 Written down before the main experiment. There are four questions: does the turn of A change the share of B1 = B2, for equal and for tilted triples, when A is not read and when it is. p is multiplied by 4, and a
 signal means p < 0.01. If the triples without a link give a signal too, it is crosstalk of the chip. A triple counts if the equal kind proves a common link of all three particles.
 
+## A correlation of unknown kind
+
+A link that appears when A is turned is of a random kind each time, "equal" or "different". The share of 50 % does not show it. So three more things are looked for in the order of the single runs, without the results of A:
+
+- **clumps:** are neighbouring runs, and triples at the same moment, alike when A is turned;
+- **shift:** do B1 and B2 respond to the turn of A in one of the 10 circuits before or after;
+- **accumulation:** does the agreement depend on how many A are turned at once.
+
+The rules were written down before the main experiment: five tests, p is multiplied by 5, a signal means p < 0.01. It is assumed that IQM returns the runs in order and executes the circuits one after another; this is not confirmed.
+
+There were 5 false alarms in 318 tests (at a threshold of 5 % exactly 5 %). With two jobs the program finds clumps of neighbouring runs in 3 % of cases (17 of 17), a common kind of the triples in 15 % of runs (33 of 35), a shift
+of 1.5 % (36 of 36), and an accumulation of 1 % for every A (36 of 36).
+
 ## How it differs from the version for IBM
 
 - The chip has 20 qubits, so 4 triples fit that do not touch one another. A stands next to both B.

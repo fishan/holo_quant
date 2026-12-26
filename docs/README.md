@@ -15,6 +15,7 @@ Most documents are in Russian. Those about the experiments on IBM processors are
 | [Опыт 4](qhkc_ibm/RESPONSE.md) | [Experiment 4](qhkc_ibm/en/RESPONSE.md) | сильные действия и время на отклик, подготовлен / strong actions and time to respond, prepared |
 | [Опыт 5](qhkc_ibm/PARTIAL.md) | [Experiment 5](qhkc_ibm/en/PARTIAL.md) | пары с общим положением рождения, журнал / pairs with a common position of birth, journal |
 | [Опыт 6](qhkc_ibm/TRIO.md) | [Experiment 6](qhkc_ibm/en/TRIO.md) | одна А связана с двумя Б, подготовлен / one A linked with two B, prepared |
+| [Опыт 7](qhkc_ibm/TIMEMAP.md) | [Experiment 7](qhkc_ibm/en/TIMEMAP.md) | карта времени: пары и тройки, квантовая монета, подготовлен / map of time: pairs and triples, a quantum coin, prepared |
 | [Тройки на IQM](qhkc_iqm/README.md) | [Triples on IQM](qhkc_iqm/en/README.md) | то же на машине другого производителя, подготовлен / the same on a machine of another manufacturer, prepared |
 
 ## Физика и расчёты / Physics and simulations
