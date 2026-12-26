@@ -117,6 +117,26 @@ def test_whole_way_with_iqms_own_model(tmp_path, monkeypatch):
     assert "jobs.json" not in names and all(b"SECRET" not in f.read_bytes() for f in out.iterdir())
 
 
+def test_the_number_of_jobs_is_settled_before_the_result(tmp_path, monkeypatch):
+    monkeypatch.setattr(iqm, "ROOT", tmp_path)
+    plan, name, folder = iqm.make("t", "garnet", PATHS, 3, 200, 3), SimpleNamespace(name="t"), tmp_path / "t"
+    folder.mkdir()
+    (folder / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+    rng = np.random.default_rng(1)
+    for j in (0, 1):
+        np.savez_compressed(folder / f"raw_{j}.npz", **{k: rng.integers(0, 256, (48, 200, 1), np.uint8) for k in ("not_read", "read")})
+    (folder / "jobs.json").write_text(json.dumps({"0": {"id": "x", "done": True}, "1": {"id": "y", "done": True}}))
+    with pytest.raises(SystemExit, match="один раз"):
+        iqm.cmd_analyse(name)
+    iqm.cmd_close(name)
+    with pytest.raises(SystemExit, match="закрыта"):
+        iqm.cmd_submit(name)
+    iqm.cmd_analyse(name)
+    assert json.loads((folder / "result.json").read_text())["runs_per_triple"] == 2 * 96 * 200
+    with pytest.raises(SystemExit, match="нечего"):
+        iqm.cmd_close(name)
+
+
 def test_token_is_never_shown(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(iqm, "TOKEN", tmp_path / "a" / "resonance_token")
     monkeypatch.delenv("IQM_TOKEN", raising=False)

@@ -5,7 +5,7 @@
 The same question as in [experiment 6 for IBM](../../qhkc_ibm/en/TRIO.md): one A is linked with B1 and B2. Do B1 and B2 begin to agree more or less often than 50 % if A is turned? Here it is tested on a machine
 of another manufacturer. The decision rules and the analysis are shared with the version for IBM.
 
-Status on 26 December 2026: the program is ready and checked on IQM's own model of the chip. This experiment has not run on a processor yet.
+Status on 26 December 2026: the program is ready and checked on IQM's own model of the chip. A trial has run on the processor, the main experiment has not yet.
 
 ## How it differs from the version for IBM
 
@@ -48,14 +48,16 @@ The charge can be seen on IQM's site.
 .venv/iqm/Scripts/python -m holo_quant.qhkc_iqm.trio analyse troika1
 ```
 
-`submit` always asks for confirmation and sends one job.
+`submit` always asks for confirmation and sends one job. The experiment can be split into several jobs: `plan troika1 --jobs 3 --shots 600`. If the credits do not suffice for all of them, `close troika1` ends the
+sending. This is possible only before the result is computed, so the number of jobs cannot depend on the result.
+
+The trial `proba1` ran on 26 December 2026: 1920 runs, 0.8 s, 1 credit. The link is confirmed for all 4 triples. It has too few data to answer the main question.
 
 If there is no folder `.venv/iqm`: `python -m venv .venv/iqm`, then `.venv/iqm/Scripts/python -m pip install "iqm-client[qiskit]>=37.1.0" pytest`.
 
 ## What it costs
 
-IQM does not say how many seconds a credit buys. [One paper](https://arxiv.org/html/2612.25351) gives 0.5 credits per second for Garnet, rounded up, from two billing records. Then 30 credits are about 60 seconds.
-The trial will tell exactly.
+A second of Garnet costs 0.5 credits according to IQM's price list. 30 credits are 60 seconds. The trial took 0.8 s and 1 credit was charged, so short jobs are relatively more expensive.
 
 ## Check of the program
 

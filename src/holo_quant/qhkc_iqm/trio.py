@@ -1,6 +1,6 @@
 """One A linked with two B on a processor of IQM (Garnet): the sixth experiment on a machine of another manufacturer. The owner's idea.
 
-    python -m holo_quant.qhkc_iqm.trio login | device | plan NAME [--shots N --jobs J] | simulate NAME [--test turn] | submit NAME | fetch NAME | analyse NAME | again FOLDER
+    python -m holo_quant.qhkc_iqm.trio login | device | plan NAME [--shots N --jobs J] | simulate NAME [--test turn] | submit NAME | fetch NAME | close NAME | analyse NAME | again FOLDER
 
 The question, the cells, the decision rules and the analysis are those of ``qhkc_ibm.trio`` and are used from there unchanged. What differs:
 
@@ -8,6 +8,8 @@ The question, the cells, the decision rules and the analysis are those of ``qhkc
 * Every repetition is a run of its own; the qubits calm down by themselves between the runs.
 * Every slot is two circuits with the same settings, one without a reading of A and one in which A is read at the same moment as B1 and B2. All circuits of a job go in random order.
 * A turn is always two equal pulses of 45 degrees: with the same sign they turn by 90 degrees, with opposite signs by 0.
+
+If the credits run out before all jobs of a plan are sent, ``close`` ends the sending for good. It is possible only before the result is computed, so the number of jobs cannot depend on the result.
 
 The token is stored in the user's folder by ``login`` and is never printed, sent anywhere except to IQM, or kept in the project.
 """
@@ -32,7 +34,7 @@ URL, ROOT = "https://resonance.iqm.tech/", journal.CODE.parents[2] / "datasets" 
 TOKEN = Path.home() / ".iqm" / "resonance_token"
 CELLS = {k: n // 6 for k, n in trio.CELLS.items()}
 SLOTS = sum(CELLS.values())
-CREDITS_PER_SECOND = 0.5                                                                       # Garnet, arXiv 2612.25351; not confirmed by IQM
+CREDITS_PER_SECOND, SECONDS_PER_RUN = 0.5, 4.3e-4                                              # Garnet: price list of IQM; measured in the trial, 1920 runs in 0.82 s
 
 
 # ====================================================================== plan
@@ -250,7 +252,7 @@ def cmd_plan(a) -> None:
     (folder / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
     journal.write(folder, "plan", ["plan.json"], sha256_of_plan=plan["sha256"], device=plan["device"])
     print(f"План {a.name}: {len(plan['paths'])} троек Б1–А–Б2: " + ", ".join("–".join(f"QB{q + 1}" for q in p) for p in plan["paths"]))
-    print(f"Заданий {a.jobs}: {2 * SLOTS} схем × {a.shots} запусков. Всего запусков {a.jobs * 2 * SLOTS * a.shots}. SHA-256 плана: {plan['sha256']}")
+    print(f"Заданий {a.jobs}: {2 * SLOTS} схем × {a.shots} запусков. Всего запусков {a.jobs * 2 * SLOTS * a.shots}. Одно задание: около {2 * SLOTS * a.shots * SECONDS_PER_RUN:.0f} с, {2 * SLOTS * a.shots * SECONDS_PER_RUN * CREDITS_PER_SECOND:.0f} кр. SHA-256 плана: {plan['sha256']}")
 
 
 def cmd_simulate(a) -> None:
@@ -260,11 +262,25 @@ def cmd_simulate(a) -> None:
     print(report(plan, trio.analyse(plan, [trio.draw(plan, prob, j, rng, a.test, a.size, plan["shots"]) for j in jobs], jobs)))
 
 
+def closed(folder: Path) -> bool:
+    return any(x["event"] in ("closed", "result") for x in journal.lines(folder))
+
+
+def cmd_close(a) -> None:
+    folder, plan, sent = files(a.name)
+    if closed(folder) or not sent:
+        raise SystemExit("Закрывать нечего.")
+    journal.write(folder, "closed", sent=len(sent), planned=plan["jobs"], reason="credits")
+    print(f"Отправка закрыта: {len(sent)} заданий из {plan['jobs']}. Теперь можно считать итог.")
+
+
 def cmd_submit(a) -> None:
     folder, plan, sent = files(a.name)
     if plan["device"].startswith("fake_"):
         raise SystemExit("Это план для симулятора, отправлять его некуда.")
     left = [str(j) for j in range(plan["jobs"]) if str(j) not in sent]
+    if closed(folder):
+        raise SystemExit("Отправка по этому плану закрыта.")
     if not left:
         raise SystemExit("Уже отправлено.")
     journal.committed()
@@ -319,10 +335,10 @@ def records(folder: Path, plan: dict, jobs: list[int]) -> list[dict]:
 
 def cmd_analyse(a) -> None:
     folder, plan, sent = files(a.name)
-    state = [sent.get(str(j), {}) for j in range(plan["jobs"])]
+    state = [sent.get(str(j), {}) for j in range(plan["jobs"]) if str(j) in sent or not closed(folder)]
     if not all("done" in r or "failed" in r for r in state) or not any("done" in r for r in state):
         raise SystemExit("Итог считается один раз, когда готовы все задания.")
-    jobs = [j for j, r in enumerate(state) if "done" in r]
+    jobs = [j for j in range(plan["jobs"]) if "done" in sent.get(str(j), {})]
     r = trio.analyse(plan, records(folder, plan, jobs), jobs)
     (folder / "result.json").write_text(json.dumps(r, indent=1), encoding="utf-8")
     (folder / "result.txt").write_text(report(plan, r), encoding="utf-8")
@@ -362,7 +378,7 @@ def main() -> None:
     q.add_argument("--size", type=float, default=0.02)
     q.add_argument("--seed", type=int, default=1)
     q.set_defaults(run=cmd_simulate)
-    for name, f in (("submit", cmd_submit), ("fetch", cmd_fetch), ("analyse", cmd_analyse), ("again", cmd_again)):
+    for name, f in (("submit", cmd_submit), ("fetch", cmd_fetch), ("close", cmd_close), ("analyse", cmd_analyse), ("again", cmd_again)):
         q = s.add_parser(name)
         q.add_argument("name")
         q.set_defaults(run=f)
